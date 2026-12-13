@@ -375,11 +375,13 @@ const reviewItems = computed(() => {
 
 const instructions = computed(() => {
   const questionCount = exam.value?.questions.length ?? 0
+  const durationMinutes = exam.value?.durationMinutes ?? 45
+  const passPercent = exam.value?.passPercent ?? 85
 
   return [
     {
       title: 'Kohëzgjatja',
-      description: 'Kohëzgjatja e testit është 45 minuta.',
+      description: `Kohëzgjatja e testit është ${durationMinutes} minuta.`,
       icon: CalenderIcon,
     },
     {
@@ -389,7 +391,7 @@ const instructions = computed(() => {
     },
     {
       title: 'Kalueshmëria',
-      description: 'Kalueshmëria e testit është 85%.',
+      description: `Kalueshmëria e testit është ${passPercent}%.`,
       icon: PieChartIcon,
     },
     {

@@ -7,26 +7,14 @@ namespace AdminApi.Models.Helper
     {
         public static string GenerateSalt(int size = 16)
         {
-            var saltBytes = new byte[size];
-            using (var rng = new RNGCryptoServiceProvider())
-            {
-                rng.GetBytes(saltBytes);
-            }
-            /* using (var rng = new RandomNumberGenerator())
-            {
-                rng.GetBytes(saltBytes);
-            } */
-            return Convert.ToBase64String(saltBytes);
+            return Convert.ToBase64String(RandomNumberGenerator.GetBytes(size));
         }
 
         public static string HashPassword(string password, string salt, int iterations = 10000, int hashSize = 32)
         {
             var saltBytes = Convert.FromBase64String(salt);
-            using (var rfc2898 = new Rfc2898DeriveBytes(password, saltBytes, iterations, HashAlgorithmName.SHA256))
-            {
-                var hashBytes = rfc2898.GetBytes(hashSize);
-                return Convert.ToBase64String(hashBytes);
-            }
+            var hashBytes = Rfc2898DeriveBytes.Pbkdf2(password, saltBytes, iterations, HashAlgorithmName.SHA256, hashSize);
+            return Convert.ToBase64String(hashBytes);
         }
 
         public static bool VerifyPassword(string password, string salt, string hashedPassword, int iterations = 10000, int hashSize = 32)

@@ -15,6 +15,8 @@ namespace AdminApi.ViewModels.User
         public int? LastUpdatedBy { get; set; }
         public string? UserName { get; set; }
         public string? Password { get; set; }
+        /// <summary>Required by ChangeUserPassword when users change their own password.</summary>
+        public string? CurrentPassword { get; set; }
         public string? DisplayName { get; set; }
     }
 }

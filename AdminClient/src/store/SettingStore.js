@@ -35,62 +35,11 @@ export const useSettingStore = defineStore("settingStore", {
           });
       });
     },
-    welcomeEmailSent(objRequest) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/SendWelcomeMail",
-          camelToPascal(objRequest)
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
-    },
-    passwordEmailSent(objRequest) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/SendPasswordMail",
-          camelToPascal(objRequest)
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
-    },
     generalSettingsUpdate(objSettings) {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
           import.meta.env.VITE_API_URL + "/api/Settings/UpdateGeneralSetting",
-          camelToPascal(objSettings)
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
-    },
-    emailSettingsUpdate(objSettings) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateEmailSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -125,23 +74,6 @@ export const useSettingStore = defineStore("settingStore", {
         this.loading = true;
         API.patch(
           import.meta.env.VITE_API_URL + "/api/Settings/UpdateLandingSetting",
-          camelToPascal(objSettings)
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
-    },
-    emailTextSettingsUpdate(objSettings) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateEmailTextSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {

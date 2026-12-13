@@ -35,15 +35,6 @@ namespace AdminApi.Models.Others
         [StringLength(200)]
         public string? ClientUrl{get;set;}
 
-        [StringLength(200)]
-        public string? DefaultEmail{get;set;}
-        [StringLength(200)]
-        public string? DisplayName{get;set;}
-        [StringLength(200)]
-        public string? Password{get;set;}
-        [StringLength(100)]
-        public string? Host{get;set;}
-        public int Port{get;set;}
         [DefaultValue(1)]
         public int Version{get;set;}
         public string? HomeHeader1{get;set;}
@@ -85,12 +76,6 @@ namespace AdminApi.Models.Others
         public string? FooterTwitter{get;set;}
         public string? FooterLinkedin{get;set;}
         public string? FooterInstagram{get;set;}
-        public string? ForgetPasswordEmailSubject{get;set;}
-        public string? ForgetPasswordEmailHeader{get;set;}
-        public string? ForgetPasswordEmailBody{get;set;}
-        public string? WelcomeEmailSubject{get;set;}
-        public string? WelcomeEmailHeader{get;set;}
-        public string? WelcomeEmailBody{get;set;}
         [Required]
 		public bool IsActive { get; set; }
 		[DefaultValue(false)]

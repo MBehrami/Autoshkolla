@@ -190,7 +190,7 @@
 import { useAdditionalLessonStore } from '@/store/AdditionalLessonStore';
 import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
-import { ref, watch, onMounted, nextTick } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 
 const props = defineProps({
     modelValue: Boolean,
@@ -497,8 +497,8 @@ watch(() => props.modelValue, async (visible) => {
         await nextTick()
         const editId = props.itemId
         if (editId) {
-            store.getById(editId)
-                .then((response) => {
+            Promise.all([store.getById(editId), dropdownsReady])
+                .then(([response]) => {
                     const data = response?.data
                     if (data && !data.responseMsg) {
                         populateForm(data)
@@ -509,7 +509,7 @@ watch(() => props.modelValue, async (visible) => {
     } else if (!visible) {
         resetForm()
     }
-})
+}, { immediate: true }) // the form is created already open, so a plain watch never fires on first open
 
 const save = () => {
     if (!validateInstallments()) return
@@ -547,7 +547,7 @@ const save = () => {
         })
 }
 
-const loadDropdowns = () => {
+const loadDropdowns = () => Promise.all([
     candidateStore.getCategories()
         .then((response) => {
             const raw = response.data?.data ?? (Array.isArray(response.data) ? response.data : [])
@@ -556,7 +556,7 @@ const loadDropdowns = () => {
                 categoryName: c.categoryName ?? c.CategoryName ?? ''
             })).filter((c) => c.categoryId != null)
         })
-        .catch(() => {})
+        .catch(() => {}),
 
     candidateStore.getActiveInstructors()
         .then((response) => {
@@ -567,11 +567,9 @@ const loadDropdowns = () => {
             })).filter((i) => i.userId != null)
         })
         .catch(() => {})
-}
+])
 
-onMounted(() => {
-    loadDropdowns()
-})
+const dropdownsReady = loadDropdowns()
 </script>
 
 <style scoped>

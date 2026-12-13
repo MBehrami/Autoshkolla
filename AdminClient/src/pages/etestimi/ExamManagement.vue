@@ -213,7 +213,7 @@
                             :rules="[v => v > 0 || 'Vendos kohëzgjatjen']"
                         ></v-text-field>
                         <v-text-field
-                            v-model.number="editedExam.passPercentage"
+                            v-model.number="editedExam.passPercent"
                             label="Përqindja e Kalueshmërisë *"
                             variant="outlined"
                             density="compact"
@@ -384,7 +384,7 @@ const defaultCategory = { examCategoryId: 0, code: '', title: '', description: '
 const examHeaders = [
     { title: 'Titulli', key: 'title' },
     { title: 'Kohëzgjatja (min)', key: 'durationMinutes' },
-    { title: 'Kalueshmëria (%)', key: 'passPercentage' },
+    { title: 'Kalueshmëria (%)', key: 'passPercent' },
     { title: 'Renditja', key: 'sortOrder' },
     { title: 'Statusi', key: 'isActive' },
     { title: 'Veprimet', key: 'actions', sortable: false }
@@ -397,8 +397,8 @@ const selectedExamForQuestions = ref(null);
 const examDialog = ref(false);
 const examFormValid = ref(false);
 const editedExamIndex = ref(-1);
-const editedExam = ref({ examId: 0, examCategoryId: 0, title: '', durationMinutes: 45, passPercentage: 85, sortOrder: 0 });
-const defaultExam = { examId: 0, examCategoryId: 0, title: '', durationMinutes: 45, passPercentage: 85, sortOrder: 0 };
+const editedExam = ref({ examId: 0, examCategoryId: 0, title: '', durationMinutes: 45, passPercent: 85, sortOrder: 0 });
+const defaultExam = { examId: 0, examCategoryId: 0, title: '', durationMinutes: 45, passPercent: 85, sortOrder: 0 };
 
 // Questions
 const questionHeaders = [

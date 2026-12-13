@@ -14,7 +14,6 @@ namespace AdminApi.Models.Helper
             modelBuilder.Entity<MenuGroup>(b=>
             {               
                 b.HasKey(e=>e.MenuGroupID); 
-                b.Property(b=>b.MenuGroupID).HasIdentityOptions(startValue:3);                       
                 b.HasData(new MenuGroup
                         {
                             MenuGroupID=1,
@@ -37,7 +36,6 @@ namespace AdminApi.Models.Helper
             modelBuilder.Entity<UserRole>(b=>
             {
                 b.HasKey(e=>e.UserRoleId);  
-                b.Property(b=>b.UserRoleId).HasIdentityOptions(startValue:3);        
                 b.HasData(
                     new UserRole
                     {
@@ -63,7 +61,6 @@ namespace AdminApi.Models.Helper
 
             modelBuilder.Entity<Users>(b=>{
                 b.HasKey(e=>e.UserId);  
-                b.Property(b=>b.UserId).HasIdentityOptions(startValue:3);              
                 b.HasData(
                     new Users
                     {
@@ -97,7 +94,6 @@ namespace AdminApi.Models.Helper
 
             modelBuilder.Entity<AppMenu>(b=>{
                 b.HasKey(e=>e.MenuID);  
-                b.Property(b=>b.MenuID).HasIdentityOptions(startValue:15);              
                 b.HasData(
                     new AppMenu
                     {
@@ -286,7 +282,6 @@ namespace AdminApi.Models.Helper
 
             modelBuilder.Entity<MenuGroupWiseMenuMapping>(b=>{
                 b.HasKey(e=>e.MenuGroupWiseMenuMappingId);  
-                b.Property(b=>b.MenuGroupWiseMenuMappingId).HasIdentityOptions(startValue:13);                
                 b.HasData(
                     new MenuGroupWiseMenuMapping
                     {
@@ -422,7 +417,6 @@ namespace AdminApi.Models.Helper
 
             modelBuilder.Entity<SiteSettings>(b=>{
                 b.HasKey(e=>e.SiteSettingsId);  
-                b.Property(b=>b.SiteSettingsId).HasIdentityOptions(startValue:2);              
                 b.HasData(
                     new SiteSettings
                     {
@@ -430,10 +424,6 @@ namespace AdminApi.Models.Helper
                         SiteTitle="Vue Admin",
                         WelComeMessage="Hello there,Sign in to start your task!",                       
                         CopyRightText="© 2024 Copyright Vue Admin",
-                        DefaultEmail="",
-                        Password="",
-                        Host="smtp.gmail.com",
-                        Port=587,
                         LogoPath="",
                         FaviconPath="", 
                         AppBarColor="#363636",
@@ -477,12 +467,6 @@ namespace AdminApi.Models.Helper
                         FooterTwitter="",
                         FooterLinkedin="",
                         FooterInstagram="",
-                        ForgetPasswordEmailSubject="Forget Password",
-                        ForgetPasswordEmailHeader="Forget Password Header",
-                        ForgetPasswordEmailBody="Forget Password Body",
-                        WelcomeEmailSubject="Welcome",
-                        WelcomeEmailHeader="Welcome Header",
-                        WelcomeEmailBody="Welcome Body",
                         Version=1,
                         IsActive=true,
                         DateAdded=DateTime.Now,                       
@@ -495,7 +479,6 @@ namespace AdminApi.Models.Helper
 
             modelBuilder.Entity<Category>(b=>{
                 b.HasKey(e=>e.CategoryId);
-                b.Property(b=>b.CategoryId).HasIdentityOptions(startValue:8);
                 b.HasData(
                     new Category{CategoryId=1,CategoryName="A1",IsActive=true,AddedBy=1,DateAdded=DateTime.Now,IsMigrationData=true},
                     new Category{CategoryId=2,CategoryName="A2",IsActive=true,AddedBy=1,DateAdded=DateTime.Now,IsMigrationData=true},

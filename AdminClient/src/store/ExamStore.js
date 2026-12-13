@@ -14,7 +14,7 @@ export const useExamStore = defineStore("examStore", {
         title: objExam.title,
         description: objExam.description ?? "",
         durationMinutes: objExam.durationMinutes,
-        passPercent: objExam.passPercent ?? objExam.passPercentage ?? 85,
+        passPercent: objExam.passPercent ?? 85,
         sortOrder: objExam.sortOrder ?? 0,
       };
     },

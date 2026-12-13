@@ -3,6 +3,13 @@
         <v-form v-model="valid" @submit.prevent="changePassword">
             <v-row>
                 <v-col cols="12" md="6">
+                    <v-text-field v-model="passwordForm.currentPassword" :rules="[(v) => !!v || 'Fjalëkalimi aktual është i detyrueshëm']"
+                        label="Fjalëkalimi aktual" variant="underlined" prepend-inner-icon="mdi-lock-check" type="password"
+                        required></v-text-field>
+                </v-col>
+            </v-row>
+            <v-row>
+                <v-col cols="12" md="6">
                     <v-text-field v-model="passwordForm.password" :rules="passwordRules" label="Fjalëkalimi"
                         variant="underlined" prepend-inner-icon="mdi-lock" type="password" required></v-text-field>
                 </v-col>
@@ -36,6 +43,7 @@ const passwordRules = [
     (v) => (v && v.length >= 6) || 'Fjalëkalimi duhet të jetë më i gjatë se 6 karaktere',
 ]
 const passwordForm = ref({
+    currentPassword: '',
     password: '',
     passwordConfirm: ''
 })
@@ -46,6 +54,7 @@ const changePassword = () => {
         settingStore.toggleSnackbar({ status: true, msg: 'Fjalëkalimi nuk përputhet!' })
     } else {
         const obj = {
+            currentPassword: passwordForm.value.currentPassword,
             password: passwordForm.value.password,
             userId: localStorage.getItem('userId')
         }

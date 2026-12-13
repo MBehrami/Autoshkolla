@@ -7,6 +7,7 @@ using VehicleModel = AdminApi.Models.Vehicle;
 using ScheduleModel = AdminApi.Models.Schedule;
 using ReportModel = AdminApi.Models.Report;
 using ETestimiModel = AdminApi.Models.ETestimi;
+using NotificationModel = AdminApi.Models.Notification;
 using Microsoft.EntityFrameworkCore;
 
 namespace AdminApi.Models
@@ -50,6 +51,11 @@ namespace AdminApi.Models
         public virtual DbSet<ETestimiModel.ExamQuestion> ExamQuestions { get; set; }
         public virtual DbSet<ETestimiModel.ExamQuestionOption> ExamQuestionOptions { get; set; }
         public virtual DbSet<ETestimiModel.ExamSubmission> ExamSubmissions { get; set; }
+
+        // Notifications (tables created by Database/Scripts/Migrations/0017_notifications.sql)
+        public virtual DbSet<NotificationModel.Notification> Notifications { get; set; }
+        public virtual DbSet<NotificationModel.NotificationTemplate> NotificationTemplates { get; set; }
+        public virtual DbSet<NotificationModel.EmailSettings> EmailSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

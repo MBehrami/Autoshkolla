@@ -29,7 +29,8 @@ namespace AdminApi.Models.User
 		[StringLength(500)]
 		public string? ImagePath { get; set; }
 		[StringLength(200)]
-		public string? ForgetPasswordRef { get; set; }
+		public string? ForgetPasswordRef { get; set; } // SHA-256 hash of the reset token, never the token itself
+		public DateTime? ForgetPasswordExpires { get; set; }
 		[Required]
 		public bool IsActive { get; set; }
 		[Required]

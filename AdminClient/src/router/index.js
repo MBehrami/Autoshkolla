@@ -129,7 +129,7 @@ const routes = [
   { path: "/vehicle-services", name: "VehicleServices", component: VehicleServices, meta: { adminOnly: true } },
   { path: "/schedules", name: "Schedules", component: Schedules },
   {
-    path: "/password-reset/:ref",
+    path: "/password-reset/:token",
     name: "ResetPassword",
     component: ResetPassword,
     meta: { public: true },

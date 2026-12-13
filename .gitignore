@@ -198,3 +198,9 @@ appsettings.Development.json
 appsettings.json
 **/appsettings.json
 !**/appsettings.Example.json
+
+# Build/publish output is produced locally and copied to IIS; never commit it.
+[Pp]ublish/
+
+# Data Protection keys (encrypt the SMTP password). Created next to AdminApi in development.
+AdminApi-keys/

@@ -3,13 +3,14 @@ using System.IO;
 using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using AdminApi;
 using AdminApi.Models;
 using AdminApi.Models.Others;
 using AdminApi.Models.Helper;
 using System.Net.Http.Headers;
 using AdminApi.ViewModels.User;
 using System.Threading.Tasks;
-using AdminApi.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace QuizplusApi.Controllers
@@ -20,52 +21,13 @@ namespace QuizplusApi.Controllers
     {
         private readonly AppDbContext _context;
         private readonly ISqlRepository<ErrorLog> _errorLogRepo;
-        private readonly IMailService _mailService;
 
         public SettingsController(AppDbContext context,
-                                ISqlRepository<ErrorLog> errorLogRepo,
-                                IMailService mailService
+                                ISqlRepository<ErrorLog> errorLogRepo
                                 )
         {
             _context=context;
             _errorLogRepo=errorLogRepo;
-            _mailService=mailService;
-        }
-
-        ///<summary>
-        ///Sent Welcome Email
-        ///</summary>
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<ActionResult> SendWelcomeMail(WelcomeRequest request)
-        {
-            try
-            {
-                await _mailService.SendWelcomeEmailAsync(request);
-                return Ok(new Confirmation { Status = "success", ResponseMsg = "Ju lutem kontrolloni email-in tuaj"});
-            }
-            catch (Exception ex)
-            {
-                return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ndodhi nje gabim gjate perpunimit te kerkeses." });
-            }
-        }
-
-        ///<summary>
-        ///Sent Password Email
-        ///</summary>
-        [HttpPost]
-        [AllowAnonymous]
-        public async Task<ActionResult> SendPasswordMail(ForgetPassword request)
-        {
-            try
-            {
-                await _mailService.SendPasswordEmailAsync(request);
-                return Ok(new Confirmation { Status = "success", ResponseMsg = "Ju lutem kontrolloni email-in tuaj"});
-            }
-            catch (Exception ex)
-            {
-                return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ndodhi nje gabim gjate perpunimit te kerkeses." });
-            }              
         }
 
         ///<summary>
@@ -98,20 +60,12 @@ namespace QuizplusApi.Controllers
                         allowFaq = true,
                         allowRightClick = true,
                         clientUrl = "",
-                        defaultEmail = "",
-                        displayName = "",
-                        password = "",
-                        host = "",
-                        port = 0,
                         version = 1,
                         isActive = true,
                         isMigrationData = false
                     });
                 }
 
-                siteSettings.Password = "";
-                siteSettings.Host = "";
-                siteSettings.Port = 0;
                 return Ok(siteSettings);
             }
             catch (Exception ex)
@@ -144,30 +98,6 @@ namespace QuizplusApi.Controllers
                 objSettings.Version=model.Version;
                 objSettings.LogoPath=model.LogoPath;
                 objSettings.FaviconPath=model.FaviconPath;             
-                objSettings.LastUpdatedBy=model.LastUpdatedBy;
-                objSettings.LastUpdatedDate=DateTime.Now;
-                await _context.SaveChangesAsync();
-                return Ok(objSettings);                                           
-            }
-            catch (Exception ex)
-            {
-                return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ndodhi nje gabim gjate perpunimit te kerkeses." });             
-            }
-        }
-        ///<summary>
-        ///Update Email Settings
-        ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin")]
-        [HttpPatch]       
-        public async Task<ActionResult> UpdateEmailSetting(SiteSettings model)
-        {
-            try
-            {
-                var objSettings=await _context.SiteSettings.SingleAsync(opt=>opt.SiteSettingsId==model.SiteSettingsId);
-                objSettings.DefaultEmail=model.DefaultEmail;
-                objSettings.Password=model.Password;
-                objSettings.Host=model.Host;
-                objSettings.Port=model.Port;
                 objSettings.LastUpdatedBy=model.LastUpdatedBy;
                 objSettings.LastUpdatedDate=DateTime.Now;
                 await _context.SaveChangesAsync();
@@ -259,32 +189,6 @@ namespace QuizplusApi.Controllers
             }
         }
 
-        ///<summary>
-        ///Update Email Text Settings
-        ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin")]
-        [HttpPatch]       
-        public async Task<ActionResult> UpdateEmailTextSetting(SiteSettings model)
-        {
-            try
-            {
-                var objSettings=await _context.SiteSettings.SingleAsync(opt=>opt.SiteSettingsId==model.SiteSettingsId);           
-                objSettings.ForgetPasswordEmailSubject=model.ForgetPasswordEmailSubject;
-                objSettings.ForgetPasswordEmailHeader=model.ForgetPasswordEmailHeader;
-                objSettings.ForgetPasswordEmailBody=model.ForgetPasswordEmailBody;
-                objSettings.WelcomeEmailSubject=model.WelcomeEmailSubject;
-                objSettings.WelcomeEmailHeader=model.WelcomeEmailHeader;
-                objSettings.WelcomeEmailBody=model.WelcomeEmailBody;              
-                objSettings.LastUpdatedBy=model.LastUpdatedBy;
-                objSettings.LastUpdatedDate=DateTime.Now;
-                await _context.SaveChangesAsync();
-                return Ok(objSettings);                                           
-            }
-            catch (Exception ex)
-            {
-                return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ndodhi nje gabim gjate perpunimit te kerkeses." });             
-            }
-        }
         ///<summary>
         ///Site Logo upload
         ///</summary>
@@ -399,7 +303,8 @@ namespace QuizplusApi.Controllers
         ///Create Error Log
         ///</summary>
         [AllowAnonymous]
-        [HttpPost]       
+        [EnableRateLimiting(RateLimitPolicies.ErrorLog)]
+        [HttpPost]
         public async Task<ActionResult> CreateErrorLog([FromBody] ErrorLog model)
         {
             if (!ModelState.IsValid)

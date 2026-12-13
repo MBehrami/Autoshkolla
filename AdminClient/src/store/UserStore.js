@@ -74,22 +74,12 @@ export const useUserStore = defineStore("userStore", {
           });
       });
     },
-    userInfoForForgetPassword(email) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.get(
-          import.meta.env.VITE_API_URL +
-            `/api/Users/GetUserInfoForForgetPassword/${email}`
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
+    // Anonymous password reset: always answers with the same message.
+    forgotPassword(email) {
+      return API.post("/api/Users/ForgotPassword", { email });
+    },
+    resetPassword(token, password) {
+      return API.post("/api/Users/ResetPassword", { token, password });
     },
     createRegistration(objUser) {
       return new Promise((resolve, reject) => {
@@ -322,23 +312,6 @@ export const useUserStore = defineStore("userStore", {
         this.loading = true;
         API.get(
           import.meta.env.VITE_API_URL + `/api/Users/GetSingleUser/${userId}`
-        )
-          .then((response) => {
-            this.loading = false;
-            resolve(response);
-          })
-          .catch((error) => {
-            this.loading = false;
-            reject(error);
-          });
-      });
-    },
-    getSingleUserByRef(passwordRef) {
-      return new Promise((resolve, reject) => {
-        this.loading = true;
-        API.get(
-          import.meta.env.VITE_API_URL +
-            `/api/Users/GetSingleUserByHash/${passwordRef}`
         )
           .then((response) => {
             this.loading = false;

@@ -16,6 +16,8 @@ using AdminApi.ViewModels.User;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using AdminApi.Services.Notifications;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -33,27 +35,38 @@ namespace AdminApi.Controllers
         private readonly ISqlRepository<Users> _userRepo;
         private readonly ISqlRepository<UserRole> _userRoleRepo;
         private readonly ISqlRepository<LogHistory> _logHistoryRepo;
+        private readonly INotificationService _notifications;
 
 
         public UsersController(IConfiguration config,
                                 AppDbContext context, 
                                 ISqlRepository<Users> userRepo,
                                 ISqlRepository<UserRole> userRoleRepo,
-                                ISqlRepository<LogHistory> logHistoryRepo)
+                                ISqlRepository<LogHistory> logHistoryRepo,
+                                INotificationService notifications)
         {
             _config=config;
             _context = context;
             _userRepo = userRepo;
             _userRoleRepo=userRoleRepo;
             _logHistoryRepo=logHistoryRepo;
+            _notifications=notifications;
         }
 
+        // Identity comes from the validated token, never from ids in the URL or body.
+        private int CurrentUserId => int.TryParse(User.FindFirst("sub")?.Value, out var id) ? id : 0;
+        private bool IsAdmin => User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
+        private bool IsSuperAdmin => User.IsInRole("SuperAdmin");
+        // Role ids differ between databases, so the SuperAdmin role is found by name.
+        private Task<int> SuperAdminRoleId() => _context.UserRole.Where(r => r.RoleName == "SuperAdmin").Select(r => r.UserRoleId).FirstOrDefaultAsync();
+        private ObjectResult Forbidden() => StatusCode(403, new Confirmation { Status = "error", ResponseMsg = "Nuk keni leje per kete veprim." });
 
         ///<summary>
         ///Get Log in Detail
         ///</summary>
-        [AllowAnonymous] 
-        [HttpPost]      
+        [AllowAnonymous]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
+        [HttpPost]
         public async Task<ActionResult> GetLoginInfo(UserInfo credential)
         {
             try
@@ -84,37 +97,73 @@ namespace AdminApi.Controllers
             }
         }
 
+        private static readonly TimeSpan ResetTokenLifetime = TimeSpan.FromMinutes(30);
+        private const string ForgotPasswordReply = "Nëse email-i ekziston, do të merrni një lidhje për rivendosjen e fjalëkalimit.";
+
+        // Only the hash is stored, so a database leak does not expose usable reset links.
+        private static string HashResetToken(string token) =>
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+
+        public sealed record ForgotPasswordRequest(string Email);
+        public sealed record ResetPasswordRequest(string Token, string Password);
+
         ///<summary>
-        ///Get User Info for Forget password option
+        ///Starts a password reset: emails a one-time link valid for 30 minutes.
+        ///Always returns the same answer, so it cannot be used to find out which emails have accounts.
         ///</summary>
         [AllowAnonymous]
-        [HttpGet("{email}")]      
-        public async Task<ActionResult> GetUserInfoForForgetPassword(string email)
+        [EnableRateLimiting(RateLimitPolicies.Login)]
+        [HttpPost]
+        public async Task<ActionResult> ForgotPassword(ForgotPasswordRequest request)
         {
-            try
-            {              
-                var user=await _context.Users.SingleOrDefaultAsync(q=>q.Email==email);
-                if(user!=null)
-                {
-                    user.ForgetPasswordRef=Guid.NewGuid().ToString();
-                    await _context.SaveChangesAsync();
-                    return Ok(new { userId=user.UserId, fullName=user.FullName, email=user.Email, forgetPasswordRef=user.ForgetPasswordRef });
-                }
-                else
-                {
-                    return Accepted(new Confirmation{Status="error",ResponseMsg="Nuk ka perdorues per kete email"});
-                }
-            }
-            catch (Exception ex)
+            var user=await _context.Users.FirstOrDefaultAsync(u=>u.Email==request.Email && u.IsActive);
+            var clientUrl=await _context.SiteSettings.AsNoTracking().OrderBy(s=>s.SiteSettingsId).Select(s=>s.ClientUrl).FirstOrDefaultAsync();
+            if(user!=null && !string.IsNullOrWhiteSpace(clientUrl))
             {
-                return Accepted(new Confirmation{Status="error",ResponseMsg="Ndodhi nje gabim gjate perpunimit te kerkeses."});           
+                var token=Base64UrlEncoder.Encode(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+                user.ForgetPasswordRef=HashResetToken(token);
+                user.ForgetPasswordExpires=DateTime.UtcNow.Add(ResetTokenLifetime);
+                await _notifications.AddAsync("PasswordReset",new NotificationRecipient(UserId:user.UserId,Email:user.Email),
+                    new{user.FullName,ResetLink=$"{clientUrl.TrimEnd('/')}/password-reset/{token}",ExpiresInMinutes=(int)ResetTokenLifetime.TotalMinutes});
+                await _context.SaveChangesAsync(); // token and email commit together
+                _notifications.DispatchSoon();
             }
+            return Ok(new Confirmation{Status="success",ResponseMsg=ForgotPasswordReply});
         }
+
+        ///<summary>
+        ///Completes a password reset with the token from the emailed link. The token works once.
+        ///</summary>
+        [AllowAnonymous]
+        [EnableRateLimiting(RateLimitPolicies.Login)]
+        [HttpPost]
+        public async Task<ActionResult> ResetPassword(ResetPasswordRequest request)
+        {
+            if(string.IsNullOrWhiteSpace(request.Password) || request.Password.Length<6)
+                return BadRequest(new Confirmation{Status="error",ResponseMsg="Fjalëkalimi duhet të ketë të paktën 6 karaktere."});
+
+            var hash=HashResetToken(request.Token ?? "");
+            var user=await _context.Users.FirstOrDefaultAsync(u=>u.ForgetPasswordRef==hash && u.ForgetPasswordExpires>DateTime.UtcNow && u.IsActive);
+            if(user==null)
+                return BadRequest(new Confirmation{Status="error",ResponseMsg="Lidhja nuk është e vlefshme ose ka skaduar. Kërkoni një të re."});
+
+            var salt=PasswordHasher.GenerateSalt();
+            user.Password=PasswordHasher.HashPassword(request.Password,salt);
+            user.PasswordSalt=salt;
+            user.ForgetPasswordRef=null;
+            user.ForgetPasswordExpires=null;
+            user.LastPasswordChangeDate=DateTime.Now;
+            user.PasswordChangedBy=user.UserId;
+            user.IsPasswordChange=true;
+            await _context.SaveChangesAsync();
+            return Ok(new Confirmation{Status="success",ResponseMsg="Fjalëkalimi u ndryshua. Tani mund të hyni."});
+        }
+
 
         ///<summary>
         ///Student Registration
         ///</summary>
-        [AllowAnonymous]
+        [Authorize(Roles="SuperAdmin,Admin")] // locked down until the new reset/registration flow exists
         [HttpPost]
         public async Task<ActionResult> StudentRegistration(Users model)
         {
@@ -154,7 +203,8 @@ namespace AdminApi.Controllers
         {
             try
             {  
-                model.LogDate=DateTime.Now;    
+                model.UserId=CurrentUserId;
+                model.LogDate=DateTime.Now;
                 model.LogInTime=DateTime.Now;
                 model.LogCode=Guid.NewGuid().ToString();      
                 await _logHistoryRepo.Insert(model);
@@ -175,7 +225,7 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var objLogHistory=await _context.LogHistory.SingleAsync(opt=>opt.LogCode==logCode);
+                var objLogHistory=await _context.LogHistory.SingleAsync(opt=>opt.LogCode==logCode && opt.UserId==CurrentUserId);
                 objLogHistory.LogOutTime=DateTime.Now;
                 await _context.SaveChangesAsync();
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });
@@ -195,8 +245,8 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var objUser=await _context.Users.Where(e=>e.UserId==id).FirstAsync();
-                if(objUser.UserRoleId==1)
+                id = CurrentUserId; // the route id is ignored: callers only ever see their own data (admins see all)
+                if(IsAdmin)
                 {
                     var list=await _context.LogHistory.GroupBy(e=>e.LogInTime.Date.ToString()).OrderByDescending(e=>e.Key).Take(10)
                     .Select(e => new{ e.Key, Count = e.Count() }).ToListAsync();
@@ -226,8 +276,8 @@ namespace AdminApi.Controllers
         {
             try
             {              
-                var objUser=await _context.Users.Where(e=>e.UserId==id).FirstAsync();
-                if(objUser.UserRoleId==1)
+                id = CurrentUserId; // the route id is ignored: callers only ever see their own data (admins see all)
+                if(IsAdmin)
                 {
                     var list=await _context.LogHistory.GroupBy(e=>e.LogInTime.Month)
                         .Select(e => new { e.Key, Count = e.Count() }).ToListAsync();                       
@@ -257,8 +307,8 @@ namespace AdminApi.Controllers
         {
             try
             {     
-                var objUser=await _context.Users.Where(e=>e.UserId==id).FirstAsync();
-                if(objUser.UserRoleId==1)
+                id = CurrentUserId; // the route id is ignored: callers only ever see their own data (admins see all)
+                if(IsAdmin)
                 {
                     var list=await _context.LogHistory.GroupBy(e=>e.LogInTime.Year)
                         .Select(e => new { e.Key, Count = e.Count() }).ToListAsync();                       
@@ -288,8 +338,8 @@ namespace AdminApi.Controllers
         {
             try
             {     
-                var objUser=await _context.Users.Where(e=>e.UserId==id).FirstAsync();
-                if(objUser.UserRoleId==1)
+                id = CurrentUserId; // the route id is ignored: callers only ever see their own data (admins see all)
+                if(IsAdmin)
                 {
                     var list=await _context.LogHistory.GroupBy(e=>e.Browser)
                         .Select(e => new { e.Key, Count = e.Count() }).ToListAsync();                       
@@ -384,11 +434,14 @@ namespace AdminApi.Controllers
         ///Delete Single Role by ID
         ///</summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles="SuperAdmin,Admin,User")]
+        [Authorize(Roles="SuperAdmin,Admin")]
         public async Task<ActionResult> DeleteSingleRole(int id)
         {
             try
             {
+                if (!IsSuperAdmin && id == await SuperAdminRoleId())
+                    return Forbidden();
+
                 var checkList=await _context.Users.Where(opt=>opt.UserRoleId==id).ToListAsync();
                 if(checkList.Count==0)
                 {
@@ -410,15 +463,16 @@ namespace AdminApi.Controllers
         ///<summary>
         ///Create User Role
         ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin,User")]
-        [HttpPost]       
+        [Authorize(Roles="SuperAdmin,Admin")]
+        [HttpPost]
         public async Task<ActionResult> CreateUserRole(UserRole model)
         {
             try
-            {                  
+            {
                 var objCheck=await _context.UserRole.SingleOrDefaultAsync(opt=>opt.RoleName==model.RoleName);
                 if(objCheck==null)
                 {
+                    model.AddedBy=CurrentUserId;
                     model.DateAdded=DateTime.Now;
                     model.IsActive=true;
                     await _userRoleRepo.Insert(model);
@@ -439,14 +493,17 @@ namespace AdminApi.Controllers
         ///<summary>
         ///Update User Role
         ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin,User")]
-        [HttpPatch]       
+        [Authorize(Roles="SuperAdmin,Admin")]
+        [HttpPatch]
         public async Task<ActionResult> UpdateUserRole(UserRole model)
         {
             try
             {
+                if (!IsSuperAdmin && model.UserRoleId == await SuperAdminRoleId())
+                    return Forbidden();
+
                 var objUserRole=await _context.UserRole.SingleAsync(opt=>opt.UserRoleId==model.UserRoleId);
-                var objCheck=await _context.UserRole.SingleAsync(opt=>opt.RoleName==model.RoleName);
+                var objCheck=await _context.UserRole.SingleOrDefaultAsync(opt=>opt.RoleName==model.RoleName);
 
                 if(objCheck!=null && objCheck.RoleName!=objUserRole.RoleName)
                 {
@@ -457,7 +514,7 @@ namespace AdminApi.Controllers
                     objUserRole.RoleName=model.RoleName;
                     objUserRole.RoleDesc=model.RoleDesc;
                     objUserRole.MenuGroupId=model.MenuGroupId;
-                    objUserRole.LastUpdatedBy=model.LastUpdatedBy;
+                    objUserRole.LastUpdatedBy=CurrentUserId;
                     objUserRole.LastUpdatedDate=DateTime.Now;
                     await _context.SaveChangesAsync();
                     return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });
@@ -505,28 +562,11 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var singleUser=await _userRepo.SelectById(id);
+                // Projection: never return Password, PasswordSalt or ForgetPasswordRef.
+                var singleUser=await _context.Users.AsNoTracking().Where(u=>u.UserId==id)
+                    .Select(u=>new {u.UserId,u.UserRoleId,u.FullName,u.Email,u.Mobile,u.DateOfBirth,u.ImagePath,u.IsActive})
+                    .FirstOrDefaultAsync();
                 return Ok(singleUser);
-            }
-            catch (Exception ex)
-            {              
-                return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ndodhi nje gabim gjate perpunimit te kerkeses." });
-            }
-        }
-
-        ///<summary>
-        ///Get Single User by hash
-        ///</summary>
-        [HttpGet("{hash}")]
-        [AllowAnonymous]
-        public async Task<ActionResult> GetSingleUserByHash(string hash)
-        {
-            try
-            {
-                var singleUser=await _context.Users.SingleOrDefaultAsync(q=>q.ForgetPasswordRef==hash);
-                if(singleUser==null)
-                    return Accepted(new Confirmation{Status="error",ResponseMsg="Linku nuk eshte i vlefshem."});
-                return Ok(new { userId=singleUser.UserId, fullName=singleUser.FullName, email=singleUser.Email });
             }
             catch (Exception ex)
             {              
@@ -538,11 +578,18 @@ namespace AdminApi.Controllers
         ///Delete Single User by ID
         ///</summary>
         [HttpDelete("{id}")]
-        [Authorize(Roles="SuperAdmin,Admin,User")]
+        [Authorize(Roles="SuperAdmin,Admin")]
         public async Task<ActionResult> DeleteSingleUser(int id)
         {
             try
             {
+                if (!IsSuperAdmin)
+                {
+                    var superAdminRoleId = await SuperAdminRoleId();
+                    if (await _context.Users.AnyAsync(u => u.UserId == id && u.UserRoleId == superAdminRoleId))
+                        return Forbidden();
+                }
+
                 await _userRepo.Delete(id);
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U fshi me sukses" });
             }
@@ -555,15 +602,19 @@ namespace AdminApi.Controllers
         ///<summary>
         ///Create User
         ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin,User")]
-        [HttpPost]       
+        [Authorize(Roles="SuperAdmin,Admin")]
+        [HttpPost]
         public async Task<ActionResult> CreateUser(Users model)
         {
+            if (!IsSuperAdmin && model.UserRoleId == await SuperAdminRoleId())
+                return Forbidden();
+
             var objCheck=await _context.Users.SingleOrDefaultAsync(opt=>opt.Email==model.Email);
             try
             {
                 if(objCheck==null)
-                {  
+                {
+                    model.AddedBy=CurrentUserId;
                     string salt=PasswordHasher.GenerateSalt();
                     string hashedPassword=PasswordHasher.HashPassword(model.Password,salt);
                     model.Password=hashedPassword;
@@ -571,7 +622,14 @@ namespace AdminApi.Controllers
                     model.DateAdded=DateTime.Now;
                     model.IsActive=true;
                     model.IsPasswordChange=false;
+                    // Queued in the same SaveChanges as the user (repository Insert), so it is sent only if the user exists.
+                    var site=await _context.SiteSettings.AsNoTracking().OrderBy(s=>s.SiteSettingsId)
+                        .Select(s=>new{s.AllowWelcomeEmail,s.ClientUrl}).FirstOrDefaultAsync();
+                    if(site?.AllowWelcomeEmail==true)
+                        await _notifications.AddAsync("Welcome",new NotificationRecipient(Email:model.Email),
+                            new{model.FullName,model.Email,LoginUrl=site.ClientUrl});
                     await _userRepo.Insert(model);
+                    if(site?.AllowWelcomeEmail==true) _notifications.DispatchSoon();
                     return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });
                 }
                 else if(objCheck!=null)
@@ -589,20 +647,29 @@ namespace AdminApi.Controllers
         ///<summary>
         ///Update User
         ///</summary>
-        [Authorize(Roles="SuperAdmin,Admin,User")]
-        [HttpPatch]       
-        public async Task<ActionResult> UpdateUser(Users model)
+        [Authorize(Roles="SuperAdmin,Admin")]
+        [HttpPatch]
+        public async Task<ActionResult> UpdateUser(UserInfo model)
         {
             try
-            {          
+            {
                 var objUser=await _context.Users.SingleAsync(opt=>opt.UserId==model.UserId);
+
+                // Only a SuperAdmin may edit a SuperAdmin account or grant the SuperAdmin role.
+                if (!IsSuperAdmin)
+                {
+                    var superAdminRoleId = await SuperAdminRoleId();
+                    if (objUser.UserRoleId == superAdminRoleId || model.UserRoleId == superAdminRoleId)
+                        return Forbidden();
+                }
+
                 objUser.UserRoleId=model.UserRoleId;
                 objUser.FullName=model.FullName;
                 objUser.Mobile=model.Mobile;
-                objUser.Email=model.Email;
+                objUser.Email=model.Email ?? objUser.Email;
                 objUser.DateOfBirth=model.DateOfBirth;
                 objUser.ImagePath=model.ImagePath;
-                objUser.LastUpdatedBy=model.LastUpdatedBy;
+                objUser.LastUpdatedBy=CurrentUserId;
                 objUser.LastUpdatedDate=DateTime.Now;
                 await _context.SaveChangesAsync();
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });                                                     
@@ -622,7 +689,10 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var objUser=await _context.Users.SingleAsync(opt=>opt.UserId==model.UserId);               
+                if (model.UserId != CurrentUserId && !IsAdmin)
+                    return StatusCode(403, new Confirmation { Status = "error", ResponseMsg = "Nuk keni leje per kete veprim." });
+
+                var objUser=await _context.Users.SingleAsync(opt=>opt.UserId==model.UserId);
                 objUser.FullName=model.FullName;
                 objUser.Mobile=model.Mobile;
                 #pragma warning disable CS8601 // Possible null reference assignment.
@@ -650,18 +720,23 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var authenticatedUserId = int.Parse(User.FindFirst("sub")?.Value ?? "0");
+                var authenticatedUserId = CurrentUserId;
                 if (authenticatedUserId == 0)
                     return Unauthorized(new Confirmation { Status = "error", ResponseMsg = "Sesioni ka skaduar." });
 
-                var isSuperAdmin = User.FindFirst("role")?.Value == "SuperAdmin";
-                var isAdmin = User.FindFirst("role")?.Value == "Admin";
-                if (model.UserId != authenticatedUserId && !isSuperAdmin && !isAdmin)
+                bool isOwnPassword = model.UserId == authenticatedUserId;
+                if (!isOwnPassword && !IsAdmin)
                     return StatusCode(403, new Confirmation { Status = "error", ResponseMsg = "Nuk keni leje per kete veprim." });
+                if (string.IsNullOrWhiteSpace(model.Password))
+                    return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Fjalekalimi i ri eshte i detyrueshem." });
+
+                var objUser=await _context.Users.SingleAsync(opt=>opt.UserId==model.UserId);
+                // Changing your own password requires the current one (a stolen token alone is not enough).
+                if (isOwnPassword && !PasswordHasher.VerifyPassword(model.CurrentPassword ?? "", objUser.PasswordSalt ?? "", objUser.Password))
+                    return Accepted(new Confirmation { Status = "incorrect", ResponseMsg = "Fjalekalimi aktual eshte i pasakte." });
 
                 string salt=PasswordHasher.GenerateSalt();
                 string hashedPassword=PasswordHasher.HashPassword(model.Password,salt);
-                var objUser=await _context.Users.SingleAsync(opt=>opt.UserId==model.UserId);              
                 objUser.Password=hashedPassword;
                 objUser.PasswordSalt=salt;
                 objUser.LastPasswordChangeDate=DateTime.Now;
@@ -799,7 +874,8 @@ namespace AdminApi.Controllers
         {
             try
             {
-                var list=await (from l in _context.LogHistory join u in _context.Users on 
+                id = CurrentUserId; // only your own history
+                var list=await (from l in _context.LogHistory join u in _context.Users on
                 l.UserId equals u.UserId where l.LogDate>=DateTime.Now.AddDays(-3) && u.UserId==id
                 select new {u.UserId,u.FullName,u.Email,l.LogInTime,l.LogOutTime,
                 l.Ip,l.Browser,l.BrowserVersion,l.Platform}).ToListAsync();

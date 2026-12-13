@@ -1,31 +1,27 @@
 <template>
     <div class="reset-page">
-        <v-card min-width="350" class="py-4" elevation="10">
+        <v-card min-width="350" max-width="420" class="py-4" elevation="10">
             <v-card-title class="text-center">
-                <div class="d-flex justify-center"><v-img @click="$router.push({ name: 'SignIn' })" :src="logo"
+                <div class="d-flex justify-center"><v-img @click="router.push({ name: 'SignIn' })" :src="logo"
                         max-height="50" max-width="70" class="cursor-pointer"></v-img></div>
                 <div class="text-h6 font-weight-bold">{{ appInfo.siteTitle }}</div>
+                <div class="text-body-2 text-medium-emphasis">Vendosni fjalëkalimin e ri</div>
             </v-card-title>
             <v-form v-model="valid" @submit.prevent="passwordReset">
                 <v-card-text>
-                    <div class="text-body-1 font-weight-regular">
-                        <span>Name:</span> <span>{{ userInfo.fullName }}</span>
-                    </div>
-                    <div class="text-body-1 font-weight-regular">
-                        <span>Email:</span> <span>{{ userInfo.email }}</span>
-                    </div>
-                    <v-text-field v-model="resetForm.password" :rules="passwordRules" label="New Password"
-                        variant="underlined" append-inner-icon="mdi-lock" type="password" required>
+                    <v-text-field v-model="password" :rules="passwordRules" label="Fjalëkalimi i ri"
+                        variant="underlined" append-inner-icon="mdi-lock" type="password" autocomplete="new-password" required>
                     </v-text-field>
-                    <v-text-field v-model="resetForm.confirmPassword" :rules="passwordRules"
-                        label="Confirm New Password" variant="underlined" append-inner-icon="mdi-lock" type="password"
-                        required>
+                    <v-text-field v-model="confirmPassword" :rules="[...passwordRules, (v) => v === password || 'Fjalëkalimet nuk përputhen']"
+                        label="Konfirmo fjalëkalimin" variant="underlined" append-inner-icon="mdi-lock" type="password"
+                        autocomplete="new-password" required>
                     </v-text-field>
                 </v-card-text>
-                <v-card-actions class="pt-0">
-                    <v-btn :disabled="!valid" :loading="loading" block rounded variant="elevated" text="Reset"
-                        type="submit" color="grey-darken-3" class="text-capitalize mt-4">
+                <v-card-actions class="pt-0 flex-column">
+                    <v-btn :disabled="!valid" :loading="loading" block rounded variant="elevated" text="Ndrysho fjalëkalimin"
+                        type="submit" color="grey-darken-3" class="text-none mt-4">
                     </v-btn>
+                    <v-btn variant="text" class="text-none mt-2" :to="{ name: 'SignIn' }">Kthehu te hyrja</v-btn>
                 </v-card-actions>
             </v-form>
         </v-card>
@@ -33,58 +29,39 @@
 </template>
 
 <script setup>
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import { useUserStore } from '@/store/UserStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { computed, ref } from 'vue';
-import { storeToRefs } from 'pinia';
 
 const route = useRoute()
+const router = useRouter()
 const userStore = useUserStore()
 const settingStore = useSettingStore()
-const { loading } = storeToRefs(userStore)
-const userInfo = ref({})
+const notify = (msg) => settingStore.toggleSnackbar({ status: true, msg })
 const appInfo = ref({})
 const valid = ref(false)
+const loading = ref(false)
+const password = ref('')
+const confirmPassword = ref('')
 const passwordRules = [
-    (v) => !!v || 'Password is required',
-    (v) => (v && v.length >= 6) || 'Password must be more than 6 characters',
+    (v) => !!v || 'Fjalëkalimi është i detyrueshëm',
+    (v) => (v && v.length >= 6) || 'Fjalëkalimi duhet të ketë të paktën 6 karaktere',
 ]
-const resetForm = ref({
-    password: '',
-    confirmPassword: ''
-})
 
-//app info
-settingStore.fetchSiteSettings()
-    .then((response) => {
-        appInfo.value = response.data
-    })
+settingStore.fetchSiteSettings().then((response) => (appInfo.value = response.data))
+const logo = computed(() => import.meta.env.VITE_API_URL + (appInfo.value.logoPath ?? ''))
 
-//user info
-userStore.getSingleUserByRef(route.params.ref)
-    .then((response) => {
-        userInfo.value = response.data
-    })
-
-//logo
-const logo = computed(() => {
-    return import.meta.env.VITE_API_URL + appInfo.value.logoPath
-})
-
-//reset password
-const passwordReset = () => {
-    if (resetForm.value.password !== resetForm.value.confirmPassword) {
-        settingStore.toggleSnackbar({ status: true, msg: 'Password not matched!' })
-    } else {
-        const obj = {
-            password: resetForm.value.password,
-            userId: userInfo.value.userId
-        }
-        userStore.passwordChange(obj)
-            .then(response => {
-                settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
-            })
+const passwordReset = async () => {
+    loading.value = true
+    try {
+        const { data } = await userStore.resetPassword(route.params.token, password.value)
+        notify(data.responseMsg)
+        router.push({ name: 'SignIn' })
+    } catch (e) {
+        notify(e.response?.data?.responseMsg ?? 'Ndodhi një gabim. Provoni përsëri.')
+    } finally {
+        loading.value = false
     }
 }
 </script>

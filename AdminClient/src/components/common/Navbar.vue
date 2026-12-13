@@ -90,6 +90,7 @@
         <v-spacer></v-spacer>
 
         <div class="topbar-actions">
+            <NotificationBell />
             <v-btn icon variant="text" size="small" class="topbar-action-btn" @click.stop="dialogLock = true">
                 <v-icon size="20">mdi-lock-outline</v-icon>
                 <v-tooltip activator="parent" location="bottom">Kyçe</v-tooltip>
@@ -183,6 +184,7 @@ import { useMenuStore } from '@/store/MenuStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { useDisplay } from 'vuetify';
 import { computed, ref } from 'vue';
+import NotificationBell from '@/components/notifications/NotificationBell.vue';
 
 const props = defineProps(['isFullscreen'])
 const emits = defineEmits(['toggle-screen'])
