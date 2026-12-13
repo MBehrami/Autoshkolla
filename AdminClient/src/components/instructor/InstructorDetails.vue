@@ -39,7 +39,7 @@
                     <v-text-field :model-value="instructor.scheduleType" label="Lloji i kontratës" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4">
-                    <v-chip :color="instructor.isActive ? 'success' : 'default'" size="small">{{ instructor.isActive ? 'Aktiv' : 'Inactive' }}</v-chip>
+                    <v-chip :color="instructor.isActive ? 'success' : 'default'" size="small">{{ instructor.isActive ? 'Aktiv' : 'Joaktiv' }}</v-chip>
                 </v-col>
             </v-row>
             <v-row>
@@ -91,7 +91,7 @@ const loadDetails = () => {
             instructor.value = response.data
         })
         .catch(() => {
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading instructor' })
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të instruktorit' })
         })
 }
 

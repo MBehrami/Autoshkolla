@@ -123,7 +123,7 @@
                     </v-col>
                 </v-row>
 
-                <h3 class="form-section-title">License</h3>
+                <h3 class="form-section-title">Licenca</h3>
                 <v-row class="form-row">
                     <v-col cols="12" md="4">
                         <v-text-field
@@ -158,11 +158,11 @@
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-text-field
-                            :model-value="form.licensePhotoPath ? 'File selected' : ''"
+                            :model-value="form.licensePhotoPath ? 'Skedari u zgjodh' : ''"
                             label="Foto e licensës"
                             variant="outlined"
                             readonly
-                            hint="Upload via Settings or use path"
+                            hint="Ngarkojeni me butonin më poshtë"
                         ></v-text-field>
                         <input type="file" ref="licenseFileRef" accept="image/*" class="d-none" @change="onLicenseFileChange" />
                         <v-btn size="small" variant="outlined" class="mt-1" @click="triggerLicenseUpload">Ngarko dokumentin</v-btn>
@@ -226,12 +226,12 @@ const form = ref({
 })
 
 const rules = {
-    required: (v) => !!v || 'Required',
+    required: (v) => !!v || 'E detyrueshme',
     personalNumber: (v) => {
         if (!v) return true
-        return /^\d{1,10}$/.test(v) || 'Numbers only, max 10 digits'
+        return /^\d{1,10}$/.test(v) || 'Vetëm numra, maksimumi 10 shifra'
     },
-    password: (v) => (v && v.length >= 6) || 'At least 6 characters'
+    password: (v) => (v && v.length >= 6) || 'Të paktën 6 karaktere'
 }
 
 // Convert dd.MM.yyyy (or Date) to YYYY-MM-DD for v-date-picker model
@@ -309,7 +309,7 @@ const onLicenseFileChange = (e) => {
             const path = res.data?.dbPath || res.data
             if (path) form.value.licensePhotoPath = path
         })
-        .catch(() => settingStore.toggleSnackbar({ status: true, msg: 'Upload failed' }))
+        .catch(() => settingStore.toggleSnackbar({ status: true, msg: 'Ngarkimi dështoi' }))
 }
 
 const saveInstructor = async () => {
@@ -320,7 +320,7 @@ const saveInstructor = async () => {
     } else {
         await instructorStore.createInstructor(payload)
     }
-    settingStore.toggleSnackbar({ status: true, msg: 'Successfully Saved' })
+    settingStore.toggleSnackbar({ status: true, msg: 'U ruajt me sukses' })
     emit('saved')
     closeDialog()
 }

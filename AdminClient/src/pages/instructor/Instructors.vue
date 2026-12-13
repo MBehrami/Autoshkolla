@@ -52,7 +52,7 @@
             >
                 <template v-slot:item.isActive="{ item }">
                     <v-chip :color="item.isActive ? 'success' : 'default'" size="small" variant="flat">
-                        {{ item.isActive ? 'Active' : 'Inactive' }}
+                        {{ item.isActive ? 'Aktiv' : 'Joaktiv' }}
                     </v-chip>
                 </template>
                 <template v-slot:item.actions="{ item }">
@@ -137,7 +137,7 @@ function normalizeInstructor(row) {
         licenseNumber: row.licenseNumber ?? row.LicenseNumber ?? '',
         licenseValidityDate: row.licenseValidityDate ?? row.LicenseValidityDate ?? '',
         isActive: row.isActive ?? row.IsActive ?? false,
-        statusLabel: row.isActive ?? row.IsActive ? 'Active' : 'Inactive'
+        statusLabel: row.isActive ?? row.IsActive ? 'Aktiv' : 'Joaktiv'
     }
 }
 
@@ -146,14 +146,14 @@ const loadInstructors = () => {
         .then((response) => {
             const body = response?.data
             if (body && (body.status === 'error' || body.responseMsg)) {
-                settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Error loading instructors' })
+                settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Gabim gjatë ngarkimit të instruktorëve' })
                 return
             }
             const arr = Array.isArray(body?.data) ? body.data : (body?.data?.data ?? []) || []
             items.value = arr.map(normalizeInstructor).filter(Boolean)
         })
         .catch((err) => {
-            settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Error loading instructors' })
+            settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Gabim gjatë ngarkimit të instruktorëve' })
         })
 }
 
@@ -177,7 +177,7 @@ const editItem = (item) => {
             dialog.value = true
         })
         .catch(() => {
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading instructor' })
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të instruktorit' })
         })
 }
 
@@ -189,13 +189,13 @@ const toggleActive = (item) => {
             const idx = items.value.findIndex((i) => i.userId === item.userId)
             if (idx >= 0) {
                 items.value = items.value.map((r, i) =>
-                    i === idx ? { ...r, isActive, statusLabel: isActive ? 'Active' : 'Inactive' } : r
+                    i === idx ? { ...r, isActive, statusLabel: isActive ? 'Aktiv' : 'Joaktiv' } : r
                 )
             }
-            settingStore.toggleSnackbar({ status: true, msg: isActive ? 'Instructor activated' : 'Instructor deactivated' })
+            settingStore.toggleSnackbar({ status: true, msg: isActive ? 'Instruktori u aktivizua' : 'Instruktori u çaktivizua' })
         })
         .catch((err) => {
-            settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Error updating status' })
+            settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Gabim gjatë ndryshimit të statusit' })
         })
 }
 
@@ -207,12 +207,12 @@ function exportWord() {
         r.scheduleType || '',
         r.licenseNumber || '',
         r.licenseValidityDate || '',
-        r.statusLabel || (r.isActive ? 'Active' : 'Inactive')
+        r.statusLabel || (r.isActive ? 'Aktiv' : 'Joaktiv')
     ])
     const html = `
 <!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>Instructors</title></head>
+<head><meta charset="utf-8"><title>Instruktorët</title></head>
 <body>
 <table border="1" cellpadding="4" cellspacing="0">
 <thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead>

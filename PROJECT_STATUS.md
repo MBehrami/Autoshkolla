@@ -48,7 +48,6 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Token in `localStorage`.** JWTs are stored there. This is acceptable given Vue's escaping, but an HttpOnly cookie (with CSRF protection) would be stronger.
 - **Rate limits under a proxy.** Limits are per IP address, which is correct under plain IIS. Behind a proxy or CDN, `UseForwardedHeaders` is needed.
 - **Text dates.** Many date columns are stored as `nvarchar` strings.
-- **English texts in the instructor screens.** "Instructor deactivated", "Successfully Saved" and "Active" appear in English.
 - **Logo and favicon upload endpoints are broken and unused.** `Settings/UploadLogo` and `UploadFavicon` write to `Resources/Logo` and `Resources/Favicon`, which are never created, so they return the generic "Ndodhi nje gabim…" error. Left as is because logo and favicon stay static (see decisions); they can be removed in a cleanup.
 - **General settings panel is "Së shpejti".** Its form was removed from the UI (user's choice). Title, copyright, logo, favicon and the welcome-email switch can only be changed in `dbo.SiteSettings` until it is rebuilt. `SettingStore.generalSettingsUpdate` / `logoUpload` / `faviconUpload` and the API endpoints behind them are now unused.
 - **Hard-coded branding.** The sign-in page has its own copyright text. `certificatePdf.js` hard-codes "Linda", "PRISHTINË" and the address.
@@ -97,6 +96,7 @@ The breaking changes of .NET 9 and .NET 10 (runtime, ASP.NET Core, EF Core) were
   - `MarkRead` on one in-app notification sets `ReadAt` and lowers `UnreadCount`.
   - User photo and question image upload and are served from `/Resources` and `/files`. Logo and favicon fail (older bug; left, since they stay static).
   - `DownloadApplication` returns a valid PDF.
+- **Instructor screens fully in Albanian.** `Instructors.vue`, `InstructorForm.vue` and `InstructorDetails.vue` had 15 English texts (status Active/Inactive, snackbar and error messages, validation rules, the "License" heading, the upload hint, the export title). All are Albanian now, reusing the app's existing wording ("Aktiv", "Joaktiv", "E detyrueshme", "U ruajt me sukses"). Build passes; not checked in the browser.
 - **`db baseline` fixed (older bug).** DbUp marks every pending script when the given name matches none, which happened for any short name (`0005_etestimi`) or for a script already applied. `DatabaseMigrator` now resolves the name against the pending scripts (short name, with or without `.sql`, or full name) and otherwise stops with exit code 2, marks nothing and lists the pending scripts. Tested on a scratch LocalDB database: typo and already-applied name rejected; short, `.sql` and full names mark exactly up to that script.
   - 11 candidate and vehicle search/paging requests return byte-identical JSON on the .NET 8 and .NET 10 builds.
   - With the database offline, a request returns 500 ProblemDetails with the CORS header and no internal details; the API recovers by itself once the database is back.
