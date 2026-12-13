@@ -54,6 +54,7 @@ dotnet run --project AdminApi                           # http://localhost:5002
 dotnet AdminApi.dll db status                           # list pending scripts
 dotnet AdminApi.dll db migrate                          # apply scripts + install Hangfire schema
 dotnet AdminApi.dll db baseline <scriptName>            # mark scripts up to <scriptName> as applied without running them
+                                                        # e.g. 0005_etestimi; must be a pending script, otherwise it stops and marks nothing
 
 # Local test DB (LocalDB), never production
 $env:ConnectionStrings__ApiConnStringMssql = 'Server=(localdb)\MSSQLLocalDB;Database=Autoshkolla_Test;Integrated Security=True;TrustServerCertificate=True'

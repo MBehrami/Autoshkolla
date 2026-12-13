@@ -49,18 +49,9 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Rate limits under a proxy.** Limits are per IP address, which is correct under plain IIS. Behind a proxy or CDN, `UseForwardedHeaders` is needed.
 - **Text dates.** Many date columns are stored as `nvarchar` strings.
 - **English texts in the instructor screens.** "Instructor deactivated", "Successfully Saved" and "Active" appear in English.
-- **.NET 10 checks not yet run on LocalDB:**
-  - `db baseline`.
-  - `/hangfire` lists `notifications-dispatch` and the candidate expiry job.
-  - An authorized call through Swagger's Bearer button.
-  - Search and paging results (Candidates `GetCandidatesList`, Vehicles lists) match the .NET 8 build. EF Core 10 now sends `IN (@p1, @p2, …)` instead of `OPENJSON`; if a plan gets worse, `UseParameterizedCollectionMode(ParameterTranslationMode.Parameter)` restores the old mode.
-  - The full reset-password flow (follow the link, set a new password), and `MarkRead` on one notification.
-  - Uploads (user photo, logo, favicon, question image) served from `/Resources` and `/files`.
-  - `Candidates/DownloadApplication` PDF (iText).
-  - A forced 500 returns ProblemDetails JSON with the CORS header.
-  - Data Protection decrypt is partly confirmed: the SMTP test reached Gmail's login, so the saved password decrypted. A successful send still needs the right App Password.
+- **Logo and favicon upload endpoints are broken and unused.** `Settings/UploadLogo` and `UploadFavicon` write to `Resources/Logo` and `Resources/Favicon`, which are never created, so they return the generic "Ndodhi nje gabim…" error. Left as is because logo and favicon stay static (see decisions); they can be removed in a cleanup.
 - **General settings panel is "Së shpejti".** Its form was removed from the UI (user's choice). Title, copyright, logo, favicon and the welcome-email switch can only be changed in `dbo.SiteSettings` until it is rebuilt. `SettingStore.generalSettingsUpdate` / `logoUpload` / `faviconUpload` and the API endpoints behind them are now unused.
-- **Hard-coded branding.** The sidebar and sign-in page always show `/linda_logo.png` (the uploaded logo only appears on reset-password). The sign-in page has its own copyright text. `certificatePdf.js` hard-codes "Linda", "PRISHTINË" and the address.
+- **Hard-coded branding.** The sign-in page has its own copyright text. `certificatePdf.js` hard-codes "Linda", "PRISHTINË" and the address.
 
 ## Future wishes (from the user)
 
@@ -69,7 +60,7 @@ Things only the user can do (server, secrets, production data). Remove an item o
   - vehicle registration and instructor licence expiry warnings;
   - "daily report still open" warning;
   - purging old notifications.
-- Rebuild the general settings panel with useful fields (proposed, not decided): app address (`ClientUrl`, so reset/welcome links work without editing the DB), school details (name, city, address, phone, contact email) used by the certificate PDF, and the logo/copyright used everywhere. Mesazhi i Mirëseardhjes, Versioni and Lejoni Pyetjet e Shpeshta were unused and are gone from the UI.
+- Rebuild the general settings panel with useful fields (proposed, not decided): app address (`ClientUrl`, so reset/welcome links work without editing the DB), school details (name, city, address, phone, contact email) used by the certificate PDF, and the copyright used everywhere. Mesazhi i Mirëseardhjes, Versioni and Lejoni Pyetjet e Shpeshta were unused and are gone from the UI.
 
 ## Decisions made
 
@@ -88,6 +79,7 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Notification screens:** they live as panels in the Settings page, not as new menu entries, because menu ids differ between databases.
 - **Encryption keys:** Data Protection keys live in `..\AdminApi-keys`, next to the publish folder, and are encrypted with machine DPAPI.
 - **Expiring candidate accounts:** the nightly Hangfire job calls the existing stored procedure; the logic was not rewritten in C#.
+- **Logo and favicon stay static** (2026-12-13, user's choice): the built-in `linda_logo.png` and favicon are kept; uploading them is not offered.
 
 ---
 
@@ -96,6 +88,18 @@ Things only the user can do (server, secrets, production data). Remove an item o
 ### 2026-12-13: AdminApi upgraded to .NET 10 (branch `autoshkolla-v2`, not yet deployed)
 
 The breaking changes of .NET 9 and .NET 10 (runtime, ASP.NET Core, EF Core) were reviewed against the code; only the Swagger setup, the package set and `Encryption.cs` needed changes. The separate plan file was deleted once its open items were moved here.
+
+- **Remaining .NET 10 checks run on LocalDB (all pass except two older bugs, one fixed below):**
+  - `db baseline` and `db status` on a scratch database work with the full script name.
+  - `/hangfire` lists `notifications-dispatch` and `candidate-accounts-expire`.
+  - `swagger.json` is OpenAPI 3.0.4 with the Bearer scheme; an endpoint returns 200 with a token and 401 without.
+  - Reset password end to end: the email holds the link, the token works once and is cleared, the old password stops working.
+  - `MarkRead` on one in-app notification sets `ReadAt` and lowers `UnreadCount`.
+  - User photo and question image upload and are served from `/Resources` and `/files`. Logo and favicon fail (older bug; left, since they stay static).
+  - `DownloadApplication` returns a valid PDF.
+- **`db baseline` fixed (older bug).** DbUp marks every pending script when the given name matches none, which happened for any short name (`0005_etestimi`) or for a script already applied. `DatabaseMigrator` now resolves the name against the pending scripts (short name, with or without `.sql`, or full name) and otherwise stops with exit code 2, marks nothing and lists the pending scripts. Tested on a scratch LocalDB database: typo and already-applied name rejected; short, `.sql` and full names mark exactly up to that script.
+  - 11 candidate and vehicle search/paging requests return byte-identical JSON on the .NET 8 and .NET 10 builds.
+  - With the database offline, a request returns 500 ProblemDetails with the CORS header and no internal details; the API recovers by itself once the database is back.
 
 - **CORS fix (already broken before the upgrade).** The custom OPTIONS preflight in `Program.cs` did not list `PATCH`, so the browser blocked all 24 `[HttpPatch]` endpoints when called cross-origin. That covers the ETestimi password change and the AdminClient toggles/updates for exams, candidate accounts, candidates and additional lessons. `PATCH` is now allowed.
 - **ETestimi exam intro:** the screen now shows the exam's own duration and pass mark (from the API) instead of a fixed "45 minuta / 85%".

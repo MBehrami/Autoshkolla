@@ -52,7 +52,18 @@ public static class DatabaseMigrator
 
             case "baseline" when args.Length > 2:
                 // Records scripts up to and including the given one as applied, without running them.
-                return Report(Build(connectionString, includeProgrammability: false).MarkAsExecuted(args[2]));
+                // DbUp walks the pending scripts and marks all of them if the name matches none, so resolve it first.
+                var engine = Build(connectionString, includeProgrammability: false);
+                var pendingNames = engine.GetScriptsToExecute().Select(s => s.Name).ToList();
+                var name = args[2].EndsWith(".sql", StringComparison.OrdinalIgnoreCase) ? args[2] : args[2] + ".sql";
+                var match = pendingNames.Where(n => n == name || n.EndsWith(MigrationsFolder + name)).ToList();
+                if (match.Count != 1)
+                {
+                    Console.Error.WriteLine($"'{args[2]}' is not a pending migration script. Nothing was marked. Pending scripts:");
+                    pendingNames.ForEach(n => Console.Error.WriteLine("  " + n));
+                    return 2;
+                }
+                return Report(engine.MarkAsExecuted(match[0]));
 
             default:
                 Console.Error.WriteLine("Usage: db [status|migrate|baseline <scriptName>]");
