@@ -13,7 +13,7 @@
         <!-- CATEGORIES TAB -->
         <v-window v-model="activeTab">
             <v-window-item value="categories">
-                <v-card class="elevation-2">
+                <v-card class="elevation-1">
                     <v-card-text>
                         <div class="d-flex justify-end mb-4">
                             <v-btn color="primary" prepend-icon="mdi-plus" @click="openCategoryDialog()">
@@ -32,10 +32,10 @@
                             </template>
                             <template v-slot:item.actions="{ item }">
                                 <div class="d-flex ga-1">
-                                    <v-btn icon variant="tonal" color="secondary" size="36" @click="editCategory(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click="editCategory(item)">
                                         <v-icon size="20">mdi-pencil</v-icon>
                                     </v-btn>
-                                    <v-btn icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleCategoryStatus(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleCategoryStatus(item)">
                                         <v-icon size="20">{{ item.isActive ? 'mdi-close-circle' : 'mdi-check-circle' }}</v-icon>
                                     </v-btn>
                                 </div>
@@ -47,7 +47,7 @@
 
             <!-- EXAMS TAB -->
             <v-window-item value="exams">
-                <v-card class="elevation-2">
+                <v-card class="elevation-1">
                     <v-card-text>
                         <div class="d-flex align-center ga-3 mb-4">
                             <v-select
@@ -78,10 +78,10 @@
                             </template>
                             <template v-slot:item.actions="{ item }">
                                 <div class="d-flex ga-1">
-                                    <v-btn icon variant="tonal" color="secondary" size="36" @click="editExam(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click="editExam(item)">
                                         <v-icon size="20">mdi-pencil</v-icon>
                                     </v-btn>
-                                    <v-btn icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleExamStatus(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleExamStatus(item)">
                                         <v-icon size="20">{{ item.isActive ? 'mdi-close-circle' : 'mdi-check-circle' }}</v-icon>
                                     </v-btn>
                                 </div>
@@ -93,7 +93,7 @@
 
             <!-- QUESTIONS TAB -->
             <v-window-item value="questions">
-                <v-card class="elevation-2">
+                <v-card class="elevation-1">
                     <v-card-text>
                         <div class="d-flex align-center ga-3 mb-4">
                             <v-select
@@ -136,10 +136,10 @@
                             </template>
                             <template v-slot:item.actions="{ item }">
                                 <div class="d-flex ga-1">
-                                    <v-btn icon variant="tonal" color="secondary" size="36" @click="editQuestion(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click="editQuestion(item)">
                                         <v-icon size="20">mdi-pencil</v-icon>
                                     </v-btn>
-                                    <v-btn icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleQuestionStatus(item)">
+                                    <v-btn rounded="lg" icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click="toggleQuestionStatus(item)">
                                         <v-icon size="20">{{ item.isActive ? 'mdi-close-circle' : 'mdi-check-circle' }}</v-icon>
                                     </v-btn>
                                 </div>
@@ -184,7 +184,7 @@
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="grey" variant="text" @click="closeCategoryDialog">Anulo</v-btn>
+                    <v-btn color="grey" variant="outlined" @click="closeCategoryDialog">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" @click="saveCategory" :loading="loading">Ruaj</v-btn>
                 </v-card-actions>
             </v-card>
@@ -232,7 +232,7 @@
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="grey" variant="text" @click="closeExamDialog">Anulo</v-btn>
+                    <v-btn color="grey" variant="outlined" @click="closeExamDialog">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" @click="saveExam" :loading="loading">Ruaj</v-btn>
                 </v-card-actions>
             </v-card>
@@ -273,15 +273,14 @@
                                 >
                                     Ngarko Fotën
                                 </v-btn>
-                                <v-btn 
+                                <v-btn rounded="lg" 
                                     v-if="editedQuestion.imageGuid"
                                     color="error" 
-                                    variant="text" 
-                                    icon="mdi-delete"
-                                    size="small"
+                                    variant="tonal" 
+                                    icon
+                                    size="36"
                                     @click="clearQuestionImage"
-                                >
-                                </v-btn>
+                                ><v-icon size="20">mdi-delete</v-icon></v-btn>
                             </div>
                             <div v-if="editedQuestion.imageGuid" class="mt-2">
                                 <img 
@@ -320,7 +319,7 @@
                                     hide-details
                                     @update:model-value="() => handleCorrectChange(index)"
                                 ></v-checkbox>
-                                <v-btn icon="mdi-delete" color="error" variant="text" size="small" @click="removeOption(index)" :disabled="editedQuestion.options.length <= 2"></v-btn>
+                                <v-btn rounded="lg" icon color="error" variant="tonal" size="36" @click="removeOption(index)" :disabled="editedQuestion.options.length <= 2"><v-icon size="20">mdi-delete</v-icon></v-btn>
                             </div>
                             <v-text-field
                                 v-model.number="option.sortOrder"
@@ -340,7 +339,7 @@
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="grey" variant="text" @click="closeQuestionDialog">Anulo</v-btn>
+                    <v-btn color="grey" variant="outlined" @click="closeQuestionDialog">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" @click="saveQuestion" :loading="loading">Ruaj</v-btn>
                 </v-card-actions>
             </v-card>

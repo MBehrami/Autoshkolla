@@ -117,7 +117,7 @@
 
                 <v-divider class="my-4"></v-divider>
                 <div class="d-flex justify-end ga-3">
-                    <v-btn variant="text" class="text-capitalize" @click="closeDialog">Anulo</v-btn>
+                    <v-btn variant="outlined" class="text-capitalize" @click="closeDialog">Anulo</v-btn>
                     <v-btn type="submit" color="primary" variant="elevated" class="text-capitalize" :loading="saving" :disabled="!valid">
                         {{ isEdit ? 'Përditëso' : 'Regjistro' }}
                     </v-btn>
@@ -269,7 +269,7 @@ watch(() => props.vehicle, (val) => {
     z-index: 1;
 }
 .vehicle-form-body {
-    padding: 24px;
+    padding: 16px 24px 24px;
 }
 .form-section-title {
     font-size: 15px;

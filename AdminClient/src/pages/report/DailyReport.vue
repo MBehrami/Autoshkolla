@@ -6,7 +6,7 @@
         <!-- ─── Stats Cards — horizontally scrollable on mobile ─── -->
         <div class="stats-scroll-wrap mb-4">
             <div class="stats-scroll">
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar color="primary" size="44">
                             <v-icon icon="mdi-calendar-today" color="white" size="22"></v-icon>
@@ -18,7 +18,7 @@
                     </v-card-text>
                 </v-card>
 
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar color="success" size="44">
                             <v-icon icon="mdi-cash-plus" color="white" size="22"></v-icon>
@@ -30,7 +30,7 @@
                     </v-card-text>
                 </v-card>
 
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar color="error" size="44">
                             <v-icon icon="mdi-cash-minus" color="white" size="22"></v-icon>
@@ -42,7 +42,7 @@
                     </v-card-text>
                 </v-card>
 
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar :color="totals.balance >= 0 ? 'info' : 'warning'" size="44">
                             <v-icon icon="mdi-scale-balance" color="white" size="22"></v-icon>
@@ -57,9 +57,9 @@
         </div>
 
         <!-- ─── Filters Row ─── -->
-        <v-card elevation="2" rounded="lg" class="mb-4">
+        <v-card elevation="1" rounded="lg" class="mb-4">
             <v-card-text>
-                <v-row align="center" dense>
+                <v-row class="align-center" density="compact">
                     <!-- Date picker -->
                     <v-col cols="12" sm="2">
                         <v-menu v-model="dateMenu" :close-on-content-click="false" transition="scale-transition">
@@ -97,7 +97,7 @@
                             <v-icon start :icon="dayStatus === 'Closed' ? 'mdi-lock' : 'mdi-lock-open'" size="14"></v-icon>
                             {{ dayStatus === 'Closed' ? 'Mbyllur' : 'Hapur' }}
                         </v-chip>
-                        <v-btn v-if="selectedDateDisplay" :color="dayStatus === 'Closed' ? 'success' : 'warning'" variant="tonal" size="small"
+                        <v-btn v-if="selectedDateDisplay" :color="dayStatus === 'Closed' ? 'success' : 'warning'" variant="outlined"
                             @click="toggleDayStatus" :prepend-icon="dayStatus === 'Closed' ? 'mdi-lock-open-variant' : 'mdi-lock'">
                             {{ dayStatus === 'Closed' ? 'Rihap' : 'Mbyll' }}
                         </v-btn>
@@ -107,7 +107,7 @@
         </v-card>
 
         <!-- ─── Tabs: Income / Expenses ─── -->
-        <v-card elevation="2" rounded="lg">
+        <v-card elevation="1" rounded="lg">
             <v-tabs v-model="activeTab" color="primary" grow>
                 <v-tab value="Income">
                     <v-icon start icon="mdi-cash-plus"></v-icon>
@@ -128,10 +128,10 @@
                     @click="openCreateDialog" :disabled="dayStatus === 'Closed' && !!selectedDateDisplay">
                     Regjistro hyrje
                 </v-btn>
-                <v-btn color="success" variant="tonal" prepend-icon="mdi-file-excel" @click="exportExcel">
+                <v-btn color="success" variant="outlined" prepend-icon="mdi-file-excel" @click="exportExcel">
                     Excel
                 </v-btn>
-                <v-btn color="error" variant="tonal" prepend-icon="mdi-file-pdf-box" @click="exportPdf">
+                <v-btn color="error" variant="outlined" prepend-icon="mdi-file-pdf-box" @click="exportPdf">
                     PDF
                 </v-btn>
             </div>
@@ -157,7 +157,7 @@
                         </template>
                         <template v-slot:item.actions="{ item }">
                             <div class="d-flex align-center ga-1">
-                                <v-btn v-if="!item.reversalOfEntryId && item.sourceType !== 'Reversal'"
+                                <v-btn rounded="lg" v-if="!item.reversalOfEntryId && item.sourceType !== 'Reversal'"
                                     icon variant="tonal" size="36" color="warning"
                                     @click="openReverseDialog(item)" :disabled="dayStatus === 'Closed' && !!selectedDateDisplay">
                                     <v-icon size="20">mdi-undo-variant</v-icon>
@@ -191,7 +191,7 @@
                         </template>
                         <template v-slot:item.actions="{ item }">
                             <div class="d-flex align-center ga-1">
-                                <v-btn v-if="!item.reversalOfEntryId && item.sourceType !== 'Reversal'"
+                                <v-btn rounded="lg" v-if="!item.reversalOfEntryId && item.sourceType !== 'Reversal'"
                                     icon variant="tonal" size="36" color="warning"
                                     @click="openReverseDialog(item)" :disabled="dayStatus === 'Closed' && !!selectedDateDisplay">
                                     <v-icon size="20">mdi-undo-variant</v-icon>
@@ -217,7 +217,7 @@
                 <v-divider></v-divider>
                 <v-card-text class="pa-5">
                     <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mb-4">{{ formError }}</v-alert>
-                    <v-row dense>
+                    <v-row density="compact">
                         <v-col cols="12" sm="6">
                             <v-menu v-model="formDateMenu" :close-on-content-click="false" transition="scale-transition">
                                 <template v-slot:activator="{ props }">
@@ -252,7 +252,7 @@
                 </v-card-text>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="createDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="createDialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="saving" @click="saveEntry">Ruaj</v-btn>
                 </v-card-actions>
             </v-card>
@@ -280,7 +280,7 @@
                 </v-card-text>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="reverseDialog = false">Cancel</v-btn>
+                    <v-btn variant="outlined" @click="reverseDialog = false">Cancel</v-btn>
                     <v-btn color="warning" variant="elevated" :loading="reversing" @click="doReverse">Konfirmo rikthimin</v-btn>
                 </v-card-actions>
             </v-card>

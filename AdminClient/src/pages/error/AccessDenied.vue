@@ -10,7 +10,7 @@
                 Nëse mendoni se është gabim, kontaktoni administratorin.
             </div>
             <div class="access-denied-actions">
-                <v-btn color="primary" variant="flat" class="text-none" prepend-icon="mdi-view-dashboard"
+                <v-btn color="primary" variant="elevated" class="text-none" prepend-icon="mdi-view-dashboard"
                     @click="goDashboard">
                     Kthehu te Paneli
                 </v-btn>

@@ -8,7 +8,7 @@
             <div class="stats-scroll">
                 <v-menu v-model="calendarMenu" :close-on-content-click="false" location="bottom" min-width="auto">
                     <template v-slot:activator="{ props: menuProps }">
-                        <v-card class="stat-card stat-card--date" elevation="2" rounded="lg" v-bind="menuProps">
+                        <v-card class="stat-card stat-card--date" elevation="1" rounded="lg" v-bind="menuProps">
                             <v-card-text class="d-flex align-center ga-3">
                                 <v-avatar color="primary" size="44">
                                     <v-icon icon="mdi-calendar-today" color="white" size="22"></v-icon>
@@ -24,7 +24,7 @@
                     <v-date-picker v-model="calendarDate" color="primary" @update:model-value="handleDateChange"></v-date-picker>
                 </v-menu>
 
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar color="info" size="44">
                             <v-icon icon="mdi-account-group" color="white" size="22"></v-icon>
@@ -36,7 +36,7 @@
                     </v-card-text>
                 </v-card>
 
-                <v-card class="stat-card" elevation="2" rounded="lg">
+                <v-card class="stat-card" elevation="1" rounded="lg">
                     <v-card-text class="d-flex align-center ga-3">
                         <v-avatar color="success" size="44">
                             <v-icon icon="mdi-cash" color="white" size="22"></v-icon>
@@ -56,11 +56,11 @@
                 <v-card class="table-card">
                     <div class="filter-bar">
                         <div class="export-group">
-                            <v-btn variant="tonal" color="success" size="small" class="text-none" prepend-icon="mdi-file-excel">
+                            <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
                                 <download-excel :data="sessions" :fields="headersExcel" type="xlsx"
                                     worksheet="all-data" name="driving-sessions.xlsx">Excel</download-excel>
                             </v-btn>
-                            <v-btn variant="tonal" color="error" size="small" class="text-none" prepend-icon="mdi-file-pdf-box"
+                            <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
                         </div>
                         <v-spacer></v-spacer>
@@ -108,20 +108,18 @@
                             <div class="action-btn-group">
                                 <v-btn
                                     color="primary"
-                                    variant="flat"
+                                    variant="elevated"
                                     class="text-none action-btn-half"
                                     prepend-icon="mdi-plus"
-                                    size="small"
                                     @click="openCreateDialog"
                                 >
                                     Regjistro vozitjen
                                 </v-btn>
                                 <v-btn
                                     color="warning"
-                                    variant="flat"
+                                    variant="elevated"
                                     class="text-none action-btn-half"
                                     prepend-icon="mdi-cash-plus"
-                                    size="small"
                                     @click="openPaymentDialog"
                                 >
                                     Regjistro pagesën
@@ -168,12 +166,12 @@
 
                         <template v-slot:[`item.actions`]="{ item }">
                             <div class="d-flex align-center ga-1">
-                                <v-btn icon variant="text" color="primary" class="action-btn" @click="openEditDialog(item)">
-                                    <v-icon size="18">mdi-pencil-outline</v-icon>
+                                <v-btn rounded="lg" size="36" icon variant="tonal" color="primary" @click="openEditDialog(item)">
+                                    <v-icon size="20">mdi-pencil-outline</v-icon>
                                     <v-tooltip activator="parent" location="top">Ndrysho</v-tooltip>
                                 </v-btn>
-                                <v-btn v-if="isAdmin" icon variant="text" color="error" class="action-btn" @click="confirmDelete(item)">
-                                    <v-icon size="18">mdi-delete-outline</v-icon>
+                                <v-btn rounded="lg" size="36" v-if="isAdmin" icon variant="tonal" color="error" @click="confirmDelete(item)">
+                                    <v-icon size="20">mdi-delete-outline</v-icon>
                                     <v-tooltip activator="parent" location="top">Fshi</v-tooltip>
                                 </v-btn>
                             </div>
@@ -186,7 +184,7 @@
         <!-- ─── Waiting List ─── -->
         <v-row class="mt-4">
             <v-col cols="12">
-                <v-card elevation="2" rounded="lg">
+                <v-card elevation="1" rounded="lg">
                     <v-card-title class="d-flex flex-wrap align-center ga-2 pa-4">
                         <v-icon icon="mdi-clipboard-clock-outline" color="warning"></v-icon>
                         <span>Lista e pritjes</span>
@@ -219,24 +217,23 @@
                         <template v-slot:[`item.actions`]="{ item }">
                             <div class="d-flex align-center ga-1">
                                 <v-btn
-                                    variant="tonal"
+                                    variant="outlined"
                                     color="primary"
-                                    size="small"
                                     prepend-icon="mdi-calendar-plus"
                                     class="text-none"
                                     @click="assignFromWaitingList(item)"
                                 >
                                     Cakto datën
                                 </v-btn>
-                                <v-btn
+                                <v-btn rounded="lg"
                                     v-if="isAdmin"
                                     icon
-                                    variant="text"
+                                    variant="tonal"
                                     color="error"
-                                    size="small"
+                                    size="36"
                                     @click="confirmWaitingDelete(item)"
                                 >
-                                    <v-icon size="18">mdi-delete-outline</v-icon>
+                                    <v-icon size="20">mdi-delete-outline</v-icon>
                                     <v-tooltip activator="parent" location="top">Fshi nga lista</v-tooltip>
                                 </v-btn>
                             </div>
@@ -378,7 +375,7 @@
                 <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="dialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="dialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="saving" @click="saveSession">
                         Ruaj
                     </v-btn>
@@ -469,7 +466,7 @@
                 <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="editDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="editDialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="editSaving" @click="saveEdit">
                         Ndrysho
                     </v-btn>
@@ -484,7 +481,7 @@
                 <v-card-text>Jeni të sigurt që dëshironi të fshini këtë vozitje?</v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="deleteDialog = false">Cancel</v-btn>
+                    <v-btn variant="outlined" @click="deleteDialog = false">Cancel</v-btn>
                     <v-btn color="error" variant="elevated" :loading="deleting" @click="doDelete">Fshi</v-btn>
                 </v-card-actions>
             </v-card>
@@ -509,7 +506,7 @@
                 </v-card-text>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="waitingDeleteDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="waitingDeleteDialog = false">Anulo</v-btn>
                     <v-btn color="error" variant="elevated" :loading="waitingDeleting" @click="doWaitingDelete">Fshi</v-btn>
                 </v-card-actions>
             </v-card>
@@ -616,7 +613,7 @@
                 <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="paymentDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="paymentDialog = false">Anulo</v-btn>
                     <v-btn color="warning" variant="elevated" :loading="paymentSaving" @click="savePayment">
                         Regjistro pagesën
                     </v-btn>

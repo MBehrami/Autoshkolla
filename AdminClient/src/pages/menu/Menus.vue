@@ -3,7 +3,7 @@
         <div class="mb-6">
             <div class="text-h5 font-weight-bold text-grey-darken-3">Të gjitha menytë</div>
         </div>
-        <v-data-table :headers="headers" :items="items" :loading="loading" class="elevation-2">
+        <v-data-table :headers="headers" :items="items" :loading="loading" class="elevation-1">
             <template v-slot:top>
                 <v-toolbar density="comfortable" flat class="menu-toolbar">
                     <div class="menu-actions-wrap">
@@ -61,11 +61,11 @@
                                             </v-row>
                                         </v-card-text>
                                         <v-card-actions>
-                                            <v-row justify="end">
-                                                <v-btn text="Anulo" color="primary" class="text-capitalize"
+                                            <v-row class="justify-end">
+                                                <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
                                                     @click="isActive.value = false">
                                                 </v-btn>
-                                                <v-btn :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
+                                                <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
                                                     color="grey-darken-4" class="text-capitalize">
                                                 </v-btn>
                                             </v-row>
@@ -78,12 +78,10 @@
                             <v-card>
                                 <v-card-title class="text-wrap">A jeni i sigurt që dëshironi të fshini këtë të dhënë ?</v-card-title>
                                 <v-card-actions>
-                                    <v-row justify="end" class="pr-4">
-                                        <v-btn text="Anulo" color="primary" class="text-capitalize"
-                                            @click="dialogDelete = false">
+                                    <v-row class="pr-4 justify-end">
+                                        <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
                                         </v-btn>
-                                        <v-btn :loading="loading" text="Fshi" color="grey-darken-4"
-                                            class="text-capitalize" @click="deleteConform">
+                                        <v-btn variant="elevated" :loading="loading" text="Fshi" color="grey-darken-4" class="text-capitalize" @click="deleteConform">
                                         </v-btn>
                                     </v-row>
                                 </v-card-actions>
@@ -103,11 +101,11 @@
             </template>
             <template v-slot:[`item.actions`]="{ item }">
                 <div class="d-flex align-center ga-1">
-                    <v-btn icon variant="tonal" color="secondary" size="36" @click="editItem(item)">
+                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click="editItem(item)">
                         <v-icon size="20">mdi-pencil</v-icon>
                         <v-tooltip activator="parent" location="top">Ndrysho</v-tooltip>
                     </v-btn>
-                    <v-btn icon variant="tonal" color="error" size="36" @click="deleteItem(item)">
+                    <v-btn rounded="lg" icon variant="tonal" color="error" size="36" @click="deleteItem(item)">
                         <v-icon size="20">mdi-delete</v-icon>
                         <v-tooltip activator="parent" location="top">Fshi</v-tooltip>
                     </v-btn>

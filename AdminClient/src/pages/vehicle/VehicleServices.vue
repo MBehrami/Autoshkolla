@@ -7,7 +7,7 @@
             </div>
             <v-dialog v-model="dialog" max-width="900" scrollable>
                 <template v-slot:activator="{ props: activatorProps }">
-                    <v-btn v-bind="activatorProps" color="primary" variant="flat"
+                    <v-btn v-bind="activatorProps" color="primary" variant="elevated"
                         class="text-none" prepend-icon="mdi-plus" size="default">
                         Regjistro Servis
                     </v-btn>
@@ -25,11 +25,11 @@
         <v-card class="table-card">
             <div class="filter-bar">
                 <div class="export-group">
-                    <v-btn variant="tonal" color="success" size="small" class="text-none" prepend-icon="mdi-file-excel">
+                    <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
                         <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
                             name="vehicle-services.xlsx">Excel</download-excel>
                     </v-btn>
-                    <v-btn variant="tonal" color="error" size="small" class="text-none" prepend-icon="mdi-file-pdf-box"
+                    <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
                 </div>
                 <v-spacer></v-spacer>
@@ -68,8 +68,8 @@
                     <div class="description-cell" :title="item.description">{{ item.description }}</div>
                 </template>
                 <template v-slot:item.actions="{ item }">
-                    <v-btn icon variant="text" color="secondary" size="small" @click.stop="editItem(item)">
-                        <v-icon size="18">mdi-pencil-outline</v-icon>
+                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click.stop="editItem(item)">
+                        <v-icon size="20">mdi-pencil-outline</v-icon>
                         <v-tooltip activator="parent" location="top">Ndrysho</v-tooltip>
                     </v-btn>
                 </template>

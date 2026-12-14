@@ -11,7 +11,7 @@
             :items-per-page="pageSize"
             :items-length="totalItems"
             :items-per-page-options="pageSizeOptions"
-            class="elevation-2"
+            class="elevation-1"
             @update:page="onPageChange"
             @update:items-per-page="onPageSizeChange"
         >

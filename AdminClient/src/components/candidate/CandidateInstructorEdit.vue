@@ -12,7 +12,7 @@
             <template v-else-if="candidate">
                 <!-- Read-only candidate info -->
                 <h3 class="text-subtitle-1 font-weight-medium mb-3">Informatat e kandidatit (read-only)</h3>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-text-field :model-value="candidate.serialNumber" label="Serial Number (Nr. Rendor)" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
@@ -79,9 +79,9 @@
                                 <v-chip v-else color="success" size="x-small" variant="tonal">Aktive</v-chip>
                             </td>
                             <td>
-                                <v-btn v-if="lesson.status !== 'Cancelled' && !isLessonInPast(lesson)" icon variant="text" color="error" size="x-small"
+                                <v-btn rounded="lg" v-if="lesson.status !== 'Cancelled' && !isLessonInPast(lesson)" icon variant="tonal" color="error" size="36"
                                     @click="openCancelDialog(lesson)">
-                                    <v-icon size="16">mdi-cancel</v-icon>
+                                    <v-icon size="20">mdi-cancel</v-icon>
                                     <v-tooltip activator="parent" location="top">Anulo orën</v-tooltip>
                                 </v-btn>
                                 <v-icon v-else-if="lesson.status !== 'Cancelled'" size="16" color="grey" class="ml-1">mdi-lock-outline</v-icon>
@@ -111,7 +111,7 @@
                         </v-card-text>
                         <v-card-actions class="pa-4">
                             <v-spacer></v-spacer>
-                            <v-btn variant="text" @click="cancelDialog = false">Mbyll</v-btn>
+                            <v-btn variant="outlined" @click="cancelDialog = false">Mbyll</v-btn>
                             <v-btn color="error" variant="elevated" :loading="cancelling" :disabled="!cancelReason"
                                 @click="confirmCancel">Anulo orën</v-btn>
                         </v-card-actions>
@@ -121,7 +121,7 @@
                 <!-- Add Practical Lesson form -->
                 <div class="mt-4">
                     <h4 class="text-body-2 font-weight-medium mb-2">Add practical lesson (Shto ore praktike)</h4>
-                    <v-row dense align="center">
+                    <v-row class="align-center" density="compact">
                         <v-col cols="12" md="3">
                             <v-menu v-model="lessonDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
                                 <template v-slot:activator="{ props: menuProps }">
@@ -176,7 +176,7 @@
                             ></v-select>
                         </v-col>
                         <v-col cols="12" md="2">
-                            <v-btn color="primary" variant="elevated" size="small" :loading="addingLesson" :disabled="!canSubmit" @click="addLesson">
+                            <v-btn color="primary" variant="elevated" :loading="addingLesson" :disabled="!canSubmit" @click="addLesson">
                                 Shto ore praktike
                             </v-btn>
                         </v-col>
@@ -189,7 +189,7 @@
         <v-divider></v-divider>
         <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>

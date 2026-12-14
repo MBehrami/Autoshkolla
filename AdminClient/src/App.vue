@@ -595,15 +595,9 @@ body {
   gap: 6px;
 }
 
-.export-group .v-btn {
-  font-size: 0.8125rem;
-}
-
-/* ─── Action Icon Buttons ─── */
-.action-btn {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
+/* Dialog footer buttons: Vuetify's card actions make buttons slim; keep the toolbar padding */
+.v-card-actions .v-btn:not(.v-btn--icon) {
+  padding-inline: 16px;
 }
 
 /* ─── Chip / Badge ─── */
@@ -694,7 +688,8 @@ body {
     padding: 12px 16px !important;
   }
 
-  .v-overlay__content > .v-card .v-card-text .v-row .v-col {
+  /* matches what .v-col matched under Vuetify 3: columns without a breakpoint size */
+  .v-overlay__content > .v-card .v-card-text .v-row .v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl']) {
     padding: 4px 8px !important;
   }
 
@@ -706,16 +701,6 @@ body {
   .v-toolbar__content {
     flex-wrap: wrap !important;
     height: auto !important;
-  }
-
-  /* ─── Mobile: table action buttons smaller ─── */
-  .v-data-table .action-btn {
-    width: 28px !important;
-    height: 28px !important;
-    min-width: 28px !important;
-  }
-  .v-data-table .action-btn .v-icon {
-    font-size: 16px !important;
   }
 }
 
@@ -729,24 +714,6 @@ body {
     max-width: calc(100vw - 32px) !important;
     margin: 16px !important;
   }
-}
-
-/* ═══ Table Action Buttons — size & shape ═══ */
-.v-data-table .action-btn {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  border-radius: 8px !important;
-  transition: all 0.15s ease !important;
-}
-
-.v-data-table .action-btn .v-icon {
-  opacity: 0.7;
-  transition: opacity 0.15s ease;
-}
-
-.v-data-table .action-btn:hover .v-icon {
-  opacity: 1;
 }
 
 /*

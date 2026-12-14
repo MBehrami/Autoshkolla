@@ -1,0 +1,99 @@
+/* Keeps the Vuetify 3 look on Vuetify 4 (user's choice, 2026-12-14). Remove a block to adopt the v4 default.
+   Snippets from the official upgrade guide and Grid Legacy Mode guide. */
+
+@layer vuetify-core.reset {
+  /* From the v3 reset (ress.css), not in the guide's snippet: always reserve the scrollbar, bolder <b>/<strong>. */
+  html { overflow-y: scroll; }
+  b, strong { font-weight: bolder; }
+  * { padding: 0; margin: 0; }
+  a:active, a:hover { outline-width: 0; }
+  code, kbd, pre, samp { font-family: monospace; }
+  pre { font-size: 1em; }
+  small { font-size: 80%; }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub { bottom: -0.25em; }
+  sup { top: -0.5em; }
+  textarea { resize: vertical; }
+  button,
+  input,
+  select,
+  textarea {
+    background-color: transparent;
+    border-style: none;
+  }
+  select {
+    -moz-appearance: none;
+    -webkit-appearance: none;
+  }
+  legend {
+    display: table;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+
+@layer vuetify-overrides {
+  .v-row {
+    gap: unset;
+    margin: calc(var(--v-col-gap-y) * -.5) calc(var(--v-col-gap-x) * -.5);
+  }
+  .v-row + .v-row {
+    margin-top: calc(var(--v-col-gap-y) * .5);
+  }
+  .v-col {
+    padding: calc(var(--v-col-gap-y) * .5) calc(var(--v-col-gap-x) * .5);
+    flex-basis: var(--v-col-is-size, calc(100% * var(--v-col-size) / var(--v-col-size-columns))) var(--v-col-is-auto, auto) var(--v-col-is-grow, 0);
+  }
+  .v-col:where([class*='v-col--offset-']) {
+    margin-inline-start: calc(100% * var(--v-col-offset) / var(--v-col-size-columns))
+  }
+
+  /* v3 component typography that v4 moved to MD3; v3 selectors and order, so they resolve against each other as in v3 */
+  .v-card-title { font-size: 1.25rem; font-weight: 500; letter-spacing: 0.0125em; }
+  .v-card .v-card-title { line-height: 1.6; }
+  .v-card--density-comfortable .v-card-title { line-height: 1.75rem; }
+  .v-card--density-compact .v-card-title { line-height: 1.55rem; }
+  .v-alert-title { font-size: 1.25rem; font-weight: 500; letter-spacing: 0.0125em; }
+  .v-list-item-title { letter-spacing: 0.009375em; }
+  .v-list-item--nav .v-list-item-title { letter-spacing: normal; }
+  .v-btn { text-indent: 0.0892857143em; }
+}
+/* Button text-transform and container max-width need no compat rule: App.vue already overrides both globally. */
+
+/* MD2 typography classes from Vuetify 3.13 (removed in v4; user chose to keep the v3 look). Same split as v3:
+   the !important declarations beat app CSS, the others can be overridden by it. */
+@layer vuetify-overrides {
+  .text-h1 { font-weight: 300; line-height: 1; font-family: "Roboto", sans-serif; }
+  .text-h2 { font-weight: 300; line-height: 1; font-family: "Roboto", sans-serif; }
+  .text-h3 { font-weight: 400; line-height: 1.05; font-family: "Roboto", sans-serif; }
+  .text-h4 { font-weight: 400; line-height: 1.175; font-family: "Roboto", sans-serif; }
+  .text-h5 { font-weight: 400; line-height: 1.333; font-family: "Roboto", sans-serif; }
+  .text-h6 { font-weight: 500; line-height: 1.6; font-family: "Roboto", sans-serif; }
+  .text-subtitle-1 { font-weight: normal; line-height: 1.75; font-family: "Roboto", sans-serif; }
+  .text-subtitle-2 { font-weight: 500; line-height: 1.6; font-family: "Roboto", sans-serif; }
+  .text-body-1 { font-weight: 400; line-height: 1.5; font-family: "Roboto", sans-serif; }
+  .text-body-2 { font-weight: 400; line-height: 1.425; font-family: "Roboto", sans-serif; }
+  .text-button { font-weight: 500; line-height: 2.6; font-family: "Roboto", sans-serif; }
+  .text-caption { font-weight: 400; line-height: 1.667; font-family: "Roboto", sans-serif; }
+  .text-overline { font-weight: 500; line-height: 2.667; font-family: "Roboto", sans-serif; }
+}
+@layer vuetify-utilities.typography {
+  .text-h1 { font-size: 6rem !important; letter-spacing: -0.015625em !important; text-transform: none !important; }
+  .text-h2 { font-size: 3.75rem !important; letter-spacing: -0.0083333333em !important; text-transform: none !important; }
+  .text-h3 { font-size: 3rem !important; letter-spacing: normal !important; text-transform: none !important; }
+  .text-h4 { font-size: 2.125rem !important; letter-spacing: 0.0073529412em !important; text-transform: none !important; }
+  .text-h5 { font-size: 1.5rem !important; letter-spacing: normal !important; text-transform: none !important; }
+  .text-h6 { font-size: 1.25rem !important; letter-spacing: 0.0125em !important; text-transform: none !important; }
+  .text-subtitle-1 { font-size: 1rem !important; letter-spacing: 0.009375em !important; text-transform: none !important; }
+  .text-subtitle-2 { font-size: 0.875rem !important; letter-spacing: 0.0071428571em !important; text-transform: none !important; }
+  .text-body-1 { font-size: 1rem !important; letter-spacing: 0.03125em !important; text-transform: none !important; }
+  .text-body-2 { font-size: 0.875rem !important; letter-spacing: 0.0178571429em !important; text-transform: none !important; }
+  .text-button { font-size: 0.875rem !important; letter-spacing: 0.0892857143em !important; text-transform: uppercase !important; }
+  .text-caption { font-size: 0.75rem !important; letter-spacing: 0.0333333333em !important; text-transform: none !important; }
+  .text-overline { font-size: 0.75rem !important; letter-spacing: 0.1666666667em !important; text-transform: uppercase !important; }
+}

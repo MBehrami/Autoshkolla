@@ -7,7 +7,7 @@
             :headers="headers"
             :items="items"
             :loading="loading"
-            class="elevation-2"
+            class="elevation-1"
         >
             <template v-slot:top>
                 <v-toolbar density="comfortable" flat>
@@ -143,7 +143,7 @@
                                 <v-divider></v-divider>
                                 <v-card-actions>
                                     <v-spacer></v-spacer>
-                                    <v-btn color="grey" variant="text" @click="closeDialog">Anulo</v-btn>
+                                    <v-btn color="grey" variant="outlined" @click="closeDialog">Anulo</v-btn>
                                     <v-btn color="primary" variant="elevated" @click="saveItem" :loading="loading">Ruaj</v-btn>
                                 </v-card-actions>
                             </v-card>
@@ -164,15 +164,15 @@
             </template>
             <template v-slot:item.actions="{ item }">
                 <div class="d-flex align-center ga-1">
-                    <v-btn icon variant="tonal" color="secondary" size="36" @click.stop="editItem(item)">
+                    <v-btn rounded="lg" icon variant="tonal" color="secondary" size="36" @click.stop="editItem(item)">
                         <v-icon size="20">mdi-pencil</v-icon>
                         <v-tooltip activator="parent" location="top">Ndrysho</v-tooltip>
                     </v-btn>
-                    <v-btn icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click.stop="toggleActiveItem(item)">
+                    <v-btn rounded="lg" icon variant="tonal" :color="item.isActive ? 'error' : 'success'" size="36" @click.stop="toggleActiveItem(item)">
                         <v-icon size="20">{{ item.isActive ? 'mdi-close-circle' : 'mdi-check-circle' }}</v-icon>
                         <v-tooltip activator="parent" location="top">{{ item.isActive ? 'Çaktivizo' : 'Aktivizo' }}</v-tooltip>
                     </v-btn>
-                    <v-btn icon variant="tonal" color="warning" size="36" @click.stop="resetPassword(item)">
+                    <v-btn rounded="lg" icon variant="tonal" color="warning" size="36" @click.stop="resetPassword(item)">
                         <v-icon size="20">mdi-lock-reset</v-icon>
                         <v-tooltip activator="parent" location="top">Ndrysho Fjalëkalimin</v-tooltip>
                     </v-btn>
@@ -200,7 +200,7 @@
                 <v-divider></v-divider>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn color="grey" variant="text" @click="closePasswordDialog">Anulo</v-btn>
+                    <v-btn color="grey" variant="outlined" @click="closePasswordDialog">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" @click="savePassword" :loading="loading">Ruaj</v-btn>
                 </v-card-actions>
             </v-card>

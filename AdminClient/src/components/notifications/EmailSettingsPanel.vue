@@ -31,7 +31,7 @@
         <v-row>
             <v-col cols="12" class="d-flex ga-2">
                 <v-btn :disabled="!valid" :loading="saving" text="Ruaj" type="submit" color="primary" class="text-capitalize"></v-btn>
-                <v-btn text="Dërgo email testues" color="grey-darken-3" variant="flat" class="text-none" prepend-icon="mdi-email-fast-outline"
+                <v-btn text="Dërgo email testues" color="grey-darken-3" variant="elevated" class="text-none" prepend-icon="mdi-email-fast-outline"
                     @click="openTest"></v-btn>
             </v-col>
         </v-row>
@@ -45,8 +45,8 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn text="Mbyll" @click="testDialog = false"></v-btn>
-                    <v-btn :disabled="!testValid" :loading="testing" text="Dërgo" type="submit" color="primary" variant="flat"></v-btn>
+                    <v-btn variant="outlined" text="Mbyll" @click="testDialog = false"></v-btn>
+                    <v-btn :disabled="!testValid" :loading="testing" text="Dërgo" type="submit" color="primary" variant="elevated"></v-btn>
                 </v-card-actions>
             </v-card>
         </v-form>

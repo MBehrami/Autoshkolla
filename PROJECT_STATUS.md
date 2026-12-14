@@ -51,6 +51,10 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Logo and favicon upload endpoints are broken and unused.** `Settings/UploadLogo` and `UploadFavicon` write to `Resources/Logo` and `Resources/Favicon`, which are never created, so they return the generic "Ndodhi nje gabim…" error. Left as is because logo and favicon stay static (see decisions); they can be removed in a cleanup.
 - **General settings panel is "Së shpejti".** Its form was removed from the UI (user's choice). Title, copyright, logo, favicon and the welcome-email switch can only be changed in `dbo.SiteSettings` until it is rebuilt. `SettingStore.generalSettingsUpdate` / `logoUpload` / `faviconUpload` and the API endpoints behind them are now unused.
 - **Hard-coded branding.** The sign-in page has its own copyright text. `certificatePdf.js` hard-codes "Linda", "PRISHTINË" and the address.
+- **Front-end optional majors left:** ETestimi apexcharts 4→5+ (then `vue3-apexcharts` can leave `~1.10.0`), TypeScript 5→7 (check vue-tsc support first), eslint 10 and eslint-plugin-vue 10, `@vue/tsconfig` 0.9.
+  - AdminClient has both `sass` (pinned 1.77.8) and `sass-embedded`; only one is needed.
+- **Navbar sidebar styles never applied.** `Navbar.vue` uses `:deep()` in a non-scoped `<style>`, so its 3 `.sidebar-group :deep(...)` rules (group header colour, append icon, item indent) are dead. Vite 8's CSS minifier now warns about them at build time. Making them work changes how the sidebar looks, so it needs the user's call.
+- **ETestimi is still mostly template demo code.** The `/form-elements`, `/basic-tables`, `/line-chart`, `/bar-chart`, UI-element and `/blank` routes and their components are TailAdmin demos (they keep apexcharts, flatpickr and dropzone in the bundle). They can be removed once the user decides.
 
 ## Future wishes (from the user)
 
@@ -79,10 +83,59 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Encryption keys:** Data Protection keys live in `..\AdminApi-keys`, next to the publish folder, and are encrypted with machine DPAPI.
 - **Expiring candidate accounts:** the nightly Hangfire job calls the existing stored procedure; the logic was not rewritten in C#.
 - **Logo and favicon stay static** (2026-12-13, user's choice): the built-in `linda_logo.png` and favicon are kept; uploading them is not offered.
+- **One button style in AdminClient** (2026-12-14, user's choice, MenuGroup toolbar is the reference): text buttons are either `outlined` (secondary, cancel/close, export) or `elevated` (main action), default size, 4px corners (`VBtn rounded: 'md'` default). Row and card icon actions are `icon variant="tonal" size="36" rounded="lg"` with a 20px `<v-icon>`, keeping their icon and colour (`secondary` if none). Navbar icons, the dialog-header X, back arrows, calendar chevrons, tabs and the sign-in buttons keep their own style.
 
 ---
 
 ## Change log
+
+### 2026-12-14: AdminClient buttons unified (not yet deployed)
+
+- 116 buttons in 30 files restyled to the MenuGroup look: `text`/`tonal` text buttons became `outlined`, `flat` became `elevated`, `small`/`large` sizes dropped; icon actions became tonal 36px squares with 20px icons. Dialog footers (`v-card-actions`) got explicit variants, because Vuetify 4 card actions default buttons to `text`.
+- `plugins/vuetify.js`: VBtn default corner `lg` → `md` (4px). `App.vue`: removed the now unused `.action-btn` and `.export-group .v-btn` font rules; dialog footer buttons get 16px side padding.
+- Checked: build passes; a scripted check of 20 screens and their add dialogs found all 156 visible buttons in the agreed style.
+
+### 2026-12-14: AdminClient upgraded to Vuetify 4 (phase 3, not yet deployed)
+
+- Vuetify 3.13.8 → 4.4.0. Ran `vuetify-codemods@1.0.6` on `src`, with 147 changes in 30 files:
+  - `dense` → `density="compact"`;
+  - `align`/`justify` props → utility classes;
+  - MD2 → MD3 typography and elevation classes;
+  - `item.raw.x` → `item.x` in select `item` slots.
+- Typography restored to v3 (user's choice): the MD2 class names the codemod renamed were put back (88 places), and `vuetify-v3-compat.css` defines them, copied from Vuetify 3.13. Their `!important` parts are in the typography layer and the rest in `vuetify-overrides`, matching how v3 resolved them. The same file restores the v3 font size, weight, letter-spacing and line-height of `v-card-title`, `v-alert-title` and `v-list-item-title`, and the `v-btn` text-indent. The only codemod changes left in the templates are grid props and elevation.
+- `vite.config.mjs`: a small PostCSS plugin puts all CSS from `src/` into Vuetify's `vuetify-overrides` layer. Without it, Vuetify 4 utility classes (which lost `!important` in v4) lose to any app CSS. For example, `rounded-lg` lost to `.stat-card { border-radius }` and `font-weight-bold` to `.detail-value-inline`.
+- The v3 look is kept on purpose (user's choice):
+  - New `src/styles/vuetify-v3-compat.css`, imported right after `vuetify/styles`. It holds the official Grid Legacy Mode CSS (negative row margins and column padding), the official full CSS-reset snippet, and the v3 reset rules the snippet misses (`html { overflow-y: scroll }`, which without it makes content 6px wider; `b, strong { font-weight: bolder }`).
+  - v3 breakpoints restored via `display.thresholds` in `plugins/vuetify.js`.
+  - Buttons and containers need no compat rule, because `App.vue` already forces `text-transform: none` on `.v-btn` and `max-width: 100%` on `.v-container`. Buttons were not uppercase under v3 either.
+  - `defaultTheme: 'light'` was already set.
+- `vite.config.mjs`: added the official `optimizeDeps.include` fix for overlay z-index in dev mode.
+- Checked:
+  - Build passes and `npm audit` is clean.
+  - In the browser, the sign-in page looks the same as on v3.
+  - Measured grid spacing matches v3: 12px default gutter, 4px for `density="compact"`, 50% columns, `.v-row + .v-row` margin. The reset applies.
+  - Logged-in screens on LocalDB (email sending switched off during the check, then back on). 23 routes and 14 "add" dialogs were measured against a v3 build of the same code: element positions, sizes, fonts, colours, radii, line heights, plus whether select menus stack above their dialog. All main screens match v3, except field text, which is now fully opaque (accepted by the user).
+- Form dialogs brought back to v3 spacing (user's choice). In v4, app CSS always beats Vuetify's component CSS, so app rules that v3 used to override took effect:
+  - The six form bodies (candidate, instructor, additional lesson, vehicle, fuel, service) now set `padding: 16px 24px 24px`. That is what v3's dialog rule forced over the app's 20/24/28px values.
+  - v4 adds `.v-col` to every column. v3 added it only to columns without a breakpoint size (`md`, `sm`, …). The app's `.v-col` padding rules in CandidateForm, InstructorForm, AdditionalLessonForm and App.vue (mobile dialogs) now use `.v-col:not([class*='v-col--cols-sm'], …md, lg, xl, xxl)`, which matches the same columns as in v3. New CSS aimed at "all columns" can simply use `.v-col`.
+  - Checked against the v3 build: all 14 "add" dialogs at 1440px and 375px match v3 position by position. The only remaining difference is the invisible native checkbox `<input>` (`opacity: 0`), which is 5px larger in v4.
+
+### 2026-12-14: Front-end major upgrades (phase 2, not yet deployed)
+
+- Both apps: Vite 5/6 → 8 (Rolldown), `@vitejs/plugin-vue` 6, vue-router 5, pinia 4 with `@vue/devtools-api` 8. No config or code change was needed.
+- AdminClient: jspdf 4, jspdf-autotable 5, `unplugin-vue-components` 32, `unplugin-fonts` 2 (1.x does not support Vite 8). The PDF code already used the v5 API.
+- ETestimi: vue-tsc 3, npm-run-all2 9, `@vitejs/plugin-vue-jsx` 5, `vite-plugin-vue-devtools` 8.
+- ETestimi cleanup (user's choice): removed the unused packages fullcalendar (6), vue-kanban, vuedraggable, vuevectormap, lucide-vue-next, @tailwindcss/forms, @tailwindcss/typography, swiper and jsvectormap. Deleted the unused `src/components/ecommerce/` demo folder, `common/DropdownMenu.vue` and `src/index.d.ts`, and dropped the swiper and jsvectormap CSS imports from `main.ts`. vue-tsc 3 failed on `ecommerce/MonthlyTarget.vue`, which nothing imported. The swiper rules in `main.css` are now dead CSS.
+- `npm audit`: 0 findings in both apps. Both builds pass, and ETestimi's type check and lint are clean.
+- Checked in the browser without the API: the AdminClient sign-in page, and the ETestimi dashboard, line chart, form elements and date picker, with no console errors. PDF exports and logged-in screens were not checked.
+- Added `.claude/launch.json` with dev-server entries for both apps.
+
+### 2026-12-14: Front-end packages updated within their current majors (phase 1, not yet deployed)
+
+- `npm update --save` and `npm audit fix` (no `--force`) in AdminClient and ETestimi. Vue is 3.5.47 in both, and AdminClient has Vuetify 3.13.8.
+- ETestimi: `vue3-apexcharts` is pinned to `~1.10.0`, because 1.11.x requires apexcharts 5 and the app is on apexcharts 4.
+- Audit findings went from 21 to 7 (AdminClient) and from 35 to 9 (ETestimi). The rest need major upgrades (see open points).
+- Both builds pass, and ETestimi's type check and lint are clean. Not checked in the browser.
 
 ### 2026-12-13: AdminApi upgraded to .NET 10 (branch `autoshkolla-v2`, not yet deployed)
 

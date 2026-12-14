@@ -10,7 +10,7 @@
                     <td><code>{{ t.code }}</code></td>
                     <td>{{ t.channel }}</td>
                     <td><v-icon :color="t.isActive ? 'success' : 'grey'">{{ t.isActive ? 'mdi-check-circle' : 'mdi-minus-circle' }}</v-icon></td>
-                    <td class="text-right"><v-btn size="small" variant="text" icon="mdi-pencil" @click="edit(t)"></v-btn></td>
+                    <td class="text-right"><v-btn color="secondary" rounded="lg" size="36" variant="tonal" icon @click="edit(t)"><v-icon size="20">mdi-pencil</v-icon></v-btn></td>
                 </tr>
             </tbody>
         </v-table>
@@ -38,8 +38,8 @@
                 </v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn text="Mbyll" @click="dialog = false"></v-btn>
-                    <v-btn :loading="saving" text="Ruaj" color="primary" variant="flat" @click="save"></v-btn>
+                    <v-btn variant="outlined" text="Mbyll" @click="dialog = false"></v-btn>
+                    <v-btn :loading="saving" text="Ruaj" color="primary" variant="elevated" @click="save"></v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>

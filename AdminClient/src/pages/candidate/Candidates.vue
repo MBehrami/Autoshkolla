@@ -8,7 +8,7 @@
             </div>
             <v-dialog v-model="dialog" max-width="1200" scrollable>
                 <template v-slot:activator="{ props: activatorProps }">
-                    <v-btn v-if="!isInstructor" v-bind="activatorProps" color="primary" variant="flat"
+                    <v-btn v-if="!isInstructor" v-bind="activatorProps" color="primary" variant="elevated"
                         class="text-none" prepend-icon="mdi-plus" size="default">
                         Regjistro kandidatë
                     </v-btn>
@@ -28,11 +28,11 @@
             <!-- Filter Bar -->
             <div class="filter-bar">
                 <div v-if="!isInstructor" class="export-group">
-                    <v-btn variant="tonal" color="success" size="small" class="text-none" prepend-icon="mdi-file-excel">
+                    <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
                         <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
                             name="candidates.xlsx">Excel</download-excel>
                     </v-btn>
-                    <v-btn variant="tonal" color="error" size="small" class="text-none" prepend-icon="mdi-file-pdf-box"
+                    <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
                 </div>
                 <v-spacer></v-spacer>
@@ -76,12 +76,12 @@
             >
                 <template v-slot:item.actions="{ item }">
                     <div class="d-flex align-center ga-1">
-                        <v-btn icon variant="text" color="primary" class="action-btn" @click.stop="viewItem(item)">
-                            <v-icon size="18">mdi-eye-outline</v-icon>
+                        <v-btn rounded="lg" size="36" icon variant="tonal" color="primary" @click.stop="viewItem(item)">
+                            <v-icon size="20">mdi-eye-outline</v-icon>
                             <v-tooltip activator="parent" location="top">Shiko</v-tooltip>
                         </v-btn>
-                        <v-btn icon variant="text" color="secondary" class="action-btn" @click.stop="editItem(item)">
-                            <v-icon size="18">mdi-pencil-outline</v-icon>
+                        <v-btn rounded="lg" size="36" icon variant="tonal" color="secondary" @click.stop="editItem(item)">
+                            <v-icon size="20">mdi-pencil-outline</v-icon>
                             <v-tooltip activator="parent" location="top">Ndrysho</v-tooltip>
                         </v-btn>
                     </div>

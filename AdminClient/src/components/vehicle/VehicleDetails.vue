@@ -16,7 +16,7 @@
                 <v-icon size="20" class="mr-1">mdi-car</v-icon>
                 Informatat e Automjetit
             </h3>
-            <v-row dense>
+            <v-row density="compact">
                 <v-col cols="12" sm="6" md="4">
                     <div class="detail-label">Tabela</div>
                     <div class="detail-value">{{ vehicle.plateNumber || '—' }}</div>
@@ -112,7 +112,7 @@
         <v-divider></v-divider>
         <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>

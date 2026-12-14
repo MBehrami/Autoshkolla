@@ -4,9 +4,19 @@
 import '@mdi/font/css/materialdesignicons.css'
 import { aliases, mdi } from 'vuetify/iconsets/mdi'
 import 'vuetify/styles'
+import '@/styles/vuetify-v3-compat.css'
 import { createVuetify } from 'vuetify'
 
 export default createVuetify({
+  // Vuetify 3 breakpoints, kept on purpose (see styles/vuetify-v3-compat.css)
+  display: {
+    thresholds: {
+      md: 960,
+      lg: 1280,
+      xl: 1920,
+      xxl: 2560,
+    },
+  },
   icons: {
     defaultSet: 'mdi',
     aliases,
@@ -41,7 +51,7 @@ export default createVuetify({
       elevation: 0,
     },
     VBtn: {
-      rounded: 'lg',
+      rounded: 'md', // 4px like the toolbar buttons; icon action buttons set rounded="lg"
       fontWeight: 500,
     },
     VTextField: {

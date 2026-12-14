@@ -14,10 +14,10 @@
                 </div>
             </div>
             <div class="d-flex ga-2">
-                <v-btn variant="tonal" color="secondary" class="text-none" prepend-icon="mdi-close" @click="goBack">
+                <v-btn variant="outlined" color="secondary" class="text-none" prepend-icon="mdi-close" @click="goBack">
                     Anulo
                 </v-btn>
-                <v-btn variant="flat" color="primary" class="text-none" prepend-icon="mdi-content-save"
+                <v-btn variant="elevated" color="primary" class="text-none" prepend-icon="mdi-content-save"
                     :disabled="!valid || !!installmentError" :loading="loading" @click="saveCandidate">
                     Ruaj ndryshimet
                 </v-btn>
@@ -298,12 +298,12 @@
                     <!-- Save Actions (sticky on scroll) -->
                     <v-card class="mb-4 save-card">
                         <v-card-text class="pa-5">
-                            <v-btn block variant="flat" color="primary" class="text-none mb-2"
+                            <v-btn block variant="elevated" color="primary" class="text-none mb-2"
                                 prepend-icon="mdi-content-save" :disabled="!valid || !!installmentError"
                                 :loading="loading" @click="saveCandidate">
                                 Ruaj ndryshimet
                             </v-btn>
-                            <v-btn block variant="tonal" color="secondary" class="text-none" @click="goBack">
+                            <v-btn block variant="outlined" color="secondary" class="text-none" @click="goBack">
                                 Anulo
                             </v-btn>
                         </v-card-text>

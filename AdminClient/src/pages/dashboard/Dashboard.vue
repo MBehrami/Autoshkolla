@@ -76,19 +76,19 @@
                             <span class="text-subtitle-1 font-weight-bold" style="color: var(--slate-800);">Veprime të shpejta</span>
                         </div>
                         <div class="quick-links">
-                            <v-btn variant="tonal" color="primary" class="text-none quick-link-btn" prepend-icon="mdi-account-plus" to="/candidates">
+                            <v-btn variant="outlined" color="primary" class="text-none quick-link-btn" prepend-icon="mdi-account-plus" to="/candidates">
                                 {{ isInstructor ? 'Kandidatët e Mi' : 'Kandidatët' }}
                             </v-btn>
-                            <v-btn variant="tonal" color="success" class="text-none quick-link-btn" prepend-icon="mdi-calendar-clock" to="/schedules">
+                            <v-btn variant="outlined" color="success" class="text-none quick-link-btn" prepend-icon="mdi-calendar-clock" to="/schedules">
                                 Oraret
                             </v-btn>
-                            <v-btn v-if="!isInstructor" variant="tonal" color="warning" class="text-none quick-link-btn" prepend-icon="mdi-car-clock" to="/driving-sessions">
+                            <v-btn v-if="!isInstructor" variant="outlined" color="warning" class="text-none quick-link-btn" prepend-icon="mdi-car-clock" to="/driving-sessions">
                                 Vozitjet
                             </v-btn>
-                            <v-btn v-if="!isInstructor" variant="tonal" color="info" class="text-none quick-link-btn" prepend-icon="mdi-file-document-outline" to="/daily-report">
+                            <v-btn v-if="!isInstructor" variant="outlined" color="info" class="text-none quick-link-btn" prepend-icon="mdi-file-document-outline" to="/daily-report">
                                 Raporti
                             </v-btn>
-                            <v-btn v-if="isInstructor" variant="tonal" color="warning" class="text-none quick-link-btn" prepend-icon="mdi-gas-station" to="/vehicle-fuel">
+                            <v-btn v-if="isInstructor" variant="outlined" color="warning" class="text-none quick-link-btn" prepend-icon="mdi-gas-station" to="/vehicle-fuel">
                                 Derivatet
                             </v-btn>
                         </div>

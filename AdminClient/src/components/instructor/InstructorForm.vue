@@ -165,7 +165,7 @@
                             hint="Ngarkojeni me butonin më poshtë"
                         ></v-text-field>
                         <input type="file" ref="licenseFileRef" accept="image/*" class="d-none" @change="onLicenseFileChange" />
-                        <v-btn size="small" variant="outlined" class="mt-1" @click="triggerLicenseUpload">Ngarko dokumentin</v-btn>
+                        <v-btn variant="outlined" class="mt-1" @click="triggerLicenseUpload">Ngarko dokumentin</v-btn>
                     </v-col>
                 </v-row>
             </v-form>
@@ -173,8 +173,8 @@
         <v-divider></v-divider>
         <v-card-actions class="sticky-footer pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
-            <v-btn :disabled="!valid" :loading="loading" text="Ruaj" color="grey-darken-4" class="text-capitalize" @click="saveInstructor"></v-btn>
+            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" color="grey-darken-4" class="text-capitalize" @click="saveInstructor"></v-btn>
         </v-card-actions>
     </v-card>
 </template>
@@ -397,7 +397,7 @@ onMounted(() => {})
 .instructor-form-body {
     max-height: 70vh;
     overflow-y: auto;
-    padding: 24px 28px;
+    padding: 16px 24px 24px;
 }
 
 .form-section-title {
@@ -413,5 +413,6 @@ onMounted(() => {})
 
 .form-row { margin: 0 -6px; }
 
-.form-row :deep(.v-col) { padding: 6px 12px; }
+/* matches what .v-col matched under Vuetify 3: columns without a breakpoint size */
+.form-row :deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])) { padding: 6px 12px; }
 </style>

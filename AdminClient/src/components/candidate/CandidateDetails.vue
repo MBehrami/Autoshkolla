@@ -208,25 +208,25 @@
 
         <v-divider></v-divider>
         <v-card-actions class="pa-4 flex-wrap ga-2">
-            <v-btn v-if="!isInstructor" variant="tonal" color="error" class="text-capitalize" size="small"
+            <v-btn v-if="!isInstructor" variant="outlined" color="error" class="text-capitalize"
                 prepend-icon="mdi-file-pdf-box" :loading="downloadingPdf" @click="downloadApplication">
                 Shkarko Aplikacionin
             </v-btn>
-            <v-btn v-if="!isInstructor" variant="tonal" color="deep-purple" class="text-capitalize" size="small"
+            <v-btn v-if="!isInstructor" variant="outlined" color="deep-purple" class="text-capitalize"
                 prepend-icon="mdi-file-document-outline" :loading="downloadingContract" @click="downloadContract">
                 Shkarko Kontratën
             </v-btn>
-            <v-btn v-if="!isInstructor" variant="tonal" color="teal" class="text-capitalize" size="small"
+            <v-btn v-if="!isInstructor" variant="outlined" color="teal" class="text-capitalize"
                 prepend-icon="mdi-certificate-outline" :loading="downloadingCertificate" @click="downloadCertificate">
                 Shkarko Vërtetimin
             </v-btn>
-            <v-btn v-if="!isInstructor" variant="tonal" color="blue-grey" class="text-capitalize" size="small"
+            <v-btn v-if="!isInstructor" variant="outlined" color="blue-grey" class="text-capitalize"
                 prepend-icon="mdi-card-account-details-outline" disabled>
                 Shkarko Kartelën
                 <v-tooltip activator="parent" location="top">Së shpejti</v-tooltip>
             </v-btn>
             <v-spacer></v-spacer>
-            <v-btn text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>

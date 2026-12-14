@@ -7,7 +7,7 @@
             </div>
             <v-dialog v-model="dialog" max-width="800" scrollable>
                 <template v-slot:activator="{ props: activatorProps }">
-                    <v-btn v-bind="activatorProps" color="primary" variant="flat"
+                    <v-btn v-bind="activatorProps" color="primary" variant="elevated"
                         class="text-none" prepend-icon="mdi-plus" size="default">
                         Regjistro derivatet
                     </v-btn>
@@ -22,11 +22,11 @@
         <v-card class="table-card">
             <div class="filter-bar">
                 <div v-if="!isInstructor" class="export-group">
-                    <v-btn variant="tonal" color="success" size="small" class="text-none" prepend-icon="mdi-file-excel">
+                    <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
                         <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
                             name="vehicle-fuel.xlsx">Excel</download-excel>
                     </v-btn>
-                    <v-btn variant="tonal" color="error" size="small" class="text-none" prepend-icon="mdi-file-pdf-box"
+                    <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
                 </div>
                 <v-spacer></v-spacer>

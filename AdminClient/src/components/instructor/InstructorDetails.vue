@@ -58,7 +58,7 @@
         <v-divider></v-divider>
         <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>

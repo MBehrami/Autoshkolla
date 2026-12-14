@@ -154,7 +154,7 @@
                         ></v-select>
                     </v-col>
                 </v-row>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-select
                             v-model="candidateForm.paymentMethod"
@@ -386,8 +386,8 @@
         <v-divider></v-divider>
         <v-card-actions class="sticky-footer pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Cancel" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
-            <v-btn :disabled="!valid || !!installmentError" :loading="loading" text="Regjistro" color="grey-darken-4"
+            <v-btn variant="outlined" text="Cancel" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="elevated" :disabled="!valid || !!installmentError" :loading="loading" text="Regjistro" color="grey-darken-4"
                 class="text-capitalize" @click="saveCandidate"></v-btn>
         </v-card-actions>
     </v-card>
@@ -868,7 +868,7 @@ onMounted(() => {
 .candidate-form-body {
     max-height: 72vh;
     overflow-y: auto;
-    padding: 20px 24px;
+    padding: 16px 24px 24px;
 }
 
 .form-section-title {
@@ -890,12 +890,13 @@ onMounted(() => {
     margin: 0 -4px;
 }
 
-.form-row :deep(.v-col) {
+/* matches what .v-col matched under Vuetify 3: columns without a breakpoint size */
+.form-row :deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])) {
     padding: 6px 10px;
 }
 
 :deep(.v-card-text) {
-    padding: 20px 24px;
+    padding: 16px 24px 24px;
 }
 
 :deep(.v-text-field),
@@ -908,7 +909,7 @@ onMounted(() => {
     margin: 0;
 }
 
-:deep(.v-col) {
+:deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])) {
     padding: 6px 10px;
 }
 
@@ -927,8 +928,8 @@ onMounted(() => {
         font-size: 0.75rem;
         margin: 18px 0 10px 0;
     }
-    .form-row :deep(.v-col),
-    :deep(.v-col) {
+    .form-row :deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])),
+    :deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])) {
         padding: 4px 6px;
     }
 }

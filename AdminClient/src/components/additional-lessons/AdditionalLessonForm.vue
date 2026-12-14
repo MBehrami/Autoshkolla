@@ -9,7 +9,7 @@
             <v-form v-model="valid" ref="formRef" @submit.prevent="save">
 
                 <!-- Candidate lookup toggle -->
-                <v-row dense class="mb-2">
+                <v-row density="compact" class="mb-2">
                     <v-col cols="12">
                         <v-switch v-model="isExistingCandidate" color="primary" density="compact"
                             label="A është kandidat i regjistruar?" hide-details class="mt-0"></v-switch>
@@ -17,7 +17,7 @@
                 </v-row>
 
                 <!-- Candidate autocomplete (shown when toggle is on) -->
-                <v-row v-if="isExistingCandidate" dense class="mb-2">
+                <v-row v-if="isExistingCandidate" density="compact" class="mb-2">
                     <v-col cols="12">
                         <v-autocomplete v-model="selectedCandidate" :items="candidateSearchResults"
                             :loading="candidateSearchLoading" item-value="candidateId"
@@ -27,8 +27,8 @@
                             <template v-slot:item="{ item, props: itemProps }">
                                 <v-list-item v-bind="itemProps">
                                     <template v-slot:subtitle>
-                                        {{ item.raw.personalNumber || 'Pa numër personal' }} &mdash;
-                                        {{ item.raw.categoryName || '' }}
+                                        {{ item.personalNumber || 'Pa numër personal' }} &mdash;
+                                        {{ item.categoryName || '' }}
                                     </template>
                                 </v-list-item>
                             </template>
@@ -43,7 +43,7 @@
 
                 <!-- Personal info -->
                 <h3 class="form-section-title">Të dhënat personale</h3>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-text-field v-model="form.firstName" label="Emri" :rules="[rules.required]"
                             variant="outlined" clearable required></v-text-field>
@@ -57,7 +57,7 @@
                             variant="outlined" clearable></v-text-field>
                     </v-col>
                 </v-row>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-text-field v-model="form.contactNumber" label="Numri i kontaktit"
                             :rules="[rules.required]" variant="outlined" clearable required></v-text-field>
@@ -66,7 +66,7 @@
 
                 <!-- Category, instructor, vehicle -->
                 <h3 class="form-section-title">Të dhënat tjera</h3>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-select v-model="categorySelect" :items="categories" item-title="categoryName"
                             item-value="categoryId" label="Kategoria" :rules="[rules.required]"
@@ -82,7 +82,7 @@
                             label="Lloji i vetures" variant="outlined" clearable></v-select>
                     </v-col>
                 </v-row>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12" md="4">
                         <v-select v-model="form.paymentMethod" :items="['Bank', 'Cash']"
                             label="Metoda e pagesës" variant="outlined" clearable></v-select>
@@ -168,7 +168,7 @@
 
                 <!-- Notes -->
                 <h3 class="form-section-title">Shënime</h3>
-                <v-row dense>
+                <v-row density="compact">
                     <v-col cols="12">
                         <v-textarea v-model="form.additionalNotes" label="Shënime shtesë"
                             variant="outlined" rows="3" clearable></v-textarea>
@@ -179,8 +179,8 @@
         <v-divider></v-divider>
         <v-card-actions class="sticky-footer pa-4">
             <v-spacer></v-spacer>
-            <v-btn text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
-            <v-btn :disabled="!valid || !!installmentError" :loading="store.loading"
+            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="elevated" :disabled="!valid || !!installmentError" :loading="store.loading"
                 :text="isEdit ? 'Ruaj' : 'Regjistro'" color="grey-darken-4" class="text-capitalize" @click="save"></v-btn>
         </v-card-actions>
     </v-card>
@@ -608,14 +608,15 @@ const dropdownsReady = loadDropdowns()
 .additional-form-body {
     max-height: 72vh;
     overflow-y: auto;
-    padding: 20px 24px;
+    padding: 16px 24px 24px;
 }
 
 .form-row {
     margin: 0 -4px;
 }
 
-.form-row :deep(.v-col) {
+/* matches what .v-col matched under Vuetify 3: columns without a breakpoint size */
+.form-row :deep(.v-col:not([class*='v-col--cols-sm'], [class*='v-col--cols-md'], [class*='v-col--cols-lg'], [class*='v-col--cols-xl'], [class*='v-col--cols-xxl'])) {
     padding: 6px 10px;
 }
 </style>

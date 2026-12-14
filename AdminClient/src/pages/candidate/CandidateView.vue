@@ -12,25 +12,20 @@
                 </div>
             </div>
             <div class="d-flex ga-2 flex-wrap">
-                <v-btn v-if="!isInstructor" variant="tonal" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
-                    size="small" :loading="downloadingPdf" @click="downloadApplication">
+                <v-btn v-if="!isInstructor" variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box" :loading="downloadingPdf" @click="downloadApplication">
                     Shkarko Aplikacionin
                 </v-btn>
-                <v-btn v-if="!isInstructor" variant="tonal" color="deep-purple" class="text-none" prepend-icon="mdi-file-document-outline"
-                    size="small" :loading="downloadingContract" @click="downloadContract">
+                <v-btn v-if="!isInstructor" variant="outlined" color="deep-purple" class="text-none" prepend-icon="mdi-file-document-outline" :loading="downloadingContract" @click="downloadContract">
                     Shkarko Kontratën
                 </v-btn>
-                <v-btn v-if="!isInstructor" variant="tonal" color="teal" class="text-none" prepend-icon="mdi-certificate-outline"
-                    size="small" :loading="downloadingCertificate" @click="downloadCertificate">
+                <v-btn v-if="!isInstructor" variant="outlined" color="teal" class="text-none" prepend-icon="mdi-certificate-outline" :loading="downloadingCertificate" @click="downloadCertificate">
                     Shkarko Vërtetimin
                 </v-btn>
-                <v-btn v-if="!isInstructor" variant="tonal" color="blue-grey" class="text-none" prepend-icon="mdi-card-account-details-outline"
-                    size="small" disabled>
+                <v-btn v-if="!isInstructor" variant="outlined" color="blue-grey" class="text-none" prepend-icon="mdi-card-account-details-outline" disabled>
                     Shkarko Kartelën
                     <v-tooltip activator="parent" location="bottom">Së shpejti</v-tooltip>
                 </v-btn>
-                <v-btn v-if="!isInstructor" variant="flat" color="primary" class="text-none" prepend-icon="mdi-pencil"
-                    size="small" @click="$router.push(`/candidates/${candidateId}/edit`)">
+                <v-btn v-if="!isInstructor" variant="elevated" color="primary" class="text-none" prepend-icon="mdi-pencil" @click="$router.push(`/candidates/${candidateId}/edit`)">
                     Ndrysho
                 </v-btn>
             </div>
@@ -126,9 +121,9 @@
                                             <v-chip v-else color="success" size="x-small" variant="tonal">Aktive</v-chip>
                                         </td>
                                         <td>
-                                            <v-btn v-if="lesson.status !== 'Cancelled' && !isLessonInPast(lesson)" icon variant="text" color="error" size="x-small"
+                                            <v-btn rounded="lg" v-if="lesson.status !== 'Cancelled' && !isLessonInPast(lesson)" icon variant="tonal" color="error" size="36"
                                                 @click="openCancelDialog(lesson)">
-                                                <v-icon size="16">mdi-cancel</v-icon>
+                                                <v-icon size="20">mdi-cancel</v-icon>
                                                 <v-tooltip activator="parent" location="top">Anulo orën</v-tooltip>
                                             </v-btn>
                                             <v-icon v-else-if="lesson.status !== 'Cancelled'" size="16" color="grey" class="ml-1">mdi-lock-outline</v-icon>
@@ -157,7 +152,7 @@
                             </v-card-text>
                             <v-card-actions class="pa-4">
                                 <v-spacer></v-spacer>
-                                <v-btn variant="text" @click="cancelDialog = false">Mbyll</v-btn>
+                                <v-btn variant="outlined" @click="cancelDialog = false">Mbyll</v-btn>
                                 <v-btn color="error" variant="elevated" :loading="cancelling" :disabled="!cancelReason"
                                     @click="confirmCancel">Anulo orën</v-btn>
                             </v-card-actions>

@@ -1,6 +1,6 @@
 <template>
     <div class="reset-page">
-        <v-card min-width="350" max-width="420" class="py-4" elevation="10">
+        <v-card min-width="350" max-width="420" class="py-4" elevation="3">
             <v-card-title class="text-center">
                 <div class="d-flex justify-center"><v-img @click="router.push({ name: 'SignIn' })" :src="logo"
                         max-height="50" max-width="70" class="cursor-pointer"></v-img></div>

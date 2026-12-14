@@ -4,11 +4,11 @@
             <div class="page-title">Oraret</div>
         </div>
         <!-- ─── Toolbar ─── -->
-        <v-card elevation="2" rounded="lg" class="mb-4 schedules-header-card">
+        <v-card elevation="1" rounded="lg" class="mb-4 schedules-header-card">
             <v-toolbar density="comfortable" flat class="schedules-toolbar">
                 <div class="schedules-actions-wrap">
                     <div class="schedules-nav-group">
-                        <v-btn variant="outlined" size="small" @click="goToday">Sot</v-btn>
+                        <v-btn variant="outlined" @click="goToday">Sot</v-btn>
                         <v-btn icon variant="text" size="small" @click="goPrev">
                             <v-icon icon="mdi-chevron-left"></v-icon>
                         </v-btn>
@@ -51,7 +51,7 @@
         </div>
 
         <!-- ─── Day View ─── -->
-        <v-card v-if="viewMode === 'day'" elevation="2" rounded="lg" class="calendar-card">
+        <v-card v-if="viewMode === 'day'" elevation="1" rounded="lg" class="calendar-card">
             <div class="day-grid">
                 <div class="day-header">
                     <div class="time-gutter-header"></div>
@@ -82,7 +82,7 @@
         </v-card>
 
         <!-- ─── Week View ─── -->
-        <v-card v-if="viewMode === 'week'" elevation="2" rounded="lg" class="calendar-card">
+        <v-card v-if="viewMode === 'week'" elevation="1" rounded="lg" class="calendar-card">
             <div class="week-grid">
                 <div class="week-header">
                     <div class="time-gutter-header"></div>
@@ -120,18 +120,18 @@
                         :color="detailEvent?.eventType === 'driving-session' ? 'orange' : 'primary'"></v-icon>
                     <span>{{ isDsBlockedForInstructor(detailEvent) ? 'Booked / Exam Slot' : (detailEvent?.eventType === 'driving-session' ? 'Driving Session' : 'Schedule Event') }}</span>
                     <v-spacer></v-spacer>
-                    <v-btn v-if="canEditEvent(detailEvent)" icon variant="text" size="small" color="primary"
+                    <v-btn rounded="lg" v-if="canEditEvent(detailEvent)" icon variant="tonal" size="36" color="primary"
                         @click="openEditFromDetail">
-                        <v-icon icon="mdi-pencil" size="18"></v-icon>
+                        <v-icon icon="mdi-pencil" size="20"></v-icon>
                     </v-btn>
-                    <v-btn v-if="canDeleteEvent(detailEvent)" icon variant="text" size="small" color="error"
+                    <v-btn rounded="lg" v-if="canDeleteEvent(detailEvent)" icon variant="tonal" size="36" color="error"
                         @click="confirmDeleteFromDetail">
-                        <v-icon icon="mdi-delete" size="18"></v-icon>
+                        <v-icon icon="mdi-delete" size="20"></v-icon>
                     </v-btn>
                 </v-card-title>
                 <v-divider></v-divider>
                 <v-card-text class="pa-5" v-if="detailEvent">
-                    <v-row dense>
+                    <v-row density="compact">
                         <v-col cols="6"><div class="text-body-2 text-medium-emphasis">Data</div><div class="font-weight-medium">{{ detailEvent.eventDate }}</div></v-col>
                         <v-col cols="6"><div class="text-body-2 text-medium-emphasis">Ora</div><div class="font-weight-medium">{{ detailEvent.startTime }} – {{ detailEvent.endTime }}</div></v-col>
                         <v-col cols="6" v-if="isDsBlockedForInstructor(detailEvent)">
@@ -157,7 +157,7 @@
                         </v-col>
                     </v-row>
                 </v-card-text>
-                <v-card-actions class="pa-4"><v-spacer></v-spacer><v-btn variant="text" @click="detailDialog = false">Mbyll</v-btn></v-card-actions>
+                <v-card-actions class="pa-4"><v-spacer></v-spacer><v-btn variant="outlined" @click="detailDialog = false">Mbyll</v-btn></v-card-actions>
             </v-card>
         </v-dialog>
 
@@ -259,7 +259,7 @@
                 <v-divider></v-divider>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="formDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="formDialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="saving" @click="saveEvent">
                         {{ editingId ? 'Përditëso' : 'Ruaj' }}
                     </v-btn>
@@ -274,7 +274,7 @@
                 <v-card-text>Jeni të sigurt që dëshironi të fshini këtë orar?</v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" @click="deleteDialog = false">Anulo</v-btn>
+                    <v-btn variant="outlined" @click="deleteDialog = false">Anulo</v-btn>
                     <v-btn color="error" variant="elevated" :loading="deleting" @click="doDelete">Fshi</v-btn>
                 </v-card-actions>
             </v-card>
