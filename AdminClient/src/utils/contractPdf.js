@@ -5,6 +5,7 @@
  * Dynamically fills: date, full name, personal number, birthplace, municipality.
  */
 import html2pdf from "html2pdf.js";
+import { formatDateForDisplay } from "@/utils/date";
 
 const esc = (v) =>
   String(v ?? "")
@@ -13,12 +14,9 @@ const esc = (v) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
+// Printable documents follow the same DD/MM/YYYY display format as the UI.
 function formatDate(raw) {
-  if (!raw) return "";
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) return raw;
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return String(raw);
-  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+  return formatDateForDisplay(raw);
 }
 
 function getMunicipality(candidate) {

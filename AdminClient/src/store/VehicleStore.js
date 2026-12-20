@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useVehicleStore = defineStore("vehicleStore", {
   state: () => ({
@@ -12,7 +12,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
     getVehiclesList(search, status) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/Vehicles/GetVehiclesList?`;
+        let url = BASE_URL + `/api/Vehicles/GetVehiclesList?`;
         if (search) url += `search=${encodeURIComponent(search)}&`;
         if (status) url += `status=${encodeURIComponent(status)}&`;
         API.get(url)
@@ -29,7 +29,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
     getVehicleDetails(id) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Vehicles/GetVehicleDetails/${id}`)
+        API.get(BASE_URL + `/api/Vehicles/GetVehicleDetails/${id}`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -44,7 +44,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Vehicles/CreateVehicle",
+          BASE_URL + "/api/Vehicles/CreateVehicle",
           camelToPascal(payload)
         )
           .then((response) => {
@@ -61,7 +61,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.put(
-          import.meta.env.VITE_API_URL + `/api/Vehicles/UpdateVehicle/${id}`,
+          BASE_URL + `/api/Vehicles/UpdateVehicle/${id}`,
           camelToPascal(payload)
         )
           .then((response) => {
@@ -77,7 +77,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
 
     toggleVehicleStatus(id) {
       return new Promise((resolve, reject) => {
-        API.put(import.meta.env.VITE_API_URL + `/api/Vehicles/ToggleVehicleStatus/${id}`)
+        API.put(BASE_URL + `/api/Vehicles/ToggleVehicleStatus/${id}`)
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -87,7 +87,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
     getVehicleFuelList(search, vehicleId, dateFrom, dateTo) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/Vehicles/GetVehicleFuelList?`;
+        let url = BASE_URL + `/api/Vehicles/GetVehicleFuelList?`;
         if (search) url += `search=${encodeURIComponent(search)}&`;
         if (vehicleId) url += `vehicleId=${vehicleId}&`;
         if (dateFrom) url += `dateFrom=${encodeURIComponent(dateFrom)}&`;
@@ -107,7 +107,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Vehicles/CreateVehicleFuel",
+          BASE_URL + "/api/Vehicles/CreateVehicleFuel",
           camelToPascal(payload)
         )
           .then((response) => {
@@ -122,14 +122,14 @@ export const useVehicleStore = defineStore("vehicleStore", {
     },
     getVehiclesDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Vehicles/GetVehiclesDropdown")
+        API.get(BASE_URL + "/api/Vehicles/GetVehiclesDropdown")
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
     },
     getStaffDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Vehicles/GetStaffDropdown")
+        API.get(BASE_URL + "/api/Vehicles/GetStaffDropdown")
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -139,7 +139,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
     getVehicleServiceList(search, vehicleId, dateFrom, dateTo) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/Vehicles/GetVehicleServiceList?`;
+        let url = BASE_URL + `/api/Vehicles/GetVehicleServiceList?`;
         if (search) url += `search=${encodeURIComponent(search)}&`;
         if (vehicleId) url += `vehicleId=${vehicleId}&`;
         if (dateFrom) url += `dateFrom=${encodeURIComponent(dateFrom)}&`;
@@ -159,7 +159,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Vehicles/CreateVehicleService",
+          BASE_URL + "/api/Vehicles/CreateVehicleService",
           camelToPascal(payload)
         )
           .then((response) => {
@@ -176,7 +176,7 @@ export const useVehicleStore = defineStore("vehicleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.put(
-          import.meta.env.VITE_API_URL + `/api/Vehicles/UpdateVehicleService/${id}`,
+          BASE_URL + `/api/Vehicles/UpdateVehicleService/${id}`,
           camelToPascal(payload)
         )
           .then((response) => {

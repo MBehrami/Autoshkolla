@@ -49,36 +49,20 @@
                         class="filter-field filter-field--vehicle"
                         @update:model-value="loadFuelEntries"
                     ></v-select>
-                    <v-menu v-model="fromDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                        <template v-slot:activator="{ props: menuProps }">
-                            <v-text-field
-                                :model-value="fromDateDisplay"
-                                label="Data e fillimit"
-                                prepend-inner-icon="mdi-calendar"
-                                readonly
-                                clearable
-                                class="filter-field filter-field--date"
-                                v-bind="menuProps"
-                                @click:clear="clearFromDate"
-                            ></v-text-field>
-                        </template>
-                        <v-date-picker v-model="fromDateModel" color="primary" @update:model-value="handleFromDate"></v-date-picker>
-                    </v-menu>
-                    <v-menu v-model="toDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                        <template v-slot:activator="{ props: menuProps }">
-                            <v-text-field
-                                :model-value="toDateDisplay"
-                                label="Data e përfundimit"
-                                prepend-inner-icon="mdi-calendar"
-                                readonly
-                                clearable
-                                class="filter-field filter-field--date"
-                                v-bind="menuProps"
-                                @click:clear="clearToDate"
-                            ></v-text-field>
-                        </template>
-                        <v-date-picker v-model="toDateModel" color="primary" @update:model-value="handleToDate"></v-date-picker>
-                    </v-menu>
+                    <DateInput
+                        v-model="fromDate"
+                        label="Data e fillimit"
+                        hide-details
+                        class="filter-field filter-field--date"
+                        @update:model-value="loadFuelEntries"
+                    />
+                    <DateInput
+                        v-model="toDate"
+                        label="Data e përfundimit"
+                        hide-details
+                        class="filter-field filter-field--date"
+                        @update:model-value="loadFuelEntries"
+                    />
                 </div>
             </div>
 
@@ -101,6 +85,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import DownloadExcel from 'vue-json-excel3';
 import VehicleFuelForm from '@/components/vehicle/VehicleFuelForm.vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const vehicleStore = useVehicleStore();
 const settingStore = useSettingStore();
@@ -144,48 +130,9 @@ const dialog = ref(false);
 const vehicleOptions = ref([]);
 const filterVehicleId = ref(null);
 
-// Date range filters
-const fromDateMenu = ref(false);
-const fromDateModel = ref(null);
-const fromDateDisplay = ref('');
-const toDateMenu = ref(false);
-const toDateModel = ref(null);
-const toDateDisplay = ref('');
-
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-const handleFromDate = (v) => {
-    fromDateDisplay.value = formatDate(v);
-    nextTick(() => { fromDateMenu.value = false; });
-    loadFuelEntries();
-};
-const clearFromDate = () => {
-    fromDateDisplay.value = '';
-    fromDateModel.value = null;
-    loadFuelEntries();
-};
-const handleToDate = (v) => {
-    toDateDisplay.value = formatDate(v);
-    nextTick(() => { toDateMenu.value = false; });
-    loadFuelEntries();
-};
-const clearToDate = () => {
-    toDateDisplay.value = '';
-    toDateModel.value = null;
-    loadFuelEntries();
-};
+// Date range filters (dd.MM.yyyy strings bound to the DateInput component)
+const fromDate = ref('');
+const toDate = ref('');
 
 let searchTimeout = null;
 const handleSearch = () => {
@@ -199,7 +146,7 @@ function normalizeFuel(row) {
     const brand = row.vehicleBrand ?? row.VehicleBrand ?? '';
     return {
         id: row.vehicleFuelId ?? row.VehicleFuelId,
-        fillDate: row.fillDate ?? row.FillDate ?? '',
+        fillDate: formatDateForDisplay(row.fillDate ?? row.FillDate ?? ''),
         vehicleId: row.vehicleId ?? row.VehicleId,
         vehicleDisplay: plate + (brand ? ` – ${brand}` : ''),
         fuelAmount: row.fuelAmount ?? row.FuelAmount ?? 0,
@@ -212,8 +159,8 @@ const loadFuelEntries = () => {
     vehicleStore.getVehicleFuelList(
         searchText.value || null,
         filterVehicleId.value || null,
-        fromDateDisplay.value || null,
-        toDateDisplay.value || null
+        fromDate.value || null,
+        toDate.value || null
     )
         .then((response) => {
             const body = response?.data;

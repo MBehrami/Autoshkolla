@@ -39,6 +39,46 @@ namespace AdminApi.Controllers
             _logger = logger;
         }
 
+        /// <summary>
+        /// Compute the "6-month date" (Koha e 6 mujorit) as RegistrationDate + 6 calendar
+        /// months, using proper month arithmetic (e.g. 15.01.2026 → 15.07.2026). Input and
+        /// output are both dd.MM.yyyy strings. Returns null when the input is empty or not a
+        /// valid dd.MM.yyyy date.
+        /// </summary>
+        private static string? ComputeSixMonthDate(string? registrationDate)
+        {
+            if (string.IsNullOrWhiteSpace(registrationDate))
+                return null;
+
+            if (DateTime.TryParseExact(registrationDate.Trim(), "dd.MM.yyyy",
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+            {
+                return dt.AddMonths(6).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture);
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Normalize a transmission value to the canonical "Manual" / "Automatic"
+        /// (case-insensitive). Returns null for empty / unrecognized input so the
+        /// column stays clean.
+        /// </summary>
+        private static string? NormalizeTransmission(string? transmission)
+        {
+            if (string.IsNullOrWhiteSpace(transmission))
+                return null;
+
+            var t = transmission.Trim();
+            if (t.Equals("Automatic", StringComparison.OrdinalIgnoreCase) ||
+                t.Equals("Automatik", StringComparison.OrdinalIgnoreCase))
+                return "Automatic";
+            if (t.Equals("Manual", StringComparison.OrdinalIgnoreCase))
+                return "Manual";
+
+            return null;
+        }
+
         // ─────────────────────────────────────────────────────────────
         // VEHICLE LIST
         // ─────────────────────────────────────────────────────────────
@@ -79,7 +119,9 @@ namespace AdminApi.Controllers
                         v.Color,
                         v.Type,
                         v.Brand,
+                        v.Transmission,
                         v.RegistrationDate,
+                        v.SixMonthDate,
                         v.ExpiryDate,
                         v.CertificateNumber,
                         v.IsActive,
@@ -131,7 +173,9 @@ namespace AdminApi.Controllers
                     vehicle.Color,
                     vehicle.Type,
                     vehicle.Brand,
+                    vehicle.Transmission,
                     vehicle.RegistrationDate,
+                    vehicle.SixMonthDate,
                     vehicle.ExpiryDate,
                     vehicle.CertificateNumber,
                     vehicle.IsActive,
@@ -165,7 +209,10 @@ namespace AdminApi.Controllers
                     Color = request.Color?.Trim(),
                     Type = request.Type?.Trim(),
                     Brand = request.Brand?.Trim(),
+                    Transmission = NormalizeTransmission(request.Transmission),
                     RegistrationDate = request.RegistrationDate?.Trim(),
+                    // Auto-calculated from RegistrationDate; the user never enters this.
+                    SixMonthDate = ComputeSixMonthDate(request.RegistrationDate),
                     ExpiryDate = request.ExpiryDate?.Trim(),
                     CertificateNumber = request.CertificateNumber?.Trim(),
                     IsActive = true,
@@ -206,7 +253,10 @@ namespace AdminApi.Controllers
                 vehicle.Color = request.Color?.Trim();
                 vehicle.Type = request.Type?.Trim();
                 vehicle.Brand = request.Brand?.Trim();
+                vehicle.Transmission = NormalizeTransmission(request.Transmission);
                 vehicle.RegistrationDate = request.RegistrationDate?.Trim();
+                // Recalculate the 6-month date whenever the registration date changes.
+                vehicle.SixMonthDate = ComputeSixMonthDate(request.RegistrationDate);
                 vehicle.ExpiryDate = request.ExpiryDate?.Trim();
                 vehicle.CertificateNumber = request.CertificateNumber?.Trim();
                 vehicle.LastUpdatedBy = currentUserId;

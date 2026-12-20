@@ -52,6 +52,11 @@
             Overlap check: same instructor or same vehicle on the same date must not overlap.
             </summary>
         </member>
+        <member name="M:AdminApi.Controllers.CandidatesController.CancelPracticalLesson(System.Int32,AdminApi.ViewModels.Candidate.CancelPracticalLessonRequest)">
+            <summary>
+            Cancel a practical lesson. Returns the hour back to the candidate's remaining hours.
+            </summary>
+        </member>
         <member name="M:AdminApi.Controllers.CandidatesController.GetLessonVehicles">
             <summary>
             Get registered vehicle names for the practical lesson dropdown. Admin and Instructor.
@@ -298,6 +303,14 @@
             Profile picture upload
             </summary>
         </member>
+        <member name="M:AdminApi.Controllers.VehiclesController.ComputeSixMonthDate(System.String)">
+            <summary>
+            Compute the "6-month date" (Koha e 6 mujorit) as RegistrationDate + 6 calendar
+            months, using proper month arithmetic (e.g. 15.01.2026 → 15.07.2026). Input and
+            output are both dd.MM.yyyy strings. Returns null when the input is empty or not a
+            valid dd.MM.yyyy date.
+            </summary>
+        </member>
         <member name="M:AdminApi.Controllers.VehiclesController.GetVehiclesList(System.String,System.String)">
             <summary>Get vehicles. Admin can filter by status (all/active/inactive) and search text.</summary>
         </member>
@@ -389,11 +402,17 @@
         <member name="M:AdminApi.Migrations.AddImageGuidToExamQuestions.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
             <inheritdoc />
         </member>
+        <member name="P:AdminApi.Models.Candidate.Candidate.RegistrationDate">
+            <summary>Registration date chosen manually by the user (format dd.MM.yyyy).</summary>
+        </member>
         <member name="P:AdminApi.Models.Candidate.Candidate.DocWithdrawalAmount">
             <summary>Document Withdrawal Payment (Terheqja e Dokumentave)</summary>
         </member>
         <member name="P:AdminApi.Models.Candidate.Candidate.DrivingPaymentAmount">
             <summary>Driving Payment (Pagesa e vozitjes)</summary>
+        </member>
+        <member name="P:AdminApi.Models.Candidate.Candidate.AvailableSchedule">
+            <summary>Additional free-text notes (preserves line breaks).</summary>
         </member>
         <member name="T:AdminApi.Models.Candidate.DrivingSession">
             <summary>
@@ -509,6 +528,12 @@
         </member>
         <member name="P:AdminApi.Models.User.InstructorProfile.LicenseValidityDate">
             <summary>Format dd.MM.yyyy</summary>
+        </member>
+        <member name="P:AdminApi.Models.Vehicle.Vehicle.SixMonthDate">
+            <summary>
+            "Koha e 6 mujorit" – auto-calculated as RegistrationDate + 6 calendar months
+            (dd.MM.yyyy). Never entered manually; recomputed whenever RegistrationDate changes.
+            </summary>
         </member>
         <member name="M:AdminApi.Services.IFileService.SaveFileAsync(Microsoft.AspNetCore.Http.IFormFile,System.Collections.Generic.IEnumerable{System.String},System.Int64)">
             <summary>

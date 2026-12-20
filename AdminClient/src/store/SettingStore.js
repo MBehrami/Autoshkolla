@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useSettingStore = defineStore("settingStore", {
   state: () => ({
@@ -15,7 +15,7 @@ export const useSettingStore = defineStore("settingStore", {
     fetchSiteSettings() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + "/api/Settings/GetSiteSettings")
+        API.get(BASE_URL + "/api/Settings/GetSiteSettings")
           .then((response) => {
             this.loading = false;
             const safe = { ...response.data };
@@ -39,7 +39,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/SendWelcomeMail",
+          BASE_URL + "/api/Settings/SendWelcomeMail",
           camelToPascal(objRequest)
         )
           .then((response) => {
@@ -56,7 +56,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/SendPasswordMail",
+          BASE_URL + "/api/Settings/SendPasswordMail",
           camelToPascal(objRequest)
         )
           .then((response) => {
@@ -73,7 +73,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateGeneralSetting",
+          BASE_URL + "/api/Settings/UpdateGeneralSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -90,7 +90,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateEmailSetting",
+          BASE_URL + "/api/Settings/UpdateEmailSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -107,7 +107,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateColorSetting",
+          BASE_URL + "/api/Settings/UpdateColorSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -124,7 +124,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateLandingSetting",
+          BASE_URL + "/api/Settings/UpdateLandingSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -141,7 +141,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + "/api/Settings/UpdateEmailTextSetting",
+          BASE_URL + "/api/Settings/UpdateEmailTextSetting",
           camelToPascal(objSettings)
         )
           .then((response) => {
@@ -158,7 +158,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/UploadLogo",
+          BASE_URL + "/api/Settings/UploadLogo",
           objFormData
         )
           .then((response) => {
@@ -175,7 +175,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/UploadFavicon",
+          BASE_URL + "/api/Settings/UploadFavicon",
           objFormData
         )
           .then((response) => {
@@ -191,7 +191,7 @@ export const useSettingStore = defineStore("settingStore", {
     getAllErrors(page = 1, pageSize = 10) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + "/api/Settings/GetErrorLogList", {
+        API.get(BASE_URL + "/api/Settings/GetErrorLogList", {
           params: { page, pageSize },
         })
           .then((response) => {
@@ -208,7 +208,7 @@ export const useSettingStore = defineStore("settingStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Settings/CreateErrorLog",
+          BASE_URL + "/api/Settings/CreateErrorLog",
           camelToPascal(objError)
         )
           .then((response) => {

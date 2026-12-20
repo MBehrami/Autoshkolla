@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useScheduleStore = defineStore("scheduleStore", {
   state: () => ({
@@ -11,7 +11,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
     getEvents(dateFrom, dateTo, instructorId, vehicleId) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/Schedules/GetEvents?`;
+        let url = BASE_URL + `/api/Schedules/GetEvents?`;
         if (dateFrom) url += `dateFrom=${encodeURIComponent(dateFrom)}&`;
         if (dateTo) url += `dateTo=${encodeURIComponent(dateTo)}&`;
         if (instructorId) url += `instructorId=${instructorId}&`;
@@ -24,7 +24,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
 
     getInstructorsDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Schedules/GetInstructorsDropdown")
+        API.get(BASE_URL + "/api/Schedules/GetInstructorsDropdown")
           .then((r) => resolve(r))
           .catch((e) => reject(e));
       });
@@ -32,7 +32,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
 
     getCandidatesDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Schedules/GetCandidatesDropdown")
+        API.get(BASE_URL + "/api/Schedules/GetCandidatesDropdown")
           .then((r) => resolve(r))
           .catch((e) => reject(e));
       });
@@ -40,7 +40,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
 
     getVehiclesDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Schedules/GetVehiclesDropdown")
+        API.get(BASE_URL + "/api/Schedules/GetVehiclesDropdown")
           .then((r) => resolve(r))
           .catch((e) => reject(e));
       });
@@ -50,7 +50,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Schedules/CreateEvent",
+          BASE_URL + "/api/Schedules/CreateEvent",
           camelToPascal(payload)
         )
           .then((r) => { this.loading = false; resolve(r); })
@@ -62,7 +62,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.put(
-          import.meta.env.VITE_API_URL + `/api/Schedules/UpdateEvent/${id}`,
+          BASE_URL + `/api/Schedules/UpdateEvent/${id}`,
           camelToPascal(payload)
         )
           .then((r) => { this.loading = false; resolve(r); })
@@ -72,7 +72,7 @@ export const useScheduleStore = defineStore("scheduleStore", {
 
     deleteEvent(id) {
       return new Promise((resolve, reject) => {
-        API.delete(import.meta.env.VITE_API_URL + `/api/Schedules/DeleteEvent?id=${id}`)
+        API.delete(BASE_URL + `/api/Schedules/DeleteEvent?id=${id}`)
           .then((r) => resolve(r))
           .catch((e) => reject(e));
       });

@@ -61,7 +61,7 @@
                                 </v-col>
                                 <v-col v-if="!isInstructor" cols="12" sm="6" md="4">
                                     <div class="detail-label">Data e lindjes</div>
-                                    <div class="detail-value">{{ candidate.dateOfBirth || '–' }}</div>
+                                    <div class="detail-value">{{ formatDateForDisplay(candidate.dateOfBirth) || '–' }}</div>
                                 </v-col>
                                 <v-col v-if="!isInstructor" cols="12" sm="6" md="4">
                                     <div class="detail-label">Numri personal</div>
@@ -88,6 +88,10 @@
                                     <div class="detail-label">Komuna</div>
                                     <div class="detail-value">{{ candidate.address || '–' }}</div>
                                 </v-col>
+                                <v-col v-if="!isInstructor" cols="12" sm="6">
+                                    <div class="detail-label">Data e regjistrimit</div>
+                                    <div class="detail-value">{{ formatDateForDisplay(candidate.registrationDate) || '–' }}</div>
+                                </v-col>
                             </v-row>
                         </v-card-text>
                     </v-card>
@@ -113,7 +117,7 @@
                                     <tr v-for="(lesson, index) in sortedLessons" :key="lesson.practicalLessonId || index"
                                         :class="{ 'cancelled-row': lesson.status === 'Cancelled' }">
                                         <td>{{ index + 1 }}</td>
-                                        <td>{{ lesson.lessonDate || lesson.date }}</td>
+                                        <td>{{ formatDateForDisplay(lesson.lessonDate || lesson.date) }}</td>
                                         <td>{{ lesson.time }}</td>
                                         <td>{{ lesson.endTime || calcEndTime(lesson.time) }}</td>
                                         <td>{{ lesson.instructorName }}</td>
@@ -228,7 +232,7 @@
                                 <tbody>
                                     <tr v-for="ds in drivingSessions" :key="ds.drivingSessionId">
                                         <td>
-                                            <template v-if="ds.drivingDate">{{ ds.drivingDate }}</template>
+                                            <template v-if="ds.drivingDate">{{ formatDateForDisplay(ds.drivingDate) }}</template>
                                             <v-chip v-else size="x-small" color="warning" variant="tonal">Listë pritjeje</v-chip>
                                         </td>
                                         <td>{{ ds.drivingTime || '–' }}</td>
@@ -237,7 +241,7 @@
                                             <span v-if="ds.paymentAmount > 0" class="font-weight-medium" style="color:#10b981">{{ ds.paymentAmount }} &euro;</span>
                                             <span v-else class="text-medium-emphasis">–</span>
                                         </td>
-                                        <td>{{ ds.paymentDate || '–' }}</td>
+                                        <td>{{ formatDateForDisplay(ds.paymentDate) || '–' }}</td>
                                         <td>
                                             <v-chip v-if="ds.status" :color="statusColor(ds.status)" size="small" variant="tonal">{{ ds.status }}</v-chip>
                                             <span v-else class="text-medium-emphasis">–</span>
@@ -272,7 +276,7 @@
                                         <td><v-chip :color="paymentTypeColor(p.type)" size="x-small" variant="tonal">{{ p.type }}</v-chip></td>
                                         <td>{{ p.description }}</td>
                                         <td class="font-weight-medium" style="color:#10b981">{{ p.amount }} &euro;</td>
-                                        <td>{{ p.date || '–' }}</td>
+                                        <td>{{ formatDateForDisplay(p.date) || '–' }}</td>
                                         <td>
                                             <v-chip v-if="p.status" :color="statusColor(p.status)" size="x-small" variant="tonal">{{ p.status }}</v-chip>
                                             <span v-else>–</span>
@@ -281,6 +285,15 @@
                                 </tbody>
                             </v-table>
                             <v-alert v-else type="info" density="compact" variant="tonal">Nuk ka pagesa</v-alert>
+                        </v-card-text>
+                    </v-card>
+
+                    <!-- Additional Notes -->
+                    <v-card v-if="!isInstructor" class="mb-4">
+                        <v-card-text class="pa-5">
+                            <div class="section-title">Shënime shtesë</div>
+                            <div v-if="candidate.availableSchedule" class="notes-text">{{ candidate.availableSchedule }}</div>
+                            <v-alert v-else type="info" density="compact" variant="tonal">Nuk ka shënime</v-alert>
                         </v-card-text>
                     </v-card>
                 </v-col>
@@ -331,11 +344,30 @@
                             <v-divider class="my-3"></v-divider>
                             <div class="summary-row">
                                 <span class="detail-label-inline">Terheqja e dokumentëve:</span>
-                                <span class="detail-value-inline">{{ candidate.docWithdrawalAmount || '–' }} &euro; <span v-if="candidate.docWithdrawalDate" class="text-medium-emphasis text-caption">({{ candidate.docWithdrawalDate }})</span></span>
+                                <span class="detail-value-inline">{{ candidate.docWithdrawalAmount || '–' }} &euro; <span v-if="candidate.docWithdrawalDate" class="text-medium-emphasis text-caption">({{ formatDateForDisplay(candidate.docWithdrawalDate) }})</span></span>
                             </div>
                             <div class="summary-row">
                                 <span class="detail-label-inline">Pagesa e vozitjes:</span>
-                                <span class="detail-value-inline">{{ candidate.drivingPaymentAmount || '–' }} &euro; <span v-if="candidate.drivingPaymentDate" class="text-medium-emphasis text-caption">({{ candidate.drivingPaymentDate }})</span></span>
+                                <span class="detail-value-inline">{{ candidate.drivingPaymentAmount || '–' }} &euro; <span v-if="candidate.drivingPaymentDate" class="text-medium-emphasis text-caption">({{ formatDateForDisplay(candidate.drivingPaymentDate) }})</span></span>
+                            </div>
+
+                            <v-divider class="my-3"></v-divider>
+                            <!-- Payment summary -->
+                            <div class="summary-row">
+                                <span class="detail-label-inline">Çmimi total i shërbimit:</span>
+                                <span class="detail-value-inline font-weight-bold">{{ serviceTotal }} &euro;</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="detail-label-inline">Totali i paguar:</span>
+                                <span class="detail-value-inline font-weight-bold" style="color:#10b981">{{ installmentsPaid }} &euro;</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="detail-label-inline">Balanca e mbetur:</span>
+                                <v-chip :color="outstandingBalance > 0 ? 'error' : 'success'" size="small" variant="flat"
+                                    class="ml-auto font-weight-bold">
+                                    <v-icon start size="16">{{ outstandingBalance > 0 ? 'mdi-alert-circle-outline' : 'mdi-check-circle-outline' }}</v-icon>
+                                    {{ outstandingBalance }} &euro;
+                                </v-chip>
                             </div>
                         </v-card-text>
                     </v-card>
@@ -349,7 +381,7 @@
                                     <span class="text-body-2 font-weight-medium">Kësti {{ inst.installmentNumber }}</span>
                                     <span class="text-body-2 font-weight-bold" style="color:#10b981">{{ inst.amount }} &euro;</span>
                                 </div>
-                                <div class="text-caption text-medium-emphasis">{{ inst.installmentDate || 'Pa datë' }}</div>
+                                <div class="text-caption text-medium-emphasis">{{ formatDateForDisplay(inst.installmentDate) || 'Pa datë' }}</div>
                             </div>
                         </v-card-text>
                     </v-card>
@@ -368,6 +400,7 @@ import { downloadCertificatePdf } from '@/utils/certificatePdf';
 import { storeToRefs } from 'pinia';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { formatDateForDisplay, parseDateInput } from '@/utils/date';
 
 const route = useRoute()
 const candidateId = computed(() => Number(route.params.id))
@@ -443,6 +476,11 @@ const totalPayments = computed(() => {
     return (payments.value || []).reduce((sum, p) => sum + (p.amount || 0), 0)
 })
 
+// Payment summary: paid = sum of registration installments; outstanding vs. service price.
+const serviceTotal = computed(() => Number(candidate.value?.totalServiceAmount) || 0)
+const installmentsPaid = computed(() => (installments.value || []).reduce((sum, i) => sum + (Number(i.amount) || 0), 0))
+const outstandingBalance = computed(() => serviceTotal.value - installmentsPaid.value)
+
 const drivingPaymentTotal = computed(() => {
     return (drivingSessions.value || []).reduce((sum, ds) => sum + (ds.paymentAmount || 0), 0)
 })
@@ -460,11 +498,9 @@ function calcEndTime(startTime) {
 }
 
 function isLessonInPast(lesson) {
-    const dateStr = lesson.lessonDate || lesson.date
-    if (!dateStr) return false
-    const parts = dateStr.split('.')
-    if (parts.length !== 3) return false
-    const lessonDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]))
+    const parsed = parseDateInput(formatDateForDisplay(lesson.lessonDate || lesson.date))
+    if (!parsed) return false
+    const lessonDate = new Date(parsed.year, parsed.month - 1, parsed.day)
     const today = new Date()
     today.setHours(0, 0, 0, 0)
     return lessonDate < today
@@ -489,10 +525,7 @@ function paymentTypeColor(type) {
 }
 
 function formatAlDate(dateVal) {
-    if (!dateVal) return '–'
-    const d = new Date(dateVal)
-    if (isNaN(d.getTime())) return String(dateVal)
-    return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`
+    return formatDateForDisplay(dateVal) || '–'
 }
 
 const loadCandidateDetails = () => {
@@ -593,6 +626,14 @@ onMounted(() => {
     font-weight: 600;
     color: var(--slate-800);
     margin-left: auto;
+}
+
+.notes-text {
+    font-size: 0.9375rem;
+    color: var(--slate-800);
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.6;
 }
 
 .installment-row {

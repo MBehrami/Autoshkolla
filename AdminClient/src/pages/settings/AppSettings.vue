@@ -161,6 +161,7 @@
 import { ref } from 'vue';
 import { useSettingStore } from '@/store/SettingStore';
 import { useUserStore } from '@/store/UserStore';
+import { BASE_URL } from '@/store/API';
 import { storeToRefs } from 'pinia';
 
 const settingStore = useSettingStore()
@@ -219,9 +220,9 @@ settingStore.fetchSiteSettings()
         generalSettingForm.value.allowWelcomeEmail = response.data.allowWelcomeEmail
         generalSettingForm.value.welComeMessage = response.data.welComeMessage
         generalSettingForm.value.logoPath = response.data.logoPath
-        logoPreviewSrc.value = response.data.logoPath != '' ? import.meta.env.VITE_API_URL + response.data.logoPath : ''
+        logoPreviewSrc.value = response.data.logoPath != '' ? BASE_URL + response.data.logoPath : ''
         generalSettingForm.value.faviconPath = response.data.faviconPath
-        faviconPreviewSrc.value = response.data.faviconPath != '' ? import.meta.env.VITE_API_URL + response.data.faviconPath : ''
+        faviconPreviewSrc.value = response.data.faviconPath != '' ? BASE_URL + response.data.faviconPath : ''
 
         emailSettingForm.value.siteSettingsId = response.data.siteSettingsId
         emailSettingForm.value.defaultEmail = response.data.defaultEmail

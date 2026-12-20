@@ -242,9 +242,64 @@ using (var scope = app.Services.CreateScope())
             BEGIN
                 ALTER TABLE [dbo].[Candidates] ADD [DrivingPaymentDate] NVARCHAR(20) NULL;
             END
+            -- Manually chosen registration date (dd.MM.yyyy)
+            IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Candidates' AND COLUMN_NAME = 'RegistrationDate')
+            BEGIN
+                ALTER TABLE [dbo].[Candidates] ADD [RegistrationDate] NVARCHAR(20) NULL;
+            END
+            -- Additional free-text notes
+            IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Candidates' AND COLUMN_NAME = 'AvailableSchedule')
+            BEGIN
+                ALTER TABLE [dbo].[Candidates] ADD [AvailableSchedule] NVARCHAR(MAX) NULL;
+            END
         ").GetAwaiter().GetResult();
     }
     catch { /* Table may already exist */ }
+
+    // ── Candidate uniqueness: PersonalNumber must be unique per Category (composite),
+    //    NOT globally. Drop any legacy single-column unique index/constraint on
+    //    PersonalNumber, then create a filtered composite unique index. Filtered so
+    //    NULL/blank personal numbers are not forced unique.
+    try
+    {
+        _ = db.Database.ExecuteSqlRawAsync(@"
+            IF OBJECT_ID(N'dbo.Candidates', N'U') IS NOT NULL
+            BEGIN
+                -- Find a legacy UNIQUE index/constraint that covers ONLY PersonalNumber.
+                DECLARE @objName sysname, @isConstraint bit;
+                SELECT TOP 1 @objName = i.name, @isConstraint = i.is_unique_constraint
+                FROM sys.indexes i
+                INNER JOIN sys.index_columns ic ON i.object_id = ic.object_id AND i.index_id = ic.index_id
+                INNER JOIN sys.columns c ON ic.object_id = c.object_id AND ic.column_id = c.column_id
+                WHERE i.object_id = OBJECT_ID(N'dbo.Candidates')
+                  AND i.is_unique = 1
+                  AND i.is_primary_key = 0
+                  AND c.name = 'PersonalNumber'
+                  AND (SELECT COUNT(*) FROM sys.index_columns ic2
+                       WHERE ic2.object_id = i.object_id AND ic2.index_id = i.index_id) = 1;
+
+                IF @objName IS NOT NULL
+                BEGIN
+                    IF @isConstraint = 1
+                        EXEC('ALTER TABLE [dbo].[Candidates] DROP CONSTRAINT [' + @objName + '];');
+                    ELSE
+                        EXEC('DROP INDEX [' + @objName + '] ON [dbo].[Candidates];');
+                END
+
+                IF NOT EXISTS (
+                    SELECT 1 FROM sys.indexes
+                    WHERE name = N'UX_Candidates_PersonalNumber_CategoryId'
+                      AND object_id = OBJECT_ID(N'dbo.Candidates')
+                )
+                BEGIN
+                    CREATE UNIQUE INDEX [UX_Candidates_PersonalNumber_CategoryId]
+                    ON [dbo].[Candidates]([PersonalNumber], [CategoryId])
+                    WHERE [PersonalNumber] IS NOT NULL;
+                END
+            END
+        ").GetAwaiter().GetResult();
+    }
+    catch { /* Composite unique index may already exist, or existing duplicate data prevents creation */ }
     try
     {
         _ = db.Database.ExecuteSqlRawAsync(@"
@@ -635,7 +690,9 @@ using (var scope = app.Services.CreateScope())
                     [Color] NVARCHAR(30) NULL,
                     [Type] NVARCHAR(50) NULL,
                     [Brand] NVARCHAR(50) NULL,
+                    [Transmission] NVARCHAR(20) NULL,
                     [RegistrationDate] NVARCHAR(20) NULL,
+                    [SixMonthDate] NVARCHAR(20) NULL,
                     [ExpiryDate] NVARCHAR(20) NULL,
                     [CertificateNumber] NVARCHAR(50) NULL,
                     [AddedBy] INT NOT NULL,
@@ -651,6 +708,16 @@ using (var scope = app.Services.CreateScope())
             IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Vehicles' AND COLUMN_NAME = 'IsActive')
             BEGIN
                 ALTER TABLE [dbo].[Vehicles] ADD [IsActive] BIT NOT NULL DEFAULT 1;
+            END
+            -- Add SixMonthDate column if missing (Koha e 6 mujorit = RegistrationDate + 6 months)
+            IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Vehicles' AND COLUMN_NAME = 'SixMonthDate')
+            BEGIN
+                ALTER TABLE [dbo].[Vehicles] ADD [SixMonthDate] NVARCHAR(20) NULL;
+            END
+            -- Add Transmission column if missing (Manual / Automatic)
+            IF NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'Vehicles' AND COLUMN_NAME = 'Transmission')
+            BEGIN
+                ALTER TABLE [dbo].[Vehicles] ADD [Transmission] NVARCHAR(20) NULL;
             END
 
             IF OBJECT_ID(N'dbo.VehicleFuels', N'U') IS NULL
@@ -699,6 +766,26 @@ using (var scope = app.Services.CreateScope())
         ").GetAwaiter().GetResult();
     }
     catch { /* Tables may already exist */ }
+
+    // ── Backfill Vehicles.SixMonthDate for existing rows (RegistrationDate + 6 months). ──
+    // Runs as its own batch so the column (added above) is already committed. Only rows
+    // that have a parseable dd.MM.yyyy RegistrationDate and no SixMonthDate yet are touched,
+    // so no other existing data is modified. DATEADD(MONTH,...) uses calendar-month math,
+    // matching the server-side ComputeSixMonthDate helper.
+    try
+    {
+        _ = db.Database.ExecuteSqlRawAsync(@"
+            IF COL_LENGTH('dbo.Vehicles', 'SixMonthDate') IS NOT NULL
+            BEGIN
+                UPDATE [dbo].[Vehicles]
+                SET [SixMonthDate] = FORMAT(DATEADD(MONTH, 6, TRY_CONVERT(date, [RegistrationDate], 104)), 'dd.MM.yyyy')
+                WHERE ([SixMonthDate] IS NULL OR [SixMonthDate] = N'')
+                  AND [RegistrationDate] IS NOT NULL
+                  AND TRY_CONVERT(date, [RegistrationDate], 104) IS NOT NULL;
+            END
+        ").GetAwaiter().GetResult();
+    }
+    catch { /* Backfill is best-effort; server-side helper keeps values correct going forward */ }
 
     // ── Driving Sessions table ──
     try
@@ -911,7 +998,7 @@ using (var scope = app.Services.CreateScope())
                     (N'Autoshkolla',N'Welcome to Autoshkolla',N'© 2026 Autoshkolla Linda',N'',N'',
                      N'#455a64',N'#455a64',N'#455a64',N'#f5f5f5',
                      1,1,1,
-                     N'https://www.dmsautoshkollalinda.com',N'',N'Autoshkolla',N'',N'',587,1,
+                     N'https://dmsautoshkollalinda.com',N'',N'Autoshkolla',N'',N'',587,1,
                      1,0,1,GETUTCDATE());
             END
         ").GetAwaiter().GetResult();
@@ -1112,7 +1199,7 @@ app.Use(async (context, next) =>
         {
             context.Response.StatusCode = StatusCodes.Status204NoContent;
             context.Response.Headers.Append("Access-Control-Allow-Origin", origin);
-            context.Response.Headers.Append("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+            context.Response.Headers.Append("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
             context.Response.Headers.Append("Access-Control-Allow-Headers", "Content-Type, Authorization");
             context.Response.Headers.Append("Access-Control-Max-Age", "86400");
             return;

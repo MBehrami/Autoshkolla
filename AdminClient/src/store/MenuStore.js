@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useMenuStore = defineStore("menuStore", {
   state: () => ({
@@ -12,7 +12,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Menu/GetSidebarMenu/${roleId}`
+          BASE_URL + `/api/Menu/GetSidebarMenu/${roleId}`
         )
           .then((response) => {
             this.loading = false;
@@ -28,7 +28,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Menu/GetAllMenu/${menuGroupId}`
+          BASE_URL + `/api/Menu/GetAllMenu/${menuGroupId}`
         )
           .then((response) => {
             this.loading = false;
@@ -44,7 +44,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Menu/MenuAssign`,
+          BASE_URL + `/api/Menu/MenuAssign`,
           camelToPascal(objMenu)
         )
           .then((response) => {
@@ -60,7 +60,7 @@ export const useMenuStore = defineStore("menuStore", {
     getAllMenu() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Menu/GetMenuList`)
+        API.get(BASE_URL + `/api/Menu/GetMenuList`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -74,7 +74,7 @@ export const useMenuStore = defineStore("menuStore", {
     getParentMenus() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Menu/GetParentMenuList`)
+        API.get(BASE_URL + `/api/Menu/GetParentMenuList`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -89,7 +89,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Menu/GetSingleMenu/${menuId}`
+          BASE_URL + `/api/Menu/GetSingleMenu/${menuId}`
         )
           .then((response) => {
             this.loading = false;
@@ -105,7 +105,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.delete(
-          import.meta.env.VITE_API_URL + `/api/Menu/DeleteSingleMenu/${menuId}`
+          BASE_URL + `/api/Menu/DeleteSingleMenu/${menuId}`
         )
           .then((response) => {
             this.loading = false;
@@ -121,7 +121,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Menu/CreateMenu`,
+          BASE_URL + `/api/Menu/CreateMenu`,
           camelToPascal(objMenu)
         )
           .then((response) => {
@@ -138,7 +138,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Menu/UpdateMenu`,
+          BASE_URL + `/api/Menu/UpdateMenu`,
           camelToPascal(objMenu)
         )
           .then((response) => {
@@ -154,7 +154,7 @@ export const useMenuStore = defineStore("menuStore", {
     getAllMenuGroup() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Menu/GetMenuGroupList`)
+        API.get(BASE_URL + `/api/Menu/GetMenuGroupList`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -169,7 +169,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Menu/GetSingleMenuGroup/${menuGroupId}`
         )
           .then((response) => {
@@ -186,7 +186,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.delete(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Menu/DeleteSingleMenuGroup/${menuGroupId}`
         )
           .then((response) => {
@@ -203,7 +203,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Menu/CreateMenuGroup`,
+          BASE_URL + `/api/Menu/CreateMenuGroup`,
           camelToPascal(objMenuGroup)
         )
           .then((response) => {
@@ -220,7 +220,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Menu/UpdateMenuGroup`,
+          BASE_URL + `/api/Menu/UpdateMenuGroup`,
           camelToPascal(objMenuGroup)
         )
           .then((response) => {
@@ -237,7 +237,7 @@ export const useMenuStore = defineStore("menuStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Menu/GetMenuGroupWiseMenuMappingList`
         )
           .then((response) => {

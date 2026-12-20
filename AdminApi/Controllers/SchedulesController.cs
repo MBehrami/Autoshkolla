@@ -126,13 +126,30 @@ namespace AdminApi.Controllers
                                                  s.VehicleId,
                                                  VehiclePlate = v.PlateNumber,
                                                  VehicleBrand = v.Brand,
+                                                 VehicleTransmission = v.Transmission,
                                                  s.Status,
                                                  s.PaymentAmount
                                              }).ToListAsync();
 
                 var dsFiltered = drivingSessions.Where(e => !string.IsNullOrEmpty(e.DrivingDate) && !string.IsNullOrEmpty(e.DrivingTime)).AsEnumerable();
-                if (effectiveInstructorId > 0)
-                    dsFiltered = dsFiltered.Where(e => e.InstructorUserId == effectiveInstructorId);
+
+                // Visibility of driving sessions:
+                // • Instructors see their OWN driving sessions (any vehicle) PLUS every
+                //   Automatic-vehicle driving session, so ALL instructors can tell when an
+                //   automatic car (specific plate) is "in use / driving". Manual-vehicle
+                //   sessions belonging to other instructors stay hidden (unchanged behavior).
+                // • Admins keep the existing dropdown-filter behavior.
+                if (isInstructor)
+                {
+                    dsFiltered = dsFiltered.Where(e =>
+                        e.InstructorUserId == currentUserId ||
+                        (e.VehicleTransmission != null &&
+                         e.VehicleTransmission.Equals("Automatic", StringComparison.OrdinalIgnoreCase)));
+                }
+                else if (instructorId > 0)
+                {
+                    dsFiltered = dsFiltered.Where(e => e.InstructorUserId == instructorId);
+                }
                 if (vehicleId > 0)
                     dsFiltered = dsFiltered.Where(e => e.VehicleId == vehicleId);
                 if (fromDt.HasValue || toDt.HasValue)
@@ -157,6 +174,9 @@ namespace AdminApi.Controllers
                     if (TimeSpan.TryParse(s.DrivingTime, out var ts))
                         endTime = ts.Add(TimeSpan.FromMinutes(45)).ToString(@"hh\:mm");
 
+                    bool isAutomatic = s.VehicleTransmission != null &&
+                        s.VehicleTransmission.Equals("Automatic", StringComparison.OrdinalIgnoreCase);
+
                     return new
                     {
                         id = s.DrivingSessionId,
@@ -166,10 +186,12 @@ namespace AdminApi.Controllers
                         instructorUserId = s.InstructorUserId ?? 0,
                         instructorName = (string?)null,
                         candidateId = isInstructor ? 0 : (s.CandidateId ?? 0),
-                        candidateName = isInstructor ? "Booked / Exam Slot" : s.CandidateName,
+                        candidateName = isInstructor ? "Në përdorim / Vozitje" : s.CandidateName,
                         vehicleId = s.VehicleId,
                         vehiclePlate = s.VehiclePlate,
                         vehicleBrand = s.VehicleBrand,
+                        vehicleTransmission = s.VehicleTransmission,
+                        isAutomatic,
                         notes = isInstructor ? "" : (s.Status ?? ""),
                         status = (string?)null,
                         eventType = "driving-session"
@@ -190,6 +212,8 @@ namespace AdminApi.Controllers
                     vehicleId = e.VehicleId,
                     vehiclePlate = e.VehiclePlate,
                     vehicleBrand = e.VehicleBrand,
+                    vehicleTransmission = (string?)null,
+                    isAutomatic = false,
                     notes = e.Notes ?? "",
                     status = e.Status,
                     eventType = e.EventType

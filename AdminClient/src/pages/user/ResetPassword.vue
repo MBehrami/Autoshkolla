@@ -36,6 +36,7 @@
 import { useRoute } from 'vue-router';
 import { useUserStore } from '@/store/UserStore';
 import { useSettingStore } from '@/store/SettingStore';
+import { BASE_URL } from '@/store/API';
 import { computed, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 
@@ -69,7 +70,7 @@ userStore.getSingleUserByRef(route.params.ref)
 
 //logo
 const logo = computed(() => {
-    return import.meta.env.VITE_API_URL + appInfo.value.logoPath
+    return BASE_URL + appInfo.value.logoPath
 })
 
 //reset password

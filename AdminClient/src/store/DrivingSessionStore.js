@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useDrivingSessionStore = defineStore("drivingSessionStore", {
   state: () => ({
@@ -11,7 +11,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
     getSessionsByDate(date, status) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/DrivingSessions/GetSessionsByDate?`;
+        let url = BASE_URL + `/api/DrivingSessions/GetSessionsByDate?`;
         if (date) url += `date=${encodeURIComponent(date)}&`;
         if (status) url += `status=${encodeURIComponent(status)}&`;
         API.get(url)
@@ -23,7 +23,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
     getSessionsByDateRange(from, to, status) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/DrivingSessions/GetSessionsByDateRange?`;
+        let url = BASE_URL + `/api/DrivingSessions/GetSessionsByDateRange?`;
         if (from) url += `from=${encodeURIComponent(from)}&`;
         if (to) url += `to=${encodeURIComponent(to)}&`;
         if (status) url += `status=${encodeURIComponent(status)}&`;
@@ -35,7 +35,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
 
     getSessionStats(date) {
       return new Promise((resolve, reject) => {
-        let url = import.meta.env.VITE_API_URL + `/api/DrivingSessions/GetSessionStats`;
+        let url = BASE_URL + `/api/DrivingSessions/GetSessionStats`;
         if (date) url += `?date=${encodeURIComponent(date)}`;
         API.get(url)
           .then((response) => resolve(response))
@@ -45,7 +45,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
 
     getCandidatesDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/DrivingSessions/GetCandidatesDropdown")
+        API.get(BASE_URL + "/api/DrivingSessions/GetCandidatesDropdown")
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -53,7 +53,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
 
     getVehiclesDropdown() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Vehicles/GetVehiclesDropdown")
+        API.get(BASE_URL + "/api/Vehicles/GetVehiclesDropdown")
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -63,7 +63,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/DrivingSessions/CreateDrivingSession",
+          BASE_URL + "/api/DrivingSessions/CreateDrivingSession",
           camelToPascal(payload)
         )
           .then((response) => { this.loading = false; resolve(response); })
@@ -75,7 +75,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/DrivingSessions/UpdateDrivingSession/${id}`,
+          BASE_URL + `/api/DrivingSessions/UpdateDrivingSession/${id}`,
           camelToPascal(payload)
         )
           .then((response) => { this.loading = false; resolve(response); })
@@ -85,7 +85,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
 
     deleteDrivingSession(id) {
       return new Promise((resolve, reject) => {
-        API.delete(import.meta.env.VITE_API_URL + `/api/DrivingSessions/DeleteDrivingSession?id=${id}`)
+        API.delete(BASE_URL + `/api/DrivingSessions/DeleteDrivingSession?id=${id}`)
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -94,7 +94,7 @@ export const useDrivingSessionStore = defineStore("drivingSessionStore", {
     getWaitingList() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + "/api/DrivingSessions/GetWaitingList")
+        API.get(BASE_URL + "/api/DrivingSessions/GetWaitingList")
           .then((response) => { this.loading = false; resolve(response); })
           .catch((error) => { this.loading = false; reject(error); });
       });

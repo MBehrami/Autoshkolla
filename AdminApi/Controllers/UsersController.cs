@@ -571,6 +571,8 @@ namespace AdminApi.Controllers
                     model.DateAdded=DateTime.Now;
                     model.IsActive=true;
                     model.IsPasswordChange=false;
+                    // Set the creator from the authenticated token (never trust the client payload).
+                    model.AddedBy=int.Parse(User.FindFirst("sub")?.Value ?? "1");
                     await _userRepo.Insert(model);
                     return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });
                 }
@@ -602,7 +604,7 @@ namespace AdminApi.Controllers
                 objUser.Email=model.Email;
                 objUser.DateOfBirth=model.DateOfBirth;
                 objUser.ImagePath=model.ImagePath;
-                objUser.LastUpdatedBy=model.LastUpdatedBy;
+                objUser.LastUpdatedBy=int.Parse(User.FindFirst("sub")?.Value ?? "1");
                 objUser.LastUpdatedDate=DateTime.Now;
                 await _context.SaveChangesAsync();
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });                                                     
@@ -630,7 +632,7 @@ namespace AdminApi.Controllers
                 #pragma warning restore CS8601 // Possible null reference assignment.
                 objUser.DateOfBirth=model.DateOfBirth;
                 objUser.ImagePath=model.ImagePath;
-                objUser.LastUpdatedBy=model.LastUpdatedBy;
+                objUser.LastUpdatedBy=int.Parse(User.FindFirst("sub")?.Value ?? "1");
                 objUser.LastUpdatedDate=DateTime.Now;
                 await _context.SaveChangesAsync();
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });                         
@@ -881,7 +883,7 @@ namespace AdminApi.Controllers
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(180),
+                expires: DateTime.Now.AddHours(12),
                 signingCredentials: credentials
             );
             return new JwtSecurityTokenHandler().WriteToken(token);

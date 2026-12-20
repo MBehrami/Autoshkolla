@@ -22,7 +22,7 @@
             </v-row>
             <v-row>
                 <v-col cols="12" md="4">
-                    <v-text-field :model-value="instructor.dateOfBirth" label="Data e lindjes" variant="outlined" readonly></v-text-field>
+                    <v-text-field :model-value="formatDateForDisplay(instructor.dateOfBirth)" label="Data e lindjes" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4">
                     <v-text-field :model-value="instructor.personalNumber" label="Numri personal" variant="outlined" readonly></v-text-field>
@@ -47,7 +47,7 @@
                     <v-text-field :model-value="instructor.licenseNumber" label="Numri i licensës" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4">
-                    <v-text-field :model-value="instructor.licenseValidityDate" label="Data e skadimit" variant="outlined" readonly></v-text-field>
+                    <v-text-field :model-value="formatDateForDisplay(instructor.licenseValidityDate)" label="Data e skadimit" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4" v-if="instructor.licensePhotoPath">
                     <span class="text-caption">Foto e licensës</span>
@@ -66,8 +66,10 @@
 <script setup>
 import { useInstructorStore } from '@/store/InstructorStore';
 import { useSettingStore } from '@/store/SettingStore';
+import { BASE_URL } from '@/store/API';
 import { storeToRefs } from 'pinia';
 import { ref, computed, watch, onMounted } from 'vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const props = defineProps({
     instructorId: { type: Number, required: true }
@@ -82,7 +84,7 @@ const instructor = ref(null)
 const licensePhotoUrl = computed(() => {
     const p = instructor.value?.licensePhotoPath
     if (!p) return ''
-    return p.startsWith('http') ? p : (import.meta.env.VITE_API_URL || '') + (p.startsWith('/') ? '' : '/') + p
+    return p.startsWith('http') ? p : (BASE_URL || '') + (p.startsWith('/') ? '' : '/') + p
 })
 
 const loadDetails = () => {

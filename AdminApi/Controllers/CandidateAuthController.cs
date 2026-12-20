@@ -186,7 +186,7 @@ namespace AdminApi.Controllers
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(180),
+                expires: DateTime.Now.AddHours(12),
                 signingCredentials: credentials
             );
             return new JwtSecurityTokenHandler().WriteToken(token);

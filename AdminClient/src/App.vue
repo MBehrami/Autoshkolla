@@ -823,4 +823,45 @@ body {
   padding-bottom: 8px;
   border-bottom: 1px solid var(--slate-100);
 }
+
+/* ═══════════════════════════════════════════════════════
+   Global Hover Readability — text stays BLACK on hover
+   ───────────────────────────────────────────────────────
+   Fix: on some elements the background turns white/light on hover while
+   the text stayed white, making it unreadable. Force dark (black) text on
+   every hoverable element so nothing ever becomes white-on-white.
+   The dark navy sidebar is intentionally EXCLUDED (it shows light text on a
+   dark background by design and stays perfectly readable).
+   ═══════════════════════════════════════════════════════ */
+
+/* Menus / dropdowns (v-select, v-autocomplete), context menus, list items */
+.v-list-item:not(.sidebar-item):hover,
+.v-list-item:not(.sidebar-item):hover .v-list-item-title,
+.v-list-item:not(.sidebar-item):hover .v-list-item-subtitle,
+.v-list-item:not(.sidebar-item):hover .v-list-item-title *,
+.v-overlay__content .v-list-item:hover,
+.v-overlay__content .v-list-item:hover .v-list-item-title,
+.v-overlay__content .v-list-item:hover .v-list-item-subtitle {
+  color: #000 !important;
+}
+
+/* Highlighted / selected option in select & autocomplete dropdowns */
+.v-list-item--active:not(.sidebar-item):hover,
+.v-list-item--active:not(.sidebar-item):hover .v-list-item-title {
+  color: #000 !important;
+}
+
+/* Calendar (v-date-picker) day cells — keep the number black on hover */
+.v-date-picker .v-btn:hover,
+.v-date-picker .v-btn:hover .v-btn__content {
+  color: #000 !important;
+}
+
+/* Generic clickable surfaces that lighten on hover (cards, tabs, table rows) */
+.v-card--link:hover,
+.v-card[role="button"]:hover,
+.v-tab:hover,
+.v-data-table tbody tr:hover td {
+  color: #000 !important;
+}
 </style>

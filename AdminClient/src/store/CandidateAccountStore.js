@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useCandidateAccountStore = defineStore("candidateAccountStore", {
   state: () => ({
@@ -11,7 +11,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
     getCandidateAccountsList(search) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/CandidateAccounts/GetList?`;
+        let url = BASE_URL + `/api/CandidateAccounts/GetList?`;
         if (search) url += `search=${encodeURIComponent(search)}`;
         API.get(url)
           .then((response) => {
@@ -28,7 +28,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/CandidateAccounts/GetDetails/${candidateAccountId}`
+          BASE_URL + `/api/CandidateAccounts/GetDetails/${candidateAccountId}`
         )
           .then((response) => {
             this.loading = false;
@@ -44,7 +44,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/CandidateAccounts/GetUnlinkedCandidates`
+          BASE_URL + `/api/CandidateAccounts/GetUnlinkedCandidates`
         )
           .then((response) => {
             this.loading = false;
@@ -59,7 +59,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
     getExamCategories() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Exams/GetCategoriesAdmin`)
+        API.get(BASE_URL + `/api/Exams/GetCategoriesAdmin`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -84,7 +84,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
           examCategoryIds: objAccount.examCategoryIds || [],
         };
         API.post(
-          import.meta.env.VITE_API_URL + "/api/CandidateAccounts/Create",
+          BASE_URL + "/api/CandidateAccounts/Create",
           camelToPascal(payload)
         )
           .then((response) => {
@@ -107,7 +107,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
           examCategoryIds: objAccount.examCategoryIds || [],
         };
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/CandidateAccounts/Update/${objAccount.candidateAccountId}`,
+          BASE_URL + `/api/CandidateAccounts/Update/${objAccount.candidateAccountId}`,
           camelToPascal(payload)
         )
           .then((response) => {
@@ -124,7 +124,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/CandidateAccounts/ToggleActive/${candidateAccountId}`
+          BASE_URL + `/api/CandidateAccounts/ToggleActive/${candidateAccountId}`
         )
           .then((response) => {
             this.loading = false;
@@ -143,7 +143,7 @@ export const useCandidateAccountStore = defineStore("candidateAccountStore", {
           newPassword: objPassword.newPassword,
         };
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/CandidateAccounts/SetPassword/${objPassword.candidateAccountId}`,
+          BASE_URL + `/api/CandidateAccounts/SetPassword/${objPassword.candidateAccountId}`,
           camelToPascal(payload)
         )
           .then((response) => {

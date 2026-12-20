@@ -354,14 +354,15 @@
 
 <script setup>
 import { useExamStore } from '@/store/ExamStore';
+import { BASE_URL } from '@/store/API';
 import { storeToRefs } from 'pinia';
 import { ref, onMounted } from 'vue';
 
 const examStore = useExamStore();
 const { loading } = storeToRefs(examStore);
 
-// API URL for file access
-const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5002').replace(/\/$/, '');
+// API URL for file access (BASE_URL is already resolved & normalized centrally).
+const apiUrl = BASE_URL;
 
 const activeTab = ref('categories');
 

@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useInstructorStore = defineStore("instructorStore", {
   state: () => ({
@@ -11,7 +11,7 @@ export const useInstructorStore = defineStore("instructorStore", {
     getInstructorsList(search) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        let url = import.meta.env.VITE_API_URL + `/api/Instructors/GetInstructorsList?`;
+        let url = BASE_URL + `/api/Instructors/GetInstructorsList?`;
         if (search) url += `search=${encodeURIComponent(search)}&`;
         API.get(url)
           .then((response) => {
@@ -27,7 +27,7 @@ export const useInstructorStore = defineStore("instructorStore", {
     getInstructorDetails(userId) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Instructors/GetInstructorDetails/${userId}`)
+        API.get(BASE_URL + `/api/Instructors/GetInstructorDetails/${userId}`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -42,7 +42,7 @@ export const useInstructorStore = defineStore("instructorStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Instructors/CreateInstructor",
+          BASE_URL + "/api/Instructors/CreateInstructor",
           camelToPascal(obj)
         )
           .then((response) => {
@@ -59,7 +59,7 @@ export const useInstructorStore = defineStore("instructorStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Instructors/UpdateInstructor/${userId}`,
+          BASE_URL + `/api/Instructors/UpdateInstructor/${userId}`,
           camelToPascal(obj)
         )
           .then((response) => {
@@ -76,7 +76,7 @@ export const useInstructorStore = defineStore("instructorStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Instructors/ToggleInstructorActive/${userId}`
+          BASE_URL + `/api/Instructors/ToggleInstructorActive/${userId}`
         )
           .then((response) => {
             this.loading = false;

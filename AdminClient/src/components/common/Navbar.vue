@@ -181,6 +181,7 @@ import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/UserStore';
 import { useMenuStore } from '@/store/MenuStore';
 import { useSettingStore } from '@/store/SettingStore';
+import { BASE_URL } from '@/store/API';
 import { useDisplay } from 'vuetify';
 import { computed, ref } from 'vue';
 
@@ -249,7 +250,7 @@ const toggleFullScreen = () => {
 }
 
 const profileImage = computed(() => {
-    return profileInfo.obj.imagePath == null ? defaultImg : import.meta.env.VITE_API_URL + profileInfo.obj.imagePath
+    return profileInfo.obj.imagePath == null ? defaultImg : BASE_URL + profileInfo.obj.imagePath
 })
 
 // ─── Build sidebar menu ───

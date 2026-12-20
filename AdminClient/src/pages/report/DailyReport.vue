@@ -62,14 +62,8 @@
                 <v-row align="center" dense>
                     <!-- Date picker -->
                     <v-col cols="12" sm="2">
-                        <v-menu v-model="dateMenu" :close-on-content-click="false" transition="scale-transition">
-                            <template v-slot:activator="{ props }">
-                                <v-text-field v-bind="props" v-model="selectedDateDisplay" label="Data"
-                                    readonly prepend-inner-icon="mdi-calendar" variant="outlined" density="compact"
-                                    hide-details clearable @click:clear="clearDateFilter"></v-text-field>
-                            </template>
-                            <v-date-picker v-model="calendarDate" color="primary" @update:model-value="handleDateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="selectedDateStr" label="Data" hide-details density="compact"
+                            @update:model-value="onFilterDate" />
                     </v-col>
                     <!-- Month -->
                     <v-col cols="6" sm="2">
@@ -219,15 +213,7 @@
                     <v-alert v-if="formError" type="error" variant="tonal" density="compact" class="mb-4">{{ formError }}</v-alert>
                     <v-row dense>
                         <v-col cols="12" sm="6">
-                            <v-menu v-model="formDateMenu" :close-on-content-click="false" transition="scale-transition">
-                                <template v-slot:activator="{ props }">
-                                    <v-text-field v-bind="props" v-model="formDate" label="Data"
-                                        readonly prepend-inner-icon="mdi-calendar" variant="outlined"
-                                        density="compact"></v-text-field>
-                                </template>
-                                <v-date-picker v-model="formDateModel" color="primary"
-                                    @update:model-value="handleFormDateChange"></v-date-picker>
-                            </v-menu>
+                            <DateInput v-model="formDate" label="Data" density="compact" />
                         </v-col>
                         <v-col cols="12" sm="6">
                             <v-text-field v-model="formFullName" label="Emri i plotë" variant="outlined"
@@ -292,47 +278,29 @@
 import { useDailyReportStore } from '@/store/DailyReportStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { storeToRefs } from 'pinia';
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay, todayForApi } from '@/utils/date';
 
 const store = useDailyReportStore();
 const settingStore = useSettingStore();
 const { loading } = storeToRefs(store);
 
 // ─── Date handling ───
-const calendarDate = ref(new Date());
-const selectedDateStr = ref(formatDateObj(new Date()));
-const selectedDateDisplay = computed(() => selectedDateStr.value);
-const dateMenu = ref(false);
+// selectedDateStr keeps the backend 'dd.MM.yyyy' shape; DateInput shows DD/MM/YYYY.
+const selectedDateStr = ref(todayForApi('dot'));
+const selectedDateDisplay = computed(() => formatDateForDisplay(selectedDateStr.value));
 
-function formatDateObj(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
+function onFilterDate() {
+    // Picking a specific day supersedes the month/year filters.
+    if (selectedDateStr.value) {
+        filterMonth.value = null;
+        filterYear.value = null;
     }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-function handleDateChange(v) {
-    selectedDateStr.value = formatDateObj(v);
-    dateMenu.value = false;
-    filterMonth.value = null;
-    filterYear.value = null;
     loadEntries();
     loadDayStatus();
-}
-
-function clearDateFilter() {
-    selectedDateStr.value = '';
-    calendarDate.value = null;
-    loadEntries();
 }
 
 function formatCurrency(v) {
@@ -383,7 +351,10 @@ function loadEntries() {
     store.getEntries(date, month, year, null, search)
         .then((res) => {
             const d = res?.data;
-            allEntries.value = d?.data || [];
+            allEntries.value = (d?.data || []).map(e => ({
+                ...e,
+                entryDate: formatDateForDisplay(e.entryDate ?? e.EntryDate ?? ''),
+            }));
             totals.value = {
                 incomeTotal: d?.incomeTotal ?? 0,
                 expenseTotal: d?.expenseTotal ?? 0,
@@ -437,8 +408,6 @@ function sourceLabel(type) {
 
 // ─── Create Entry Dialog ───
 const createDialog = ref(false);
-const formDateMenu = ref(false);
-const formDateModel = ref(null);
 const formDate = ref('');
 const formFullName = ref('');
 const formAmount = ref(0);
@@ -448,19 +417,13 @@ const formError = ref('');
 const saving = ref(false);
 
 function openCreateDialog() {
-    formDate.value = selectedDateStr.value || formatDateObj(new Date());
-    formDateModel.value = calendarDate.value || new Date();
+    formDate.value = selectedDateStr.value || todayForApi('dot');
     formFullName.value = '';
     formAmount.value = 0;
     formEntryType.value = activeTab.value;
     formDescription.value = '';
     formError.value = '';
     createDialog.value = true;
-}
-
-function handleFormDateChange(v) {
-    formDate.value = formatDateObj(v);
-    formDateMenu.value = false;
 }
 
 function saveEntry() {
@@ -532,7 +495,7 @@ function doReverse() {
 function exportPdf() {
     const entries = activeTab.value === 'Income' ? incomeEntries.value : expenseEntries.value;
     const doc = new jsPDF();
-    const title = `Daily Report - ${activeTab.value} - ${selectedDateStr.value || 'All dates'}`;
+    const title = `Daily Report - ${activeTab.value} - ${selectedDateDisplay.value || 'All dates'}`;
     doc.setFontSize(14);
     doc.text(title, 14, 18);
 

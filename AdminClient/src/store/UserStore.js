@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 import { camelToPascal } from "@/helper/CamelToPascel";
 import axios from "axios";
-import API from "./API";
+import API, { BASE_URL } from "./API";
 
 export const useUserStore = defineStore("userStore", {
   state: () => ({
@@ -17,7 +17,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Users/GetLoginInfo",
+          BASE_URL + "/api/Users/GetLoginInfo",
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -46,7 +46,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Users/GetLoginInfo",
+          BASE_URL + "/api/Users/GetLoginInfo",
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -78,7 +78,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetUserInfoForForgetPassword/${email}`
         )
           .then((response) => {
@@ -95,7 +95,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + "/api/Users/StudentRegistration",
+          BASE_URL + "/api/Users/StudentRegistration",
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -112,7 +112,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Users/CreateLoginHistory`,
+          BASE_URL + `/api/Users/CreateLoginHistory`,
           camelToPascal(objHistory)
         )
           .then((response) => {
@@ -129,7 +129,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/UpdateLoginHistory/${logCode}`
         )
           .then((response) => {
@@ -146,7 +146,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetLogInSummaryByDate/${userId}`
         )
           .then((response) => {
@@ -163,7 +163,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetLogInSummaryByMonth/${userId}`
         )
           .then((response) => {
@@ -180,7 +180,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetLogInSummaryByYear/${userId}`
         )
           .then((response) => {
@@ -197,7 +197,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Users/GetBrowserCount/${userId}`
+          BASE_URL + `/api/Users/GetBrowserCount/${userId}`
         )
           .then((response) => {
             this.loading = false;
@@ -212,7 +212,7 @@ export const useUserStore = defineStore("userStore", {
     getRoleChart() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Users/GetRoleWiseUser`)
+        API.get(BASE_URL + `/api/Users/GetRoleWiseUser`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -226,7 +226,7 @@ export const useUserStore = defineStore("userStore", {
     getUserRoles() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + "/api/Users/GetUserRoleList")
+        API.get(BASE_URL + "/api/Users/GetUserRoleList")
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -241,7 +241,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Users/GetSingleRole/${roleId}`
+          BASE_URL + `/api/Users/GetSingleRole/${roleId}`
         )
           .then((response) => {
             this.loading = false;
@@ -257,7 +257,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.delete(
-          import.meta.env.VITE_API_URL + `/api/Users/DeleteSingleRole/${roleId}`
+          BASE_URL + `/api/Users/DeleteSingleRole/${roleId}`
         )
           .then((response) => {
             this.loading = false;
@@ -273,7 +273,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Users/CreateUserRole`,
+          BASE_URL + `/api/Users/CreateUserRole`,
           camelToPascal(objRole)
         )
           .then((response) => {
@@ -290,7 +290,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Users/UpdateUserRole`,
+          BASE_URL + `/api/Users/UpdateUserRole`,
           camelToPascal(objRole)
         )
           .then((response) => {
@@ -306,7 +306,7 @@ export const useUserStore = defineStore("userStore", {
     getUsers() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Users/GetUserList`)
+        API.get(BASE_URL + `/api/Users/GetUserList`)
           .then((response) => {
             this.loading = false;
             resolve(response);
@@ -321,7 +321,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL + `/api/Users/GetSingleUser/${userId}`
+          BASE_URL + `/api/Users/GetSingleUser/${userId}`
         )
           .then((response) => {
             this.loading = false;
@@ -337,7 +337,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetSingleUserByHash/${passwordRef}`
         )
           .then((response) => {
@@ -354,7 +354,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.delete(
-          import.meta.env.VITE_API_URL + `/api/Users/DeleteSingleUser/${userId}`
+          BASE_URL + `/api/Users/DeleteSingleUser/${userId}`
         )
           .then((response) => {
             this.loading = false;
@@ -370,7 +370,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Users/CreateUser`,
+          BASE_URL + `/api/Users/CreateUser`,
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -387,7 +387,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Users/UpdateUser`,
+          BASE_URL + `/api/Users/UpdateUser`,
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -404,7 +404,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Users/UpdateUserProfile`,
+          BASE_URL + `/api/Users/UpdateUserProfile`,
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -421,7 +421,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.patch(
-          import.meta.env.VITE_API_URL + `/api/Users/ChangeUserPassword`,
+          BASE_URL + `/api/Users/ChangeUserPassword`,
           camelToPascal(objUser)
         )
           .then((response) => {
@@ -437,7 +437,7 @@ export const useUserStore = defineStore("userStore", {
     getUserStatus() {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + "/api/Users/UserStatus")
+        API.get(BASE_URL + "/api/Users/UserStatus")
           .then((response) => {
             resolve(response);
           })
@@ -451,7 +451,7 @@ export const useUserStore = defineStore("userStore", {
     },
     getDashboardSummary() {
       return new Promise((resolve, reject) => {
-        API.get(import.meta.env.VITE_API_URL + "/api/Users/DashboardSummary")
+        API.get(BASE_URL + "/api/Users/DashboardSummary")
           .then((response) => resolve(response))
           .catch((error) => reject(error));
       });
@@ -459,7 +459,7 @@ export const useUserStore = defineStore("userStore", {
     getBrowseList(userId, page = 1, pageSize = 10) {
       return new Promise((resolve, reject) => {
         this.loading = true;
-        API.get(import.meta.env.VITE_API_URL + `/api/Users/GetBrowseList/${userId}`, {
+        API.get(BASE_URL + `/api/Users/GetBrowseList/${userId}`, {
           params: { page, pageSize },
         })
           .then((response) => {
@@ -476,7 +476,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.get(
-          import.meta.env.VITE_API_URL +
+          BASE_URL +
             `/api/Users/GetNotificationList/${userId}`
         )
           .then((response) => {
@@ -493,7 +493,7 @@ export const useUserStore = defineStore("userStore", {
       return new Promise((resolve, reject) => {
         this.loading = true;
         API.post(
-          import.meta.env.VITE_API_URL + `/api/Users/Upload`,
+          BASE_URL + `/api/Users/Upload`,
           objFormData
         )
           .then((response) => {

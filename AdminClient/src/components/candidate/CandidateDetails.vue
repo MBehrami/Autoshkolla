@@ -48,7 +48,7 @@
                         <v-text-field :model-value="candidate.parentName" label="Emri i prindit" variant="outlined" readonly></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.dateOfBirth" label="Data e lindjes" variant="outlined" readonly></v-text-field>
+                        <v-text-field :model-value="formatDateForDisplay(candidate.dateOfBirth)" label="Data e lindjes" variant="outlined" readonly></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-text-field :model-value="candidate.personalNumber" label="Numri personal" variant="outlined" readonly></v-text-field>
@@ -239,6 +239,7 @@ import { downloadContractPdf } from '@/utils/contractPdf';
 import { downloadCertificatePdf } from '@/utils/certificatePdf';
 import { storeToRefs } from 'pinia';
 import { ref, computed, onMounted, watch } from 'vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const props = defineProps({
     candidateId: {

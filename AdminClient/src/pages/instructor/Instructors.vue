@@ -88,6 +88,7 @@ import { ref, onMounted, watch } from 'vue';
 import InstructorForm from '@/components/instructor/InstructorForm.vue';
 import InstructorDetails from '@/components/instructor/InstructorDetails.vue';
 import DownloadExcel from 'vue-json-excel3';
+import { formatDateForDisplay } from '@/utils/date';
 
 const instructorStore = useInstructorStore()
 const settingStore = useSettingStore()
@@ -99,7 +100,7 @@ const headers = ref([
     { title: 'Numri i telefonit', key: 'phoneNumber' },
     { title: 'Lloji i kontratës', key: 'scheduleType' },
     { title: 'Numri i licensës', key: 'licenseNumber' },
-    { title: 'Data e skadimit', key: 'licenseValidityDate' },
+    { title: 'Data e skadimit', key: 'licenseValidityDateDisplay' },
     { title: 'Statusi', key: 'isActive' },
     { title: 'Veprimet', key: 'actions', sortable: false }
 ])
@@ -110,7 +111,7 @@ const headersExcel = {
     'Numri i telefonit': 'phoneNumber',
     'Tipi i orarit': 'scheduleType',
     'Numri i licensës': 'licenseNumber',
-    'Data e skadimit': 'licenseValidityDate',
+    'Data e skadimit': 'licenseValidityDateDisplay',
     'Statusi': 'statusLabel'
 }
 
@@ -136,6 +137,7 @@ function normalizeInstructor(row) {
         scheduleType: row.scheduleType ?? row.ScheduleType ?? '',
         licenseNumber: row.licenseNumber ?? row.LicenseNumber ?? '',
         licenseValidityDate: row.licenseValidityDate ?? row.LicenseValidityDate ?? '',
+        licenseValidityDateDisplay: formatDateForDisplay(row.licenseValidityDate ?? row.LicenseValidityDate ?? ''),
         isActive: row.isActive ?? row.IsActive ?? false,
         statusLabel: row.isActive ?? row.IsActive ? 'Active' : 'Inactive'
     }
@@ -206,7 +208,7 @@ function exportWord() {
         r.phoneNumber || '',
         r.scheduleType || '',
         r.licenseNumber || '',
-        r.licenseValidityDate || '',
+        r.licenseValidityDateDisplay || '',
         r.statusLabel || (r.isActive ? 'Active' : 'Inactive')
     ])
     const html = `

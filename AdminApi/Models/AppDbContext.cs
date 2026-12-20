@@ -55,6 +55,15 @@ namespace AdminApi.Models
         {
             base.OnModelCreating(modelBuilder);
 
+            // PersonalNumber is unique per Category (composite), not globally.
+            // The same personal number is allowed across different categories.
+            // Filtered so NULL personal numbers are not forced unique.
+            modelBuilder.Entity<CandidateModel.Candidate>()
+                .HasIndex(x => new { x.PersonalNumber, x.CategoryId })
+                .IsUnique()
+                .HasFilter("[PersonalNumber] IS NOT NULL")
+                .HasDatabaseName("UX_Candidates_PersonalNumber_CategoryId");
+
             modelBuilder.Entity<ETestimiModel.CandidateAccount>()
                 .HasIndex(x => x.CandidateId)
                 .IsUnique()

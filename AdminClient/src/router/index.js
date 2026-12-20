@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from "vue-router";
+import { BASE_URL } from "@/store/API";
 import SignIn from "@/pages/signIn/SignIn.vue";
 import PasswordChange from "@/pages/user/PasswordChange.vue";
 import Profile from "@/pages/user/Profile.vue";
@@ -188,7 +189,7 @@ router.afterEach((to, from, failure) => {
   if (faviconEl) {
     if (settings?.faviconPath) {
       faviconEl.type = "image/x-icon";
-      faviconEl.href = import.meta.env.VITE_API_URL + settings.faviconPath;
+      faviconEl.href = BASE_URL + settings.faviconPath;
     } else {
       faviconEl.type = "image/svg+xml";
       faviconEl.href = "/favicon.svg";

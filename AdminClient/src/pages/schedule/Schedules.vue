@@ -46,7 +46,7 @@
                 {{ inst.name }}
             </v-chip>
             <v-chip size="small" color="orange" variant="tonal">
-                <v-icon start icon="mdi-circle" size="10"></v-icon>{{ isAdmin ? 'Vozitjet' : 'Booked / Exam Slot' }}
+                <v-icon start icon="mdi-circle" size="10"></v-icon>{{ isAdmin ? 'Vozitjet' : 'Në përdorim / Vozitje' }}
             </v-chip>
         </div>
 
@@ -118,7 +118,7 @@
                 <v-card-title class="d-flex align-center ga-2 pa-4">
                     <v-icon :icon="detailEvent?.eventType === 'driving-session' ? 'mdi-car-clock' : 'mdi-calendar-clock'"
                         :color="detailEvent?.eventType === 'driving-session' ? 'orange' : 'primary'"></v-icon>
-                    <span>{{ isDsBlockedForInstructor(detailEvent) ? 'Booked / Exam Slot' : (detailEvent?.eventType === 'driving-session' ? 'Driving Session' : 'Schedule Event') }}</span>
+                    <span>{{ isDsBlockedForInstructor(detailEvent) ? 'Në përdorim / Vozitje' : (detailEvent?.eventType === 'driving-session' ? 'Testim në vozitje' : 'Schedule Event') }}</span>
                     <v-spacer></v-spacer>
                     <v-btn v-if="canEditEvent(detailEvent)" icon variant="text" size="small" color="primary"
                         @click="openEditFromDetail">
@@ -132,11 +132,11 @@
                 <v-divider></v-divider>
                 <v-card-text class="pa-5" v-if="detailEvent">
                     <v-row dense>
-                        <v-col cols="6"><div class="text-body-2 text-medium-emphasis">Data</div><div class="font-weight-medium">{{ detailEvent.eventDate }}</div></v-col>
+                        <v-col cols="6"><div class="text-body-2 text-medium-emphasis">Data</div><div class="font-weight-medium">{{ formatDateForDisplay(detailEvent.eventDate) }}</div></v-col>
                         <v-col cols="6"><div class="text-body-2 text-medium-emphasis">Ora</div><div class="font-weight-medium">{{ detailEvent.startTime }} – {{ detailEvent.endTime }}</div></v-col>
                         <v-col cols="6" v-if="isDsBlockedForInstructor(detailEvent)">
                             <div class="text-body-2 text-medium-emphasis mt-2">Statusi</div>
-                            <div class="font-weight-medium">Booked / Exam Slot</div>
+                            <div class="font-weight-medium">Në përdorim / Vozitje ({{ detailEvent.startTime }}–{{ detailEvent.endTime }})</div>
                         </v-col>
                         <v-col cols="6" v-if="!isDsBlockedForInstructor(detailEvent)">
                             <div class="text-body-2 text-medium-emphasis mt-2">Kandidati</div>
@@ -173,14 +173,7 @@
                     <v-form ref="formRef" @submit.prevent="saveEvent">
                         <v-row>
                             <v-col cols="12" md="6">
-                                <v-menu v-model="fDateMenu" :close-on-content-click="false" location="bottom" min-width="auto">
-                                    <template v-slot:activator="{ props: mp }">
-                                        <v-text-field :model-value="form.eventDate" label="Data" variant="outlined"
-                                            density="compact" prepend-inner-icon="mdi-calendar" readonly
-                                            :rules="[v => !!v || 'Required']" v-bind="mp"></v-text-field>
-                                    </template>
-                                    <v-date-picker v-model="fDateModel" color="primary" @update:model-value="handleFormDate"></v-date-picker>
-                                </v-menu>
+                                <DateInput v-model="form.eventDate" label="Data" required density="compact" />
                             </v-col>
                             <v-col cols="6" md="3">
                                 <v-select v-model="form.startTime" :items="timeSlots" label="Fillimi" variant="outlined"
@@ -288,6 +281,8 @@ import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { storeToRefs } from 'pinia';
 import { ref, computed, onMounted, nextTick, watch } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const store = useScheduleStore();
 const candidateStore = useCandidateStore();
@@ -453,6 +448,8 @@ function normalizeEvent(r) {
         vehicleId: r.vehicleId ?? r.VehicleId ?? 0,
         vehiclePlate: r.vehiclePlate ?? r.VehiclePlate ?? '',
         vehicleBrand: r.vehicleBrand ?? r.VehicleBrand ?? '',
+        vehicleTransmission: r.vehicleTransmission ?? r.VehicleTransmission ?? null,
+        isAutomatic: r.isAutomatic ?? r.IsAutomatic ?? false,
         notes: r.notes ?? r.Notes ?? '',
         status: r.status ?? r.Status ?? null,
         eventType: r.eventType ?? r.EventType ?? 'schedule',
@@ -526,8 +523,6 @@ const saving = ref(false);
 const formRef = ref(null);
 const formError = ref('');
 const editingId = ref(null);
-const fDateMenu = ref(false);
-const fDateModel = ref(null);
 
 const manualCandidate = ref(false);
 const selectedCandidateKey = ref(null);
@@ -553,12 +548,6 @@ function handleCandidateSelect(key) {
         form.value.candidateId = null;
         form.value.additionalLessonId = null;
     }
-}
-
-function handleFormDate(v) {
-    if (v instanceof Date) form.value.eventDate = fmtDate(v);
-    else { const p = String(v).split('T')[0].split('-'); if (p.length === 3) form.value.eventDate = `${p[2]}.${p[1]}.${p[0]}`; }
-    nextTick(() => { fDateMenu.value = false; });
 }
 
 const timeSlots = (() => {
@@ -590,7 +579,6 @@ function openCreateDialog(prefill) {
         vehicleId: null,
         notes: '',
     };
-    fDateModel.value = null;
     formDialog.value = true;
 }
 
@@ -613,7 +601,6 @@ function openEditDialog(ev) {
         vehicleId: ev.vehicleId,
         notes: ev.notes || '',
     };
-    fDateModel.value = null;
     formDialog.value = true;
 }
 
