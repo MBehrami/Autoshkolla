@@ -77,6 +77,7 @@ namespace AdminApi.Controllers
                                                 e.VehicleId,
                                                 VehiclePlate = v.PlateNumber,
                                                 VehicleBrand = v.Brand,
+                                                VehicleTransmission = v.Transmission,
                                                 e.Notes,
                                                 e.Status,
                                                 e.AddedBy,
@@ -89,13 +90,17 @@ namespace AdminApi.Controllers
                 var role = User.FindFirst("role")?.Value ?? "";
                 bool isInstructor = role == "Instructor";
 
-                // For instructors: force filter to own events only (security)
-                int effectiveInstructorId = isInstructor ? currentUserId : instructorId;
+                // Instructors see their own events, plus every automatic vehicle as "in use" (no candidate details)
+                bool InstructorCanSee(int? instructorUserId, string? transmission) =>
+                    instructorUserId == currentUserId || transmission == "Automatic";
 
                 // Apply filters in memory (dates are dd.MM.yyyy strings)
                 var filtered = scheduleEvents.AsEnumerable();
-                if (effectiveInstructorId > 0)
-                    filtered = filtered.Where(e => e.InstructorUserId == effectiveInstructorId);
+                if (isInstructor)
+                    filtered = filtered.Where(e => InstructorCanSee(e.InstructorUserId, e.VehicleTransmission)
+                        && (e.InstructorUserId == currentUserId || e.Status != "Cancelled"));
+                else if (instructorId > 0)
+                    filtered = filtered.Where(e => e.InstructorUserId == instructorId);
                 if (vehicleId > 0)
                     filtered = filtered.Where(e => e.VehicleId == vehicleId);
                 if (fromDt.HasValue || toDt.HasValue)
@@ -126,13 +131,16 @@ namespace AdminApi.Controllers
                                                  s.VehicleId,
                                                  VehiclePlate = v.PlateNumber,
                                                  VehicleBrand = v.Brand,
+                                                 VehicleTransmission = v.Transmission,
                                                  s.Status,
                                                  s.PaymentAmount
                                              }).ToListAsync();
 
                 var dsFiltered = drivingSessions.Where(e => !string.IsNullOrEmpty(e.DrivingDate) && !string.IsNullOrEmpty(e.DrivingTime)).AsEnumerable();
-                if (effectiveInstructorId > 0)
-                    dsFiltered = dsFiltered.Where(e => e.InstructorUserId == effectiveInstructorId);
+                if (isInstructor)
+                    dsFiltered = dsFiltered.Where(e => InstructorCanSee(e.InstructorUserId, e.VehicleTransmission));
+                else if (instructorId > 0)
+                    dsFiltered = dsFiltered.Where(e => e.InstructorUserId == instructorId);
                 if (vehicleId > 0)
                     dsFiltered = dsFiltered.Where(e => e.VehicleId == vehicleId);
                 if (fromDt.HasValue || toDt.HasValue)
@@ -166,7 +174,7 @@ namespace AdminApi.Controllers
                         instructorUserId = s.InstructorUserId ?? 0,
                         instructorName = (string?)null,
                         candidateId = isInstructor ? 0 : (s.CandidateId ?? 0),
-                        candidateName = isInstructor ? "Booked / Exam Slot" : s.CandidateName,
+                        candidateName = isInstructor ? "Në përdorim / Vozitje" : s.CandidateName,
                         vehicleId = s.VehicleId,
                         vehiclePlate = s.VehiclePlate,
                         vehicleBrand = s.VehicleBrand,
@@ -176,23 +184,25 @@ namespace AdminApi.Controllers
                     };
                 }).ToList();
 
-                // Map schedule events to same shape
+                // Map schedule events to same shape.
+                // Another instructor's event looks like a driving session, so the client shows only "in use"; negative id avoids clashes.
+                bool Masked(int instructorUserId) => isInstructor && instructorUserId != currentUserId;
                 var schEvents = filtered.Select(e => new
                 {
-                    id = e.ScheduleEventId,
+                    id = Masked(e.InstructorUserId) ? -e.ScheduleEventId : e.ScheduleEventId,
                     eventDate = e.EventDate,
                     startTime = e.StartTime,
                     endTime = e.EndTime,
                     instructorUserId = e.InstructorUserId,
-                    instructorName = (string?)e.InstructorName,
-                    candidateId = e.CandidateId,
-                    candidateName = e.CandidateName,
+                    instructorName = Masked(e.InstructorUserId) ? null : (string?)e.InstructorName,
+                    candidateId = Masked(e.InstructorUserId) ? 0 : e.CandidateId,
+                    candidateName = Masked(e.InstructorUserId) ? "Në përdorim / Vozitje" : e.CandidateName,
                     vehicleId = e.VehicleId,
                     vehiclePlate = e.VehiclePlate,
                     vehicleBrand = e.VehicleBrand,
-                    notes = e.Notes ?? "",
-                    status = e.Status,
-                    eventType = e.EventType
+                    notes = Masked(e.InstructorUserId) ? "" : (e.Notes ?? ""),
+                    status = Masked(e.InstructorUserId) ? null : e.Status,
+                    eventType = Masked(e.InstructorUserId) ? "driving-session" : e.EventType
                 }).ToList();
 
                 // Combine and return

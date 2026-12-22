@@ -180,14 +180,14 @@ namespace AdminApi.Controllers
                     return Accepted(new Confirmation { Status = "error", ResponseMsg = "Shuma e kesteve nuk duhet te tejkaloje shumen totale te sherbimit." });
                 }
 
-                // Prevent duplicate personal numbers
+                // Prevent duplicate personal numbers within the same category
                 if (!string.IsNullOrWhiteSpace(request.PersonalNumber))
                 {
                     var pn = request.PersonalNumber.Trim();
-                    bool exists = await _context.Candidates.AnyAsync(c => c.PersonalNumber == pn);
+                    bool exists = await _context.Candidates.AnyAsync(c => c.PersonalNumber == pn && c.CategoryId == request.CategoryId);
                     if (exists)
                     {
-                        return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ekziston tashme nje kandidat me kete numer personal." });
+                        return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ekziston tashme nje kandidat me kete numer personal ne kete kategori." });
                     }
                 }
 
@@ -203,6 +203,7 @@ namespace AdminApi.Controllers
                     PhoneNumber = request.PhoneNumber,
                     PlaceOfBirth = request.PlaceOfBirth,
                     Address = request.Address,
+                    RegistrationDate = string.IsNullOrWhiteSpace(request.RegistrationDate) ? null : request.RegistrationDate.Trim(),
                     CategoryId = request.CategoryId,
                     InstructorId = request.InstructorId,
                     VehicleType = request.VehicleType,
@@ -213,6 +214,7 @@ namespace AdminApi.Controllers
                     DocWithdrawalDate = string.IsNullOrWhiteSpace(request.DocWithdrawalDate) ? null : request.DocWithdrawalDate.Trim(),
                     DrivingPaymentAmount = request.DrivingPaymentAmount,
                     DrivingPaymentDate = string.IsNullOrWhiteSpace(request.DrivingPaymentDate) ? null : request.DrivingPaymentDate.Trim(),
+                    AvailableSchedule = string.IsNullOrWhiteSpace(request.AvailableSchedule) ? null : request.AvailableSchedule,
                     AddedBy = int.Parse(User.FindFirst("sub")?.Value ?? "1"),
                     DateAdded = DateTime.Now
                 };
@@ -340,6 +342,7 @@ namespace AdminApi.Controllers
                                VehicleType = c.VehicleType,
                                PracticalHours = c.PracticalHours,
                                TotalServiceAmount = c.TotalServiceAmount,
+                               RegistrationDate = c.RegistrationDate,
                                DateAdded = c.DateAdded,
                                Year = c.DateAdded.Year
                            };
@@ -516,6 +519,7 @@ namespace AdminApi.Controllers
                                           PhoneNumber = c.PhoneNumber,
                                           PlaceOfBirth = c.PlaceOfBirth,
                                           Address = c.Address,
+                                          RegistrationDate = c.RegistrationDate,
                                           CategoryId = c.CategoryId,
                                           CategoryName = cat.CategoryName,
                                           InstructorId = c.InstructorId,
@@ -528,6 +532,7 @@ namespace AdminApi.Controllers
                                           DocWithdrawalDate = c.DocWithdrawalDate,
                                           DrivingPaymentAmount = c.DrivingPaymentAmount,
                                           DrivingPaymentDate = c.DrivingPaymentDate,
+                                          AvailableSchedule = c.AvailableSchedule,
                                           DateAdded = c.DateAdded
                                       }).FirstOrDefaultAsync();
 
@@ -892,14 +897,14 @@ namespace AdminApi.Controllers
                     return Accepted(new Confirmation { Status = "error", ResponseMsg = "Shuma e kesteve nuk duhet te tejkaloje shumen totale te sherbimit." });
                 }
 
-                // Prevent duplicate personal numbers (ignore this candidate's own record)
+                // Prevent duplicate personal numbers within the same category (ignore this candidate's own record)
                 if (!string.IsNullOrWhiteSpace(request.PersonalNumber))
                 {
                     var pn = request.PersonalNumber.Trim();
-                    bool exists = await _context.Candidates.AnyAsync(c => c.PersonalNumber == pn && c.CandidateId != candidateId);
+                    bool exists = await _context.Candidates.AnyAsync(c => c.PersonalNumber == pn && c.CategoryId == request.CategoryId && c.CandidateId != candidateId);
                     if (exists)
                     {
-                        return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ekziston tashme nje kandidat tjeter me kete numer personal." });
+                        return Accepted(new Confirmation { Status = "error", ResponseMsg = "Ekziston tashme nje kandidat tjeter me kete numer personal ne kete kategori." });
                     }
                 }
 
@@ -917,6 +922,7 @@ namespace AdminApi.Controllers
                 existingCandidate.PhoneNumber = request.PhoneNumber;
                 existingCandidate.PlaceOfBirth = request.PlaceOfBirth;
                 existingCandidate.Address = request.Address;
+                existingCandidate.RegistrationDate = string.IsNullOrWhiteSpace(request.RegistrationDate) ? null : request.RegistrationDate.Trim();
                 existingCandidate.CategoryId = request.CategoryId;
                 existingCandidate.InstructorId = request.InstructorId;
                 existingCandidate.VehicleType = request.VehicleType;
@@ -927,6 +933,7 @@ namespace AdminApi.Controllers
                 existingCandidate.DocWithdrawalDate = string.IsNullOrWhiteSpace(request.DocWithdrawalDate) ? null : request.DocWithdrawalDate.Trim();
                 existingCandidate.DrivingPaymentAmount = request.DrivingPaymentAmount;
                 existingCandidate.DrivingPaymentDate = string.IsNullOrWhiteSpace(request.DrivingPaymentDate) ? null : request.DrivingPaymentDate.Trim();
+                existingCandidate.AvailableSchedule = string.IsNullOrWhiteSpace(request.AvailableSchedule) ? null : request.AvailableSchedule;
                 existingCandidate.LastUpdatedBy = int.Parse(User.FindFirst("sub")?.Value ?? "1");
                 existingCandidate.LastUpdatedDate = DateTime.Now;
 

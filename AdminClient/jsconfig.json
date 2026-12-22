@@ -2,13 +2,12 @@
   "compilerOptions": {
     "types": ["vuetify"],
     "allowJs": true,
-    "target": "es5",
+    "target": "esnext",
     "module": "esnext",
-    "baseUrl": "./",
     "moduleResolution": "bundler",
     "paths": {
       "@/*": [
-        "src/*","./src/*"
+        "./src/*"
       ]
     },
     "lib": [

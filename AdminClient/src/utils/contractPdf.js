@@ -5,6 +5,7 @@
  * Dynamically fills: date, full name, personal number, birthplace, municipality.
  */
 import html2pdf from "html2pdf.js";
+import { formatDateForDisplay } from "@/utils/date";
 
 const esc = (v) =>
   String(v ?? "")
@@ -13,13 +14,7 @@ const esc = (v) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-function formatDate(raw) {
-  if (!raw) return "";
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) return raw;
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return String(raw);
-  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
-}
+const formatDate = formatDateForDisplay;
 
 function getMunicipality(candidate) {
   return candidate.municipality || candidate.Municipality
@@ -34,7 +29,7 @@ function underline(text, minWidth = "140px") {
 export function generateContractHtml(candidate) {
   const c = candidate || {};
 
-  const regDate = formatDate(c.dateAdded || c.DateAdded || "");
+  const regDate = formatDate(c.registrationDate || c.dateAdded || c.DateAdded || "");
   const fullName = [c.firstName, c.lastName].filter(Boolean).join(" ");
   const personalNumber = c.personalNumber || c.PersonalNumber || "";
   const birthPlace = c.placeOfBirth || c.PlaceOfBirth || "";

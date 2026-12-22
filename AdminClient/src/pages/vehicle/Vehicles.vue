@@ -110,6 +110,7 @@ import autoTable from 'jspdf-autotable';
 import DownloadExcel from 'vue-json-excel3';
 import VehicleForm from '@/components/vehicle/VehicleForm.vue';
 import VehicleDetails from '@/components/vehicle/VehicleDetails.vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const vehicleStore = useVehicleStore();
 const settingStore = useSettingStore();
@@ -119,8 +120,10 @@ const headers = [
     { title: 'Tabela', key: 'plateNumber' },
     { title: 'Modeli', key: 'type' },
     { title: 'Marka', key: 'brand' },
-    { title: 'Data e Regjistrimit', key: 'registrationDate' },
-    { title: 'Data e Skadimit', key: 'expiryDate' },
+    { title: 'Transmisioni', key: 'transmissionDisplay' },
+    { title: 'Data e Regjistrimit', key: 'registrationDateDisplay' },
+    { title: 'Koha e 6 mujorit', key: 'sixMonthDateDisplay' },
+    { title: 'Data e Skadimit', key: 'expiryDateDisplay' },
     { title: 'Ngjyra', key: 'color' },
     { title: 'Atesti Nr.', key: 'certificateNumber' },
     { title: 'Statusi', key: 'statusDisplay', sortable: false },
@@ -133,13 +136,15 @@ const headersExcel = {
     'Color': 'color',
     'Type': 'type',
     'Brand': 'brand',
-    'Registration Date': 'registrationDate',
-    'Expiry Date': 'expiryDate',
+    'Transmission': 'transmissionDisplay',
+    'Registration Date': 'registrationDateDisplay',
+    'Koha e 6 mujorit': 'sixMonthDateDisplay',
+    'Expiry Date': 'expiryDateDisplay',
     'Certificate Nr.': 'certificateNumber',
     'Status': 'statusLabel',
 };
 
-const headersPdf = ['Plate Number', 'Chassis Nr.', 'Color', 'Type', 'Brand', 'Reg. Date', 'Expiry Date', 'Cert. Nr.', 'Status'];
+const headersPdf = ['Plate Number', 'Chassis Nr.', 'Color', 'Type', 'Brand', 'Transmission', 'Reg. Date', 'Koha e 6 mujorit', 'Expiry Date', 'Cert. Nr.', 'Status'];
 
 const statusOptions = [
     { label: 'Aktiv', value: 'active' },
@@ -159,6 +164,8 @@ const togglingId = ref(null);
 const viewDialog = ref(false);
 const viewingVehicleId = ref(null);
 
+const transmissionLabel = (value) => (value === 'Automatic' ? 'Automatik' : value || '');
+
 let searchTimeout = null;
 const handleSearch = () => {
     if (searchTimeout) clearTimeout(searchTimeout);
@@ -176,8 +183,14 @@ function normalizeVehicle(row) {
         color: row.color ?? row.Color ?? '',
         type: row.type ?? row.Type ?? '',
         brand: row.brand ?? row.Brand ?? '',
+        transmission: row.transmission ?? row.Transmission ?? '',
+        transmissionDisplay: transmissionLabel(row.transmission ?? row.Transmission ?? ''),
         registrationDate: row.registrationDate ?? row.RegistrationDate ?? '',
+        sixMonthDate: row.sixMonthDate ?? row.SixMonthDate ?? '',
         expiryDate: row.expiryDate ?? row.ExpiryDate ?? '',
+        registrationDateDisplay: formatDateForDisplay(row.registrationDate ?? row.RegistrationDate ?? ''),
+        sixMonthDateDisplay: formatDateForDisplay(row.sixMonthDate ?? row.SixMonthDate ?? ''),
+        expiryDateDisplay: formatDateForDisplay(row.expiryDate ?? row.ExpiryDate ?? ''),
         certificateNumber: row.certificateNumber ?? row.CertificateNumber ?? '',
         isActive: active,
         statusLabel: active ? 'Aktiv' : 'Joaktiv',
@@ -235,7 +248,7 @@ const exportPdf = () => {
     const doc = new jsPDF({ orientation: 'landscape' });
     doc.text('Automjetet', 14, 10);
     const bodyRows = items.value.map((r) => [
-        r.plateNumber, r.chassisNumber, r.color, r.type, r.brand, r.registrationDate, r.expiryDate, r.certificateNumber, r.statusLabel
+        r.plateNumber, r.chassisNumber, r.color, r.type, r.brand, r.transmissionDisplay, r.registrationDateDisplay, r.sixMonthDateDisplay, r.expiryDateDisplay, r.certificateNumber, r.statusLabel
     ]);
     autoTable(doc, { head: [headersPdf], body: bodyRows });
     doc.save('vehicles.pdf');

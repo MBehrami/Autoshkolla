@@ -667,7 +667,6 @@ namespace AdminApi.Controllers
                 objUser.FullName=model.FullName;
                 objUser.Mobile=model.Mobile;
                 objUser.Email=model.Email ?? objUser.Email;
-                objUser.DateOfBirth=model.DateOfBirth;
                 objUser.ImagePath=model.ImagePath;
                 objUser.LastUpdatedBy=CurrentUserId;
                 objUser.LastUpdatedDate=DateTime.Now;
@@ -700,7 +699,7 @@ namespace AdminApi.Controllers
                 #pragma warning restore CS8601 // Possible null reference assignment.
                 objUser.DateOfBirth=model.DateOfBirth;
                 objUser.ImagePath=model.ImagePath;
-                objUser.LastUpdatedBy=model.LastUpdatedBy;
+                objUser.LastUpdatedBy=CurrentUserId;
                 objUser.LastUpdatedDate=DateTime.Now;
                 await _context.SaveChangesAsync();
                 return Ok(new Confirmation { Status = "success", ResponseMsg = "U ruajt me sukses" });                         
@@ -957,7 +956,7 @@ namespace AdminApi.Controllers
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddMinutes(180),
+                expires: DateTime.Now.AddHours(12),
                 signingCredentials: credentials
             );
             return new JwtSecurityTokenHandler().WriteToken(token);

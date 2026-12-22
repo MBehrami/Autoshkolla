@@ -38,16 +38,24 @@
                     <div class="detail-value">{{ vehicle.color || '—' }}</div>
                 </v-col>
                 <v-col cols="12" sm="6" md="4">
+                    <div class="detail-label">Transmisioni</div>
+                    <div class="detail-value">{{ transmissionLabel(vehicle.transmission) || '—' }}</div>
+                </v-col>
+                <v-col cols="12" sm="6" md="4">
                     <div class="detail-label">Atesti Nr.</div>
                     <div class="detail-value">{{ vehicle.certificateNumber || '—' }}</div>
                 </v-col>
                 <v-col cols="12" sm="6" md="4">
                     <div class="detail-label">Data e Regjistrimit</div>
-                    <div class="detail-value">{{ vehicle.registrationDate || '—' }}</div>
+                    <div class="detail-value">{{ formatDateForDisplay(vehicle.registrationDate) || '—' }}</div>
+                </v-col>
+                <v-col cols="12" sm="6" md="4">
+                    <div class="detail-label">Koha e 6 mujorit</div>
+                    <div class="detail-value">{{ formatDateForDisplay(vehicle.sixMonthDate) || '—' }}</div>
                 </v-col>
                 <v-col cols="12" sm="6" md="4">
                     <div class="detail-label">Data e Skadimit</div>
-                    <div class="detail-value">{{ vehicle.expiryDate || '—' }}</div>
+                    <div class="detail-value">{{ formatDateForDisplay(vehicle.expiryDate) || '—' }}</div>
                 </v-col>
                 <v-col cols="12" sm="6" md="4">
                     <div class="detail-label">Statusi</div>
@@ -88,7 +96,7 @@
                 </thead>
                 <tbody>
                     <tr v-for="svc in services" :key="svc.vehicleServiceId">
-                        <td class="text-no-wrap">{{ svc.serviceDate }}</td>
+                        <td class="text-no-wrap">{{ formatDateForDisplay(svc.serviceDate) }}</td>
                         <td>{{ svc.serviceCompany }}</td>
                         <td>
                             <div class="svc-description">{{ svc.description }}</div>
@@ -121,6 +129,7 @@
 import { useVehicleStore } from '@/store/VehicleStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { ref, computed, watch, onMounted } from 'vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const props = defineProps({
     vehicleId: { type: Number, required: true }
@@ -137,6 +146,8 @@ const services = ref([]);
 const totalCost = computed(() =>
     services.value.reduce((sum, s) => sum + (Number(s.cost) || 0), 0)
 );
+
+const transmissionLabel = (value) => (value === 'Automatic' ? 'Automatik' : value || '');
 
 function normalizeService(row) {
     return {
@@ -166,8 +177,10 @@ const loadDetails = async () => {
             brand: d.brand ?? d.Brand ?? '',
             type: d.type ?? d.Type ?? '',
             color: d.color ?? d.Color ?? '',
+            transmission: d.transmission ?? d.Transmission ?? '',
             certificateNumber: d.certificateNumber ?? d.CertificateNumber ?? '',
             registrationDate: d.registrationDate ?? d.RegistrationDate ?? '',
+            sixMonthDate: d.sixMonthDate ?? d.SixMonthDate ?? '',
             expiryDate: d.expiryDate ?? d.ExpiryDate ?? '',
             isActive: d.isActive ?? d.IsActive ?? true,
         };

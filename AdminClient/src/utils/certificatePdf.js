@@ -5,6 +5,7 @@
  * Auto-fills candidate data; leaves theory/practice hours and signatures blank.
  */
 import html2pdf from "html2pdf.js";
+import { formatDateForDisplay } from "@/utils/date";
 
 const esc = (v) =>
   String(v ?? "")
@@ -13,13 +14,7 @@ const esc = (v) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-function formatDate(raw) {
-  if (!raw) return "";
-  if (/^\d{2}\.\d{2}\.\d{4}$/.test(raw)) return raw;
-  const d = new Date(raw);
-  if (isNaN(d.getTime())) return String(raw);
-  return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
-}
+const formatDate = formatDateForDisplay;
 
 function pnBoxes(personalNumber, count = 10) {
   const digits = String(personalNumber ?? "").replace(/\D/g, "").slice(0, count).split("");
@@ -44,7 +39,7 @@ export function generateCertificateHtml(candidate) {
   const municipality = c.municipality || c.address || "";
   const residence = c.address || "";
   const personalNumber = c.personalNumber || "";
-  const regDate = formatDate(c.dateAdded || "");
+  const regDate = formatDate(c.registrationDate || c.dateAdded || "");
   const serialNumber = c.serialNumber || "";
   const category = c.categoryName || c.category || "";
 

@@ -38,24 +38,7 @@
                 </v-row>
                 <v-row class="form-row">
                     <v-col cols="12" md="6">
-                        <v-menu v-model="serviceDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    :model-value="serviceDateDisplay"
-                                    label="Data e servisit *"
-                                    :rules="[rules.required]"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    hide-details="auto"
-                                    v-bind="menuProps"
-                                    clearable
-                                    @click:clear="clearServiceDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="serviceDateModel" color="primary" @update:model-value="handleServiceDateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="form.serviceDate" label="Data e servisit *" required />
                     </v-col>
                     <v-col cols="12" md="6">
                         <v-text-field
@@ -120,7 +103,8 @@
 <script setup>
 import { useVehicleStore } from '@/store/VehicleStore';
 import { useSettingStore } from '@/store/SettingStore';
-import { ref, watch, onMounted, nextTick } from 'vue';
+import { ref, watch, onMounted } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
 
 const props = defineProps({
     modelValue: Boolean,
@@ -156,44 +140,12 @@ const defaultForm = () => ({
 
 const form = ref(defaultForm());
 
-const serviceDateMenu = ref(false);
-const serviceDateModel = ref(null);
-const serviceDateDisplay = ref('');
-
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-const handleServiceDateChange = (v) => {
-    serviceDateDisplay.value = formatDate(v);
-    form.value.serviceDate = serviceDateDisplay.value;
-    nextTick(() => { serviceDateMenu.value = false; });
-};
-
-const clearServiceDate = () => {
-    serviceDateDisplay.value = '';
-    serviceDateModel.value = null;
-    form.value.serviceDate = '';
-};
-
 const closeDialog = () => {
     emit('update:modelValue', false);
 };
 
 const resetForm = () => {
     form.value = defaultForm();
-    serviceDateDisplay.value = '';
-    serviceDateModel.value = null;
 };
 
 const loadDropdowns = async () => {
@@ -253,7 +205,6 @@ watch(() => props.service, (val) => {
             description: val.description ?? '',
             staffUserId: val.staffUserId ?? null,
         };
-        serviceDateDisplay.value = val.serviceDate ?? '';
     } else if (!props.isEdit) {
         resetForm();
     }

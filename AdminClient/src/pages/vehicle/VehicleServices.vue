@@ -87,6 +87,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import DownloadExcel from 'vue-json-excel3';
 import VehicleServiceForm from '@/components/vehicle/VehicleServiceForm.vue';
+import { formatDateForDisplay } from '@/utils/date';
 
 const vehicleStore = useVehicleStore();
 const settingStore = useSettingStore();
@@ -100,7 +101,7 @@ const editedServiceId = ref(null);
 const headers = [
     { title: 'Automjeti', key: 'vehicleDisplay', minWidth: '140px' },
     { title: 'Kompania / Servisi', key: 'serviceCompany', minWidth: '150px' },
-    { title: 'Data', key: 'serviceDate', width: '115px' },
+    { title: 'Data', key: 'serviceDateDisplay', width: '115px' },
     { title: 'Shuma', key: 'cost', width: '100px', align: 'end' },
     { title: 'Pershkrimi', key: 'description', minWidth: '200px' },
     { title: 'Stafi', key: 'staffName', minWidth: '140px' },
@@ -110,7 +111,7 @@ const headers = [
 const headersExcel = {
     'Automjeti': 'vehicleDisplay',
     'Kompania / Servisi': 'serviceCompany',
-    'Data': 'serviceDate',
+    'Data': 'serviceDateDisplay',
     'Shuma': 'cost',
     'Pershkrimi': 'description',
     'Stafi': 'staffName',
@@ -154,6 +155,7 @@ function normalizeService(row) {
         vehicleDisplay: plate + (brand ? ` – ${brand}` : ''),
         serviceCompany: row.serviceCompany ?? row.ServiceCompany ?? '',
         serviceDate: row.serviceDate ?? row.ServiceDate ?? '',
+        serviceDateDisplay: formatDateForDisplay(row.serviceDate ?? row.ServiceDate ?? ''),
         description: row.description ?? row.Description ?? '',
         cost: row.cost ?? row.Cost ?? 0,
         staffUserId: row.staffUserId ?? row.StaffUserId ?? null,
@@ -195,7 +197,7 @@ const exportPdf = () => {
     const bodyRows = items.value.map((r) => [
         r.vehicleDisplay,
         r.serviceCompany,
-        r.serviceDate,
+        r.serviceDateDisplay,
         r.cost != null ? `€${Number(r.cost).toFixed(2)}` : '',
         r.description,
         r.staffName

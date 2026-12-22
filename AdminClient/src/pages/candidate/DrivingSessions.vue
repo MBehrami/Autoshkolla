@@ -75,36 +75,22 @@
                                 class="filter-field filter-field--status"
                                 @update:model-value="loadSessions"
                             ></v-select>
-                            <v-menu v-model="fromDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                <template v-slot:activator="{ props: menuProps }">
-                                    <v-text-field
-                                        :model-value="fromDateDisplay"
-                                        label="Nga data"
-                                        prepend-inner-icon="mdi-calendar"
-                                        readonly
-                                        clearable
-                                        class="filter-field filter-field--date"
-                                        v-bind="menuProps"
-                                        @click:clear="clearFromDate"
-                                    ></v-text-field>
-                                </template>
-                                <v-date-picker v-model="fromDateModel" color="primary" @update:model-value="handleFromDate"></v-date-picker>
-                            </v-menu>
-                            <v-menu v-model="toDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                <template v-slot:activator="{ props: menuProps }">
-                                    <v-text-field
-                                        :model-value="toDateDisplay"
-                                        label="Deri në datë"
-                                        prepend-inner-icon="mdi-calendar"
-                                        readonly
-                                        clearable
-                                        class="filter-field filter-field--date"
-                                        v-bind="menuProps"
-                                        @click:clear="clearToDate"
-                                    ></v-text-field>
-                                </template>
-                                <v-date-picker v-model="toDateModel" color="primary" @update:model-value="handleToDate"></v-date-picker>
-                            </v-menu>
+                            <DateInput
+                                v-model="fromDate"
+                                label="Nga data"
+                                hide-details
+                                density="compact"
+                                class="filter-field filter-field--date"
+                                @update:model-value="onRangeChanged"
+                            />
+                            <DateInput
+                                v-model="toDate"
+                                label="Deri në datë"
+                                hide-details
+                                density="compact"
+                                class="filter-field filter-field--date"
+                                @update:model-value="onRangeChanged"
+                            />
                             <div class="action-btn-group">
                                 <v-btn
                                     color="primary"
@@ -302,24 +288,13 @@
                                 ></v-select>
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-menu v-model="drivingDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                    <template v-slot:activator="{ props: menuProps }">
-                                        <v-text-field
-                                            :model-value="form.drivingDate"
-                                            label="Data e vozitjes"
-                                            variant="outlined"
-                                            density="compact"
-                                            prepend-inner-icon="mdi-calendar"
-                                            readonly
-                                            clearable
-                                            hint="Pa datë → lista e pritjes"
-                                            persistent-hint
-                                            v-bind="menuProps"
-                                            @click:clear="form.drivingDate = ''"
-                                        ></v-text-field>
-                                    </template>
-                                    <v-date-picker v-model="drivingDateModel" color="primary" @update:model-value="handleDrivingDate"></v-date-picker>
-                                </v-menu>
+                                <DateInput
+                                    v-model="form.drivingDate"
+                                    label="Data e vozitjes"
+                                    density="compact"
+                                    hint="Pa datë → lista e pritjes"
+                                    persistent-hint
+                                />
                             </v-col>
                             <v-col cols="12" md="6">
                                 <v-select
@@ -346,22 +321,11 @@
                                 ></v-text-field>
                             </v-col>
                             <v-col cols="12" md="6">
-                                <v-menu v-model="paymentDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                    <template v-slot:activator="{ props: menuProps }">
-                                        <v-text-field
-                                            :model-value="form.paymentDate"
-                                            label="Data e pagesës"
-                                            variant="outlined"
-                                            density="compact"
-                                            prepend-inner-icon="mdi-calendar"
-                                            readonly
-                                            clearable
-                                            v-bind="menuProps"
-                                            @click:clear="form.paymentDate = ''"
-                                        ></v-text-field>
-                                    </template>
-                                    <v-date-picker v-model="paymentDateModel" color="primary" @update:model-value="handlePaymentDate"></v-date-picker>
-                                </v-menu>
+                                <DateInput
+                                    v-model="form.paymentDate"
+                                    label="Data e pagesës"
+                                    density="compact"
+                                />
                             </v-col>
                         </v-row>
                         <v-alert v-if="!form.drivingDate && !form.drivingTime" type="info" variant="tonal" density="compact" class="mt-3 mb-0">
@@ -407,22 +371,11 @@
                     <v-form ref="editFormRef" @submit.prevent="saveEdit">
                         <v-row>
                             <v-col cols="12" md="6">
-                                <v-menu v-model="editDrivingDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                    <template v-slot:activator="{ props: menuProps }">
-                                        <v-text-field
-                                            :model-value="editForm.drivingDate"
-                                            label="Data e vozitjes"
-                                            variant="outlined"
-                                            density="compact"
-                                            prepend-inner-icon="mdi-calendar"
-                                            readonly
-                                            clearable
-                                            v-bind="menuProps"
-                                            @click:clear="editForm.drivingDate = ''"
-                                        ></v-text-field>
-                                    </template>
-                                    <v-date-picker v-model="editDrivingDateModel" color="primary" @update:model-value="handleEditDrivingDate"></v-date-picker>
-                                </v-menu>
+                                <DateInput
+                                    v-model="editForm.drivingDate"
+                                    label="Data e vozitjes"
+                                    density="compact"
+                                />
                             </v-col>
                             <v-col cols="12" md="6">
                                 <v-select
@@ -587,22 +540,11 @@
                                 ></v-text-field>
                             </v-col>
                             <v-col cols="12" sm="6">
-                                <v-menu v-model="paymentDateMenuAdv" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                    <template v-slot:activator="{ props: menuProps }">
-                                        <v-text-field
-                                            :model-value="paymentForm.paymentDate"
-                                            label="Data e pagesës"
-                                            variant="outlined"
-                                            density="compact"
-                                            prepend-inner-icon="mdi-calendar"
-                                            readonly
-                                            clearable
-                                            v-bind="menuProps"
-                                            @click:clear="paymentForm.paymentDate = ''"
-                                        ></v-text-field>
-                                    </template>
-                                    <v-date-picker v-model="paymentDateModelAdv" color="primary" @update:model-value="handlePaymentDateAdv"></v-date-picker>
-                                </v-menu>
+                                <DateInput
+                                    v-model="paymentForm.paymentDate"
+                                    label="Data e pagesës"
+                                    density="compact"
+                                />
                             </v-col>
                         </v-row>
                         <v-alert v-if="paymentError" type="error" density="compact" class="mt-2 mb-0" closable @click:close="paymentError = ''">
@@ -627,10 +569,12 @@
 import { useDrivingSessionStore } from '@/store/DrivingSessionStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { storeToRefs } from 'pinia';
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import DownloadExcel from 'vue-json-excel3';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForApi, formatDateForDisplay, todayForApi } from '@/utils/date';
 
 const store = useDrivingSessionStore();
 const settingStore = useSettingStore();
@@ -648,30 +592,14 @@ const isAdmin = computed(() => {
 // ─── Date picker ───
 const calendarDate = ref(new Date());
 const calendarMenu = ref(false);
-const selectedDateStr = ref(formatDate(new Date()));
-const selectedDateDisplay = computed(() => selectedDateStr.value);
-
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
+const selectedDateStr = ref(todayForApi());
+const selectedDateDisplay = computed(() => formatDateForDisplay(selectedDateStr.value));
 
 function handleDateChange(v) {
-    selectedDateStr.value = formatDate(v);
+    selectedDateStr.value = formatDateForApi(formatDateForDisplay(v), 'dot');
     calendarMenu.value = false;
-    fromDateDisplay.value = '';
-    fromDateModel.value = null;
-    toDateDisplay.value = '';
-    toDateModel.value = null;
+    fromDate.value = '';
+    toDate.value = '';
     useRangeMode.value = false;
     loadSessions();
     loadStats();
@@ -725,37 +653,13 @@ function statusColor(s) {
 const filterStatus = ref('');
 
 // Date range filters
-const fromDateMenu = ref(false);
-const fromDateModel = ref(null);
-const fromDateDisplay = ref('');
-const toDateMenu = ref(false);
-const toDateModel = ref(null);
-const toDateDisplay = ref('');
+const fromDate = ref('');
+const toDate = ref('');
 // Track whether we are in range mode (from/to) vs calendar single-date mode
 const useRangeMode = ref(false);
 
-function handleFromDate(v) {
-    fromDateDisplay.value = formatDate(v);
-    nextTick(() => { fromDateMenu.value = false; });
-    useRangeMode.value = true;
-    loadSessions();
-}
-function clearFromDate() {
-    fromDateDisplay.value = '';
-    fromDateModel.value = null;
-    if (!toDateDisplay.value) useRangeMode.value = false;
-    loadSessions();
-}
-function handleToDate(v) {
-    toDateDisplay.value = formatDate(v);
-    nextTick(() => { toDateMenu.value = false; });
-    useRangeMode.value = true;
-    loadSessions();
-}
-function clearToDate() {
-    toDateDisplay.value = '';
-    toDateModel.value = null;
-    if (!fromDateDisplay.value) useRangeMode.value = false;
+function onRangeChanged() {
+    useRangeMode.value = !!(fromDate.value || toDate.value);
     loadSessions();
 }
 
@@ -797,10 +701,10 @@ function normalizeSession(row, idx) {
         candidateName: row.candidateName ?? row.CandidateName ?? '',
         vehicleId: row.vehicleId ?? row.VehicleId,
         vehicleDisplay: plate + (brand ? ` – ${brand}` : ''),
-        drivingDate: row.drivingDate ?? row.DrivingDate ?? '',
+        drivingDate: formatDateForDisplay(row.drivingDate ?? row.DrivingDate ?? ''),
         drivingTime: row.drivingTime ?? row.DrivingTime ?? '',
         paymentAmount: row.paymentAmount ?? row.PaymentAmount ?? 0,
-        paymentDate: row.paymentDate ?? row.PaymentDate ?? '',
+        paymentDate: formatDateForDisplay(row.paymentDate ?? row.PaymentDate ?? ''),
         status: row.status ?? row.Status ?? '',
         examiner: row.examiner ?? row.Examiner ?? '',
     };
@@ -812,8 +716,8 @@ function loadSessions() {
     if (useRangeMode.value) {
         // Use date range endpoint
         store.getSessionsByDateRange(
-            fromDateDisplay.value || null,
-            toDateDisplay.value || null,
+            fromDate.value || null,
+            toDate.value || null,
             statusVal
         )
             .then((res) => {
@@ -864,11 +768,6 @@ const form = ref({
     paymentDate: '',
 });
 
-const drivingDateMenu = ref(false);
-const drivingDateModel = ref(null);
-const paymentDateMenu = ref(false);
-const paymentDateModel = ref(null);
-
 function openCreateDialog(prefill = null) {
     manualEntry.value = false;
     form.value = {
@@ -880,19 +779,8 @@ function openCreateDialog(prefill = null) {
         paymentAmount: 0,
         paymentDate: '',
     };
-    drivingDateModel.value = null;
-    paymentDateModel.value = null;
     formError.value = '';
     dialog.value = true;
-}
-
-function handleDrivingDate(v) {
-    form.value.drivingDate = formatDate(v);
-    nextTick(() => { drivingDateMenu.value = false; });
-}
-function handlePaymentDate(v) {
-    form.value.paymentDate = formatDate(v);
-    nextTick(() => { paymentDateMenu.value = false; });
 }
 
 const timeSlots = (() => {
@@ -965,12 +853,12 @@ function loadWaitingList() {
                 manualCandidateName: w.manualCandidateName ?? w.ManualCandidateName ?? '',
                 vehicleId: w.vehicleId ?? w.VehicleId,
                 vehicleDisplay: `${w.vehiclePlate ?? w.VehiclePlate ?? ''}${w.vehicleBrand ? ' – ' + w.vehicleBrand : ''}`,
-                drivingDate: w.drivingDate ?? w.DrivingDate ?? '',
+                drivingDate: formatDateForDisplay(w.drivingDate ?? w.DrivingDate ?? ''),
                 drivingTime: w.drivingTime ?? w.DrivingTime ?? '',
                 paymentAmount: w.paymentAmount ?? w.PaymentAmount ?? 0,
-                paymentDate: w.paymentDate ?? w.PaymentDate ?? '',
+                paymentDate: formatDateForDisplay(w.paymentDate ?? w.PaymentDate ?? ''),
                 status: w.status ?? w.Status ?? '',
-                dateAddedDisplay: w.dateAdded ? new Date(w.dateAdded).toLocaleDateString('sq-AL') : '',
+                dateAddedDisplay: formatDateForDisplay(w.dateAdded),
             }));
         })
         .catch(() => { waitingList.value = []; })
@@ -1027,8 +915,6 @@ const paymentSaving = ref(false);
 const paymentFormRef = ref(null);
 const paymentError = ref('');
 const paymentManual = ref(false);
-const paymentDateMenuAdv = ref(false);
-const paymentDateModelAdv = ref(null);
 
 const paymentForm = ref({
     candidateId: null,
@@ -1045,16 +931,10 @@ function openPaymentDialog() {
         manualCandidateName: '',
         vehicleId: null,
         paymentAmount: 0,
-        paymentDate: formatDate(new Date()),
+        paymentDate: todayForApi(),
     };
-    paymentDateModelAdv.value = new Date();
     paymentError.value = '';
     paymentDialog.value = true;
-}
-
-function handlePaymentDateAdv(v) {
-    paymentForm.value.paymentDate = formatDate(v);
-    nextTick(() => { paymentDateMenuAdv.value = false; });
 }
 
 async function savePayment() {
@@ -1110,26 +990,15 @@ const editForm = ref({
     status: null,
     examiner: '',
 });
-const editDrivingDateMenu = ref(false);
-const editDrivingDateModel = ref(null);
-
-function handleEditDrivingDate(val) {
-    if (val) {
-        const d = new Date(val);
-        editForm.value.drivingDate = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
-    }
-    editDrivingDateMenu.value = false;
-}
 
 function openEditDialog(item) {
     editTarget.value = item;
     editForm.value = {
-        drivingDate: item.drivingDate || '',
+        drivingDate: formatDateForApi(item.drivingDate),
         drivingTime: item.drivingTime || null,
         status: item.status || null,
         examiner: item.examiner || '',
     };
-    editDrivingDateModel.value = null;
     editError.value = '';
     editDialog.value = true;
 }
@@ -1218,8 +1087,8 @@ async function doWaitingDelete() {
 function exportPdf() {
     const doc = new jsPDF({ orientation: 'landscape' });
     const title = useRangeMode.value
-        ? `Driving Sessions – ${fromDateDisplay.value || '...'} to ${toDateDisplay.value || '...'}`
-        : `Driving Sessions – ${selectedDateStr.value}`;
+        ? `Driving Sessions – ${formatDateForDisplay(fromDate.value) || '...'} to ${formatDateForDisplay(toDate.value) || '...'}`
+        : `Driving Sessions – ${selectedDateDisplay.value}`;
     doc.text(title, 14, 10);
     const head = ['#', 'Date', 'Time', 'Candidate', 'Vehicle', 'Payment', 'Status', 'Examiner'];
     const body = sessions.value.map(r => [r.index, r.drivingDate, r.drivingTime, r.candidateName, r.vehicleDisplay, formatCurrency(r.paymentAmount), r.status || '', r.examiner || '']);
@@ -1275,9 +1144,9 @@ onMounted(() => {
     max-width: 160px;
 }
 
-.filter-field--date {
-    min-width: 140px;
-    max-width: 160px;
+:deep(.filter-field--date) {
+    min-width: 195px;
+    max-width: 205px;
 }
 
 .action-btn-group {
@@ -1320,7 +1189,7 @@ onMounted(() => {
     }
 
     .filter-field--status,
-    .filter-field--date {
+    :deep(.filter-field--date) {
         min-width: 0;
         max-width: 100%;
         flex: 1;
@@ -1370,7 +1239,7 @@ onMounted(() => {
     }
 
     .filter-field--status,
-    .filter-field--date {
+    :deep(.filter-field--date) {
         width: 100%;
     }
 

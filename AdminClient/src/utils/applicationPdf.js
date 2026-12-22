@@ -9,6 +9,7 @@
  * ✅ Fundi (slip) pozicionohet me flex/margin-top:auto që të mos pritet
  */
 import html2pdf from "html2pdf.js";
+import { formatDateForDisplay } from "@/utils/date";
 
 /** Helpers */
 const esc = (v) =>
@@ -193,7 +194,7 @@ export function generateApplicationHtml(candidate) {
   const familyName = esc(c.lastName || "");
   const fatherName = esc(c.parentName || "");
   const firstName = esc(c.firstName || "");
-  const dob = esc(c.dateOfBirth || "");
+  const dob = esc(formatDateForDisplay(c.dateOfBirth));
   const pob = esc(c.placeOfBirth || "");
   const municipality = esc(c.municipality || c.address || "");
 

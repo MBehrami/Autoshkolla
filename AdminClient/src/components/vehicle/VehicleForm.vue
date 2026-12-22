@@ -76,42 +76,38 @@
                 </v-row>
                 <v-row class="form-row">
                     <v-col cols="12" md="4">
-                        <v-menu v-model="regDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    :model-value="regDateDisplay"
-                                    label="Data e regjistrimit"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    hide-details="auto"
-                                    v-bind="menuProps"
-                                    clearable
-                                    @click:clear="clearRegDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="regDateModel" color="primary" @update:model-value="handleRegDateChange"></v-date-picker>
-                        </v-menu>
+                        <v-select
+                            v-model="form.transmission"
+                            :items="transmissionOptions"
+                            item-title="label"
+                            item-value="value"
+                            label="Transmisioni"
+                            prepend-inner-icon="mdi-car-shift-pattern"
+                            variant="outlined"
+                            density="comfortable"
+                            hide-details="auto"
+                            clearable
+                        ></v-select>
+                    </v-col>
+                </v-row>
+                <v-row class="form-row">
+                    <v-col cols="12" md="4">
+                        <DateInput v-model="form.registrationDate" label="Data e regjistrimit" />
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-menu v-model="expDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    :model-value="expDateDisplay"
-                                    label="Data e skadimit"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    hide-details="auto"
-                                    v-bind="menuProps"
-                                    clearable
-                                    @click:clear="clearExpDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="expDateModel" color="primary" @update:model-value="handleExpDateChange"></v-date-picker>
-                        </v-menu>
+                        <v-text-field
+                            :model-value="sixMonthDatePreview"
+                            label="Koha e 6 mujorit"
+                            hint="Llogaritet automatikisht (Data e regjistrimit + 6 muaj)"
+                            persistent-hint
+                            prepend-inner-icon="mdi-calendar-clock"
+                            variant="outlined"
+                            density="comfortable"
+                            readonly
+                        ></v-text-field>
+                    </v-col>
+                    <v-col cols="12" md="4">
+                        <DateInput v-model="form.expiryDate" label="Data e skadimit" />
                     </v-col>
                 </v-row>
 
@@ -130,7 +126,9 @@
 <script setup>
 import { useVehicleStore } from '@/store/VehicleStore';
 import { useSettingStore } from '@/store/SettingStore';
-import { ref, watch, nextTick } from 'vue';
+import { ref, watch, computed } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay, parseDateInput } from '@/utils/date';
 
 const props = defineProps({
     modelValue: Boolean,
@@ -151,12 +149,18 @@ const rules = {
     required: (v) => !!v || 'This field is required',
 };
 
+const transmissionOptions = [
+    { label: 'Manual', value: 'Manual' },
+    { label: 'Automatik', value: 'Automatic' },
+];
+
 const defaultForm = () => ({
     plateNumber: '',
     chassisNumber: '',
     color: '',
     type: '',
     brand: '',
+    transmission: null,
     registrationDate: '',
     expiryDate: '',
     certificateNumber: ''
@@ -164,48 +168,13 @@ const defaultForm = () => ({
 
 const form = ref(defaultForm());
 
-// Date pickers
-const regDateMenu = ref(false);
-const regDateModel = ref(null);
-const regDateDisplay = ref('');
-const expDateMenu = ref(false);
-const expDateModel = ref(null);
-const expDateDisplay = ref('');
-
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-const handleRegDateChange = (v) => {
-    regDateDisplay.value = formatDate(v);
-    form.value.registrationDate = regDateDisplay.value;
-    nextTick(() => { regDateMenu.value = false; });
-};
-const clearRegDate = () => {
-    regDateDisplay.value = '';
-    regDateModel.value = null;
-    form.value.registrationDate = '';
-};
-const handleExpDateChange = (v) => {
-    expDateDisplay.value = formatDate(v);
-    form.value.expiryDate = expDateDisplay.value;
-    nextTick(() => { expDateMenu.value = false; });
-};
-const clearExpDate = () => {
-    expDateDisplay.value = '';
-    expDateModel.value = null;
-    form.value.expiryDate = '';
-};
+// Preview only; the API calculates the stored value. The day is clamped to the month's length, like .NET AddMonths.
+const sixMonthDatePreview = computed(() => {
+    const parsed = parseDateInput(formatDateForDisplay(form.value.registrationDate));
+    if (!parsed) return '';
+    const lastDay = new Date(parsed.year, parsed.month + 6, 0).getDate();
+    return formatDateForDisplay(new Date(parsed.year, parsed.month + 5, Math.min(parsed.day, lastDay)));
+});
 
 const closeDialog = () => {
     emit('update:modelValue', false);
@@ -245,18 +214,13 @@ watch(() => props.vehicle, (val) => {
             color: val.color || '',
             type: val.type || '',
             brand: val.brand || '',
+            transmission: val.transmission || null,
             registrationDate: val.registrationDate || '',
             expiryDate: val.expiryDate || '',
             certificateNumber: val.certificateNumber || ''
         };
-        regDateDisplay.value = val.registrationDate || '';
-        expDateDisplay.value = val.expiryDate || '';
     } else {
         form.value = defaultForm();
-        regDateDisplay.value = '';
-        expDateDisplay.value = '';
-        regDateModel.value = null;
-        expDateModel.value = null;
     }
 }, { immediate: true });
 </script>

@@ -18,6 +18,15 @@ Things only the user can do (server, secrets, production data). Remove an item o
   - Optionally purge them from history with `git filter-repo`.
   - Rotating the JWT key logs everyone out.
 - [ ] **Test the migrations on a copy of production first.** Restore a production backup locally, then run `dotnet AdminApi.dll db migrate` against it. `0018` drops columns, so this check matters.
+- [ ] **Check production for duplicate candidates before script `0019`.** The same personal number twice in one category makes `0019` stop without changing anything. This query must return no rows; otherwise fix those candidates first:
+  ```sql
+  SELECT PersonalNumber, CategoryId, COUNT(*) AS Total
+  FROM dbo.Candidates
+  WHERE PersonalNumber IS NOT NULL AND PersonalNumber <> N''
+  GROUP BY PersonalNumber, CategoryId
+  HAVING COUNT(*) > 1;
+  ```
+- [ ] **Set the transmission of every vehicle after deploying.** Instructors see other people's bookings only for vehicles marked *Automatik*; existing vehicles start empty.
 - [ ] **First deployment of the autoshkolla-v2 work**, in this order:
   1. Back up the production DB.
   2. Run `dotnet AdminApi.dll db migrate`.
@@ -36,7 +45,7 @@ Things only the user can do (server, secrets, production data). Remove an item o
   - The upgrade itself adds no DB scripts.
   - App pool settings and `web.config` (ANCM V2, in-process) stay the same. Keep `..\AdminApi-keys` untouched and send a test email after the deploy to confirm the keys still decrypt.
   - **Rollback:** the upgrade changes no schema. Copy the previous publish folder back and recycle the pool.
-- [ ] **Decide the deploy order.** Ship the v2 work (DB scripts 0002–0018) and the .NET 10 upgrade together, or v2 first on .NET 8 and then .NET 10. Separate deploys give a cleaner rollback point but need an SDK 8 on the build machine again; together is simpler but makes faults harder to isolate.
+- [ ] **Decide the deploy order.** Ship the v2 work (DB scripts 0002–0019) and the .NET 10 upgrade together, or v2 first on .NET 8 and then .NET 10. Separate deploys give a cleaner rollback point but need an SDK 8 on the build machine again; together is simpler but makes faults harder to isolate.
 
 ---
 
@@ -48,6 +57,7 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Token in `localStorage`.** JWTs are stored there. This is acceptable given Vue's escaping, but an HttpOnly cookie (with CSRF protection) would be stronger.
 - **Rate limits under a proxy.** Limits are per IP address, which is correct under plain IIS. Behind a proxy or CDN, `UseForwardedHeaders` is needed.
 - **Text dates.** Many date columns are stored as `nvarchar` strings.
+- **Instructors cannot edit their own schedule events.** `Schedules/GetEvents` does not return `addedBy`, so `canEditEvent` in `Schedules.vue` is never true for them. Older than the `main` port.
 - **Logo and favicon upload endpoints are broken and unused.** `Settings/UploadLogo` and `UploadFavicon` write to `Resources/Logo` and `Resources/Favicon`, which are never created, so they return the generic "Ndodhi nje gabim…" error. Left as is because logo and favicon stay static (see decisions); they can be removed in a cleanup.
 - **General settings panel is "Së shpejti".** Its form was removed from the UI (user's choice). Title, copyright, logo, favicon and the welcome-email switch can only be changed in `dbo.SiteSettings` until it is rebuilt. `SettingStore.generalSettingsUpdate` / `logoUpload` / `faviconUpload` and the API endpoints behind them are now unused.
 - **Hard-coded branding.** The sign-in page has its own copyright text. `certificatePdf.js` hard-codes "Linda", "PRISHTINË" and the address.
@@ -83,11 +93,26 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Encryption keys:** Data Protection keys live in `..\AdminApi-keys`, next to the publish folder, and are encrypted with machine DPAPI.
 - **Expiring candidate accounts:** the nightly Hangfire job calls the existing stored procedure; the logic was not rewritten in C#.
 - **Logo and favicon stay static** (2026-12-13, user's choice): the built-in `linda_logo.png` and favicon are kept; uploading them is not offered.
+- **Dates in AdminClient** (2026-12-22, user's choice): shown and typed as DD/MM/YYYY everywhere, including Excel and PDF; the API and the DB keep `dd.MM.yyyy`. Use `components/common/DateInput.vue` and `utils/date.js` for new date fields.
+- **Token lifetime** (2026-12-22): 12 hours for staff, 3 hours for candidates.
+- **Automatic vehicles** (2026-12-22): every instructor sees when they are in use (lessons and driving sessions), without the candidate, instructor or notes.
+- **One candidate per personal number and category** (2026-12-22): the same person can register again in another category.
 - **One button style in AdminClient** (2026-12-14, user's choice, MenuGroup toolbar is the reference): text buttons are either `outlined` (secondary, cancel/close, export) or `elevated` (main action), default size, 4px corners (`VBtn rounded: 'md'` default). Row and card icon actions are `icon variant="tonal" size="36" rounded="lg"` with a 20px `<v-icon>`, keeping their icon and colour (`secondary` if none). Navbar icons, the dialog-header X, back arrows, calendar chevrons, tabs and the sign-in buttons keep their own style.
 
 ---
 
 ## Change log
+
+### 2026-12-22: Features from `main` commit "ndryshimet" ported to v2 (not yet deployed)
+
+- **DB script `0019`:** `Candidates.RegistrationDate` (filled from `DateAdded`) and `AvailableSchedule`, `Vehicles.Transmission` and `SixMonthDate` (registration date + 6 months), and the unique index on personal number + category. Any old unique index on the personal number alone is dropped, because it would block a second category.
+- **Candidates:** registration date, notes now saved (the API used to drop them), default address "Prishtinë", payment summary, payment status column and red rows for open balances.
+- **Vehicles:** transmission and the 6-month date, calculated by the API.
+- **Schedule:** instructors see automatic vehicles in use, masked by the API.
+- **Dates:** one typed date field with a picker replaces the separate pickers. The certificate and the contract print the registration date (user's choice for the contract).
+- **Users page:** date of birth removed; editing a user no longer clears the stored value (it stays in Profile).
+- **Not taken:** `publish/` files, the BASE_URL change, `env.example`, the `web.config` redirect, and the global black-on-hover CSS (the problem does not occur in v2).
+- **Checked on LocalDB:** `0019` on a clean upgrade, on a DB that already has the columns, on one with duplicates (stops, changes nothing), and on one with an old unique index or constraint on the personal number (dropped; other indexes kept); 19 API checks; 17 AdminClient screens without errors; candidate, vehicle and driving-session edits saved from the UI; schedule as admin and as instructor; application, contract and certificate PDFs; candidate and vehicle Excel/PDF. Not checked: production data, phone-sized screens.
 
 ### 2026-12-14: AdminClient buttons unified (not yet deployed)
 

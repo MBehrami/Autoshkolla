@@ -107,17 +107,8 @@
                             clearable @update:model-value="validateInstallments"></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="inst1DateMenu" :close-on-content-click="false" location="bottom"
-                            transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field v-model="inst1DateDisplay" label="Data e pagesës - Kësti 1"
-                                    prepend-inner-icon="mdi-calendar" readonly v-bind="menuProps"
-                                    variant="outlined" density="comfortable"
-                                    :disabled="installmentsDisabled[0]" clearable></v-text-field>
-                            </template>
-                            <v-date-picker v-model="inst1DateModel" color="primary"
-                                @update:model-value="handleInst1DateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="installments[0].installmentDate"
+                            label="Data e pagesës - Kësti 1" :disabled="installmentsDisabled[0]" />
                     </v-col>
                 </v-row>
                 <v-row class="form-row">
@@ -127,17 +118,8 @@
                             clearable @update:model-value="validateInstallments"></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="inst2DateMenu" :close-on-content-click="false" location="bottom"
-                            transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field v-model="inst2DateDisplay" label="Data e pagesës - Kësti 2"
-                                    prepend-inner-icon="mdi-calendar" readonly v-bind="menuProps"
-                                    variant="outlined" density="comfortable"
-                                    :disabled="installmentsDisabled[1]" clearable></v-text-field>
-                            </template>
-                            <v-date-picker v-model="inst2DateModel" color="primary"
-                                @update:model-value="handleInst2DateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="installments[1].installmentDate"
+                            label="Data e pagesës - Kësti 2" :disabled="installmentsDisabled[1]" />
                     </v-col>
                 </v-row>
                 <v-row class="form-row">
@@ -147,17 +129,8 @@
                             clearable @update:model-value="validateInstallments"></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="inst3DateMenu" :close-on-content-click="false" location="bottom"
-                            transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field v-model="inst3DateDisplay" label="Data e pagesës - Kësti 3"
-                                    prepend-inner-icon="mdi-calendar" readonly v-bind="menuProps"
-                                    variant="outlined" density="comfortable"
-                                    :disabled="installmentsDisabled[2]" clearable></v-text-field>
-                            </template>
-                            <v-date-picker v-model="inst3DateModel" color="primary"
-                                @update:model-value="handleInst3DateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="installments[2].installmentDate"
+                            label="Data e pagesës - Kësti 3" :disabled="installmentsDisabled[2]" />
                     </v-col>
                 </v-row>
                 <v-row v-if="installmentError" class="form-row">
@@ -191,6 +164,7 @@ import { useAdditionalLessonStore } from '@/store/AdditionalLessonStore';
 import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { ref, watch, nextTick } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
 
 const props = defineProps({
     modelValue: Boolean,
@@ -220,16 +194,6 @@ const candidateSearchResults = ref([])
 const candidateSearchLoading = ref(false)
 const linkedCandidateId = ref(null)
 let candidateSearchTimeout = null
-
-const inst1DateMenu = ref(false)
-const inst1DateModel = ref(null)
-const inst1DateDisplay = ref('')
-const inst2DateMenu = ref(false)
-const inst2DateModel = ref(null)
-const inst2DateDisplay = ref('')
-const inst3DateMenu = ref(false)
-const inst3DateModel = ref(null)
-const inst3DateDisplay = ref('')
 
 const rules = {
     required: (v) => !!v || v === 0 || 'Kjo fushë është e detyrueshme',
@@ -317,57 +281,6 @@ const onCandidateSelected = (candidate) => {
     }
 }
 
-const formatDate = (value) => {
-    if (!value) return ''
-    if (value instanceof Date) {
-        return `${String(value.getDate()).padStart(2, '0')}.${String(value.getMonth() + 1).padStart(2, '0')}.${value.getFullYear()}`
-    }
-    const str = String(value).split('T')[0]
-    const parts = str.split('-')
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`
-    return str
-}
-
-const parseDate = (dateStr) => {
-    if (!dateStr) return null
-    const parts = String(dateStr).split('.')
-    if (parts.length === 3) return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
-    return null
-}
-
-const handleInst1DateChange = (value) => {
-    if (value) {
-        installments.value[0].installmentDate = formatDate(value)
-        inst1DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[0].installmentDate = ''
-        inst1DateDisplay.value = ''
-    }
-    nextTick(() => { inst1DateMenu.value = false })
-}
-
-const handleInst2DateChange = (value) => {
-    if (value) {
-        installments.value[1].installmentDate = formatDate(value)
-        inst2DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[1].installmentDate = ''
-        inst2DateDisplay.value = ''
-    }
-    nextTick(() => { inst2DateMenu.value = false })
-}
-
-const handleInst3DateChange = (value) => {
-    if (value) {
-        installments.value[2].installmentDate = formatDate(value)
-        inst3DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[2].installmentDate = ''
-        inst3DateDisplay.value = ''
-    }
-    nextTick(() => { inst3DateMenu.value = false })
-}
-
 const validateInstallments = () => {
     installmentError.value = ''
     const total = installments.value.reduce((sum, inst) => sum + (inst.amount || 0), 0)
@@ -410,12 +323,6 @@ const resetForm = () => {
     ]
     installmentError.value = ''
     installmentsDisabled.value = [false, false, false]
-    inst1DateModel.value = null
-    inst1DateDisplay.value = ''
-    inst2DateModel.value = null
-    inst2DateDisplay.value = ''
-    inst3DateModel.value = null
-    inst3DateDisplay.value = ''
     if (formRef.value) formRef.value.resetValidation()
 }
 
@@ -459,13 +366,6 @@ const populateForm = (data) => {
         inst.amount = inst.amount ?? inst.Amount ?? 0
         inst.installmentDate = inst.installmentDate ?? inst.InstallmentDate ?? ''
         inst.installmentNumber = index + 1
-
-        if (inst.installmentDate) {
-            const dm = parseDate(inst.installmentDate)
-            if (index === 0) { inst1DateModel.value = dm; inst1DateDisplay.value = inst.installmentDate }
-            else if (index === 1) { inst2DateModel.value = dm; inst2DateDisplay.value = inst.installmentDate }
-            else if (index === 2) { inst3DateModel.value = dm; inst3DateDisplay.value = inst.installmentDate }
-        }
     })
 
     validateInstallments()

@@ -61,6 +61,12 @@ namespace AdminApi.Models
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<CandidateModel.Candidate>()
+                .HasIndex(x => new { x.PersonalNumber, x.CategoryId })
+                .IsUnique()
+                .HasFilter("[PersonalNumber] IS NOT NULL AND [PersonalNumber] <> N''")
+                .HasDatabaseName("UX_Candidates_PersonalNumber_CategoryId");
+
             modelBuilder.Entity<ETestimiModel.CandidateAccount>()
                 .HasIndex(x => x.CandidateId)
                 .IsUnique()

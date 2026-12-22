@@ -10,24 +10,7 @@
                 <h3 class="form-section-title">Informatat e derivatëve</h3>
                 <v-row class="form-row">
                     <v-col cols="12" md="6">
-                        <v-menu v-model="fillDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    :model-value="fillDateDisplay"
-                                    label="Data e furnizimit"
-                                    :rules="[rules.required]"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    hide-details="auto"
-                                    v-bind="menuProps"
-                                    clearable
-                                    @click:clear="clearFillDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="fillDateModel" color="primary" @update:model-value="handleFillDateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput v-model="form.fillDate" label="Data e furnizimit" required />
                     </v-col>
                     <v-col cols="12" md="6">
                         <v-select
@@ -100,7 +83,8 @@
 <script setup>
 import { useVehicleStore } from '@/store/VehicleStore';
 import { useSettingStore } from '@/store/SettingStore';
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
 
 const emit = defineEmits(['update:modelValue', 'saved']);
 
@@ -134,36 +118,6 @@ const form = ref({
     fuelType: null,
     staffUserId: null,
 });
-
-// Date picker
-const fillDateMenu = ref(false);
-const fillDateModel = ref(null);
-const fillDateDisplay = ref('');
-
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-const handleFillDateChange = (v) => {
-    fillDateDisplay.value = formatDate(v);
-    form.value.fillDate = fillDateDisplay.value;
-    nextTick(() => { fillDateMenu.value = false; });
-};
-const clearFillDate = () => {
-    fillDateDisplay.value = '';
-    fillDateModel.value = null;
-    form.value.fillDate = '';
-};
 
 const closeDialog = () => {
     emit('update:modelValue', false);

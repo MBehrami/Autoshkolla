@@ -113,31 +113,13 @@
                                             type="password"
                                             :rules="[v => !!v || 'Vendos fjalëkalimin']"
                                         ></v-text-field>
-                                        <v-menu
-                                            v-model="validToMenu"
-                                            :close-on-content-click="false"
-                                            location="bottom"
-                                            transition="scale-transition"
-                                            min-width="auto"
-                                        >
-                                            <template v-slot:activator="{ props }">
-                                                <v-text-field
-                                                    :model-value="editedItem.validTo"
-                                                    label="Vlefshmëria deri më *"
-                                                    prepend-inner-icon="mdi-calendar"
-                                                    readonly
-                                                    variant="outlined"
-                                                    density="compact"
-                                                    :rules="[v => !!v || 'Vendos datën e vlefshmërisë']"
-                                                    v-bind="props"
-                                                ></v-text-field>
-                                            </template>
-                                            <v-date-picker
-                                                v-model="validToDateModel"
-                                                color="primary"
-                                                @update:model-value="handleValidToDateChange"
-                                            ></v-date-picker>
-                                        </v-menu>
+                                        <DateInput
+                                            v-model="editedItem.validTo"
+                                            label="Vlefshmëria deri më *"
+                                            api-format="iso"
+                                            required
+                                            density="compact"
+                                        />
                                     </v-form>
                                 </v-card-text>
                                 <v-divider></v-divider>
@@ -216,6 +198,9 @@
 import { useCandidateAccountStore } from '@/store/CandidateAccountStore';
 import { storeToRefs } from 'pinia';
 import { ref, onMounted, watch } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay, formatDateTimeForDisplay } from '@/utils/date';
+import { fromUtc } from '@/store/NotificationStore';
 
 const candidateAccountStore = useCandidateAccountStore();
 const { loading } = storeToRefs(candidateAccountStore);
@@ -234,8 +219,6 @@ const headers = [
 const items = ref([]);
 const searchText = ref('');
 const dialog = ref(false);
-const validToMenu = ref(false);
-const validToDateModel = ref(null);
 const manualMode = ref(false);
 const passwordDialog = ref(false);
 const formValid = ref(false);
@@ -313,48 +296,9 @@ const getExamCategoryLabel = (item) => {
     return item.code ? `${item.code} - ${item.title}` : item.title;
 };
 
-const formatDate = (dateStr) => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    return d.toLocaleDateString('sq-AL');
-};
+const formatDate = (dateStr) => formatDateForDisplay(dateStr);
 
-const formatDateTime = (dateStr) => {
-    if (!dateStr) return '';
-    const d = new Date(dateStr);
-    return d.toLocaleString('sq-AL');
-};
-
-const toIsoDateOnly = (value) => {
-    if (!value) return '';
-    if (typeof value === 'string') return value.split('T')[0];
-
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return '';
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-};
-
-const toDateObject = (value) => {
-    if (!value) return null;
-    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
-    if (typeof value === 'string') {
-        const iso = value.split('T')[0];
-        const date = new Date(`${iso}T00:00:00`);
-        return Number.isNaN(date.getTime()) ? null : date;
-    }
-    return null;
-};
-
-const handleValidToDateChange = (value) => {
-    const normalizedDate = toDateObject(value);
-    validToDateModel.value = normalizedDate;
-    editedItem.value.validTo = toIsoDateOnly(normalizedDate);
-    validToMenu.value = false;
-};
+const formatDateTime = (dateStr) => formatDateTimeForDisplay(fromUtc(dateStr));
 
 const handleSearch = () => {
     clearTimeout(searchTimeout);
@@ -422,14 +366,11 @@ const editItem = (item) => {
         examCategoryIds: Array.isArray(item.examCategoryIds) ? [...item.examCategoryIds] : [],
     };
     manualMode.value = !item.candidateId;
-    validToDateModel.value = toDateObject(editedItem.value.validTo);
     dialog.value = true;
 };
 
 const closeDialog = () => {
     dialog.value = false;
-    validToMenu.value = false;
-    validToDateModel.value = null;
     manualMode.value = false;
     setTimeout(() => {
         editedItem.value = { ...defaultItem };
@@ -511,7 +452,6 @@ onMounted(() => {
 
 watch(dialog, (isOpen) => {
     if (isOpen && editedIndex.value === -1) {
-        validToDateModel.value = toDateObject(editedItem.value.validTo);
         loadUnlinkedCandidates();
     }
 

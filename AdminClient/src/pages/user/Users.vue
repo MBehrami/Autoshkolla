@@ -58,20 +58,6 @@
                                                         variant="underlined" type="password" required clearable>
                                                     </v-text-field>
                                                 </v-col>
-                                                <v-col cols="12" md="4">
-                                                    <v-menu v-model="birthMenu" :close-on-content-click="false"
-                                                        :nudge-right="40" transition="scale-transition" offset-y
-                                                        min-width="auto">
-                                                        <template v-slot:activator="{ props }">
-                                                            <v-text-field v-model="userForm.dateOfBirth"
-                                                                label="Data e Lindjes" prepend-icon="mdi-calendar" readonly
-                                                                v-bind="props" variant="underlined"
-                                                                clearable></v-text-field>
-                                                        </template>
-                                                        <v-date-picker v-model="userForm.dateOfBirth" color="primary"
-                                                            @input="birthMenu = false"></v-date-picker>
-                                                    </v-menu>
-                                                </v-col>
                                             </v-row>
                                             <v-row>
                                                 <v-col cols="12" md="4">
@@ -139,20 +125,17 @@ import { useSettingStore } from '@/store/SettingStore';
 import { storeToRefs } from 'pinia';
 import { resetObject } from '@/helper/ResetObject';
 import { computed, ref, watch } from 'vue';
-import { useDate } from 'vuetify';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 const userStore = useUserStore()
 const settingStore = useSettingStore()
 const { loading } = storeToRefs(userStore)
-const date = useDate()
 const headers = ref([
     { title: 'Emri', key: 'fullName' },
     { title: 'Roli', key: 'roleName' },
     { title: 'Numri i Telefonit', key: 'mobile' },
     { title: 'Email', key: 'email' },
-    { title: 'Data e Lindjes', key: 'dateOfBirth' },
     { title: 'Veprimet', key: 'actions', sortable: false }
 ])
 const headersExcel = ref({
@@ -161,16 +144,14 @@ const headersExcel = ref({
     'Roli': 'roleName',
     'Numri i Telefonit': 'mobile',
     'Email': 'email',
-    'Data e Lindjes': 'dateOfBirth',
 })
-const headersPdf = ['Id', 'Emri', 'Roli', 'Numri i Telefonit', 'Email', 'Data e Lindjes']
+const headersPdf = ['Id', 'Emri', 'Roli', 'Numri i Telefonit', 'Email']
 const items = ref([])
 const itemsRole = ref([])
 const roleSelect = ref(null)
 const dialog = ref(false)
 const dialogDelete = ref(false)
 const valid = ref(false)
-const birthMenu = ref(false)
 const imagePreviewSrc = ref('')
 const editedIndex = ref(-1)
 const rules = {
@@ -187,7 +168,6 @@ const userForm = ref({
     mobile: '',
     email: '',
     imagePath: '',
-    dateOfBirth: null,
     password: '',
 })
 
@@ -199,7 +179,7 @@ const exportPdf = () => {
     doc.text('Përdoruesit', 14, 10)
     autoTable(doc, {
         head: [headersPdf],
-        body: items.value.map((row) => [row.userId, row.fullName, row.roleName, row.mobile, row.email, row.dateOfBirth])
+        body: items.value.map((row) => [row.userId, row.fullName, row.roleName, row.mobile, row.email])
     })
     doc.save('user.pdf')
 }
@@ -230,7 +210,6 @@ initializeRole()
 const editItem = (item) => {
     userForm.value = Object.assign({}, item)
     roleSelect.value = { roleName: item.roleName, userRoleId: item.userRoleId }
-    userForm.value.dateOfBirth = item.dateOfBirth != null ? new Date(item.dateOfBirth.substr(0, 10)) : null
     imagePreviewSrc.value = item.imagePath != null ? import.meta.env.VITE_API_URL + item.imagePath : ''
     editedIndex.value = items.value.indexOf(item)
     dialog.value = true
@@ -282,9 +261,7 @@ const saveUser = () => {
             mobile: userForm.value.mobile,
             email: userForm.value.email,
             imagePath: userForm.value.imagePath,
-            dateOfBirth: userForm.value.dateOfBirth != null ? date.toISO(userForm.value.dateOfBirth) : null,
             password: userForm.value.password,
-            lastUpdatedBy: localStorage.getItem('userId'),
         }
         userStore.updateSingleUser(updateObj)
             .then((response) => {
@@ -304,9 +281,7 @@ const saveUser = () => {
             mobile: userForm.value.mobile,
             email: userForm.value.email,
             imagePath: userForm.value.imagePath,
-            dateOfBirth: userForm.value.dateOfBirth != null ? date.toISO(userForm.value.dateOfBirth) : null,
             password: userForm.value.password,
-            addedBy: localStorage.getItem('userId'),
         }
         userStore.createSingleUser(insertObj)
             .then((response) => {

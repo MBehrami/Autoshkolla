@@ -20,16 +20,8 @@
                     </v-text-field>
                 </v-col>
                 <v-col cols="12" md="6">
-                    <v-menu v-model="birthMenu" :close-on-content-click="false" :nudge-right="40"
-                        transition="scale-transition" offset-y min-width="auto">
-                        <template v-slot:activator="{ props }">
-                            <v-text-field v-model="profileForm.dateOfBirth" label="Data e Lindjes"
-                                prepend-icon="mdi-calendar" readonly v-bind="props" variant="underlined"
-                                clearable></v-text-field>
-                        </template>
-                        <v-date-picker v-model="profileForm.dateOfBirth" color="primary"
-                            @input="birthMenu = false"></v-date-picker>
-                    </v-menu>
+                    <DateInput v-model="profileForm.dateOfBirth" label="Data e Lindjes"
+                        api-format="iso" variant="underlined" />
                 </v-col>
             </v-row>
             <v-row>
@@ -59,13 +51,11 @@ import { useUserStore } from '@/store/UserStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
-import { useDate } from 'vuetify';
+import DateInput from '@/components/common/DateInput.vue';
 
 const userStore = useUserStore()
 const settingStore = useSettingStore()
 const { loading } = storeToRefs(userStore)
-const date = useDate()
-const birthMenu = ref(false)
 const imagePreviewSrc = ref('')
 const valid = ref(false)
 const nameRules = [
@@ -81,7 +71,7 @@ const profileForm = ref({
     fullName: '',
     email: '',
     mobile: '',
-    dateOfBirth: null,
+    dateOfBirth: '',
     imagePath: null,
     lastUpdatedBy: localStorage.getItem('userId'),
 })
@@ -93,7 +83,7 @@ userStore.getSingleUser(localStorage.getItem('userId'))
             profileForm.value.fullName = res.data.fullName
             profileForm.value.email = res.data.email
             profileForm.value.mobile = res.data.mobile
-            profileForm.value.dateOfBirth = res.data.dateOfBirth != null ? new Date(res.data.dateOfBirth.substr(0, 10)) : null
+            profileForm.value.dateOfBirth = res.data.dateOfBirth != null ? res.data.dateOfBirth.substr(0, 10) : ''
             profileForm.value.imagePath = res.data.imagePath
             imagePreviewSrc.value = res.data.imagePath != null ? import.meta.env.VITE_API_URL + res.data.imagePath : ''
         }
@@ -122,7 +112,7 @@ const onImageChange = (event) => {
 const updateProfile = () => {
     const obj = {
         ...profileForm.value,
-        dateOfBirth: profileForm.value.dateOfBirth != null ? date.toISO(profileForm.value.dateOfBirth) : null
+        dateOfBirth: profileForm.value.dateOfBirth || null
     }
     userStore.updateProfile(obj)
         .then((response) => {
@@ -134,4 +124,4 @@ const updateProfile = () => {
         })
 }
 
-</script>
+</script>

@@ -39,6 +39,12 @@ namespace AdminApi.Controllers
             _logger = logger;
         }
 
+        // Koha e 6 mujorit = RegistrationDate + 6 calendar months, both dd.MM.yyyy
+        private static string? ComputeSixMonthDate(string? registrationDate) =>
+            DateTime.TryParseExact(registrationDate?.Trim(), "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt)
+                ? dt.AddMonths(6).ToString("dd.MM.yyyy", CultureInfo.InvariantCulture)
+                : null;
+
         // ─────────────────────────────────────────────────────────────
         // VEHICLE LIST
         // ─────────────────────────────────────────────────────────────
@@ -79,7 +85,9 @@ namespace AdminApi.Controllers
                         v.Color,
                         v.Type,
                         v.Brand,
+                        v.Transmission,
                         v.RegistrationDate,
+                        v.SixMonthDate,
                         v.ExpiryDate,
                         v.CertificateNumber,
                         v.IsActive,
@@ -131,7 +139,9 @@ namespace AdminApi.Controllers
                     vehicle.Color,
                     vehicle.Type,
                     vehicle.Brand,
+                    vehicle.Transmission,
                     vehicle.RegistrationDate,
+                    vehicle.SixMonthDate,
                     vehicle.ExpiryDate,
                     vehicle.CertificateNumber,
                     vehicle.IsActive,
@@ -165,7 +175,9 @@ namespace AdminApi.Controllers
                     Color = request.Color?.Trim(),
                     Type = request.Type?.Trim(),
                     Brand = request.Brand?.Trim(),
+                    Transmission = request.Transmission is "Manual" or "Automatic" ? request.Transmission : null,
                     RegistrationDate = request.RegistrationDate?.Trim(),
+                    SixMonthDate = ComputeSixMonthDate(request.RegistrationDate),
                     ExpiryDate = request.ExpiryDate?.Trim(),
                     CertificateNumber = request.CertificateNumber?.Trim(),
                     IsActive = true,
@@ -206,7 +218,9 @@ namespace AdminApi.Controllers
                 vehicle.Color = request.Color?.Trim();
                 vehicle.Type = request.Type?.Trim();
                 vehicle.Brand = request.Brand?.Trim();
+                vehicle.Transmission = request.Transmission is "Manual" or "Automatic" ? request.Transmission : null;
                 vehicle.RegistrationDate = request.RegistrationDate?.Trim();
+                vehicle.SixMonthDate = ComputeSixMonthDate(request.RegistrationDate);
                 vehicle.ExpiryDate = request.ExpiryDate?.Trim();
                 vehicle.CertificateNumber = request.CertificateNumber?.Trim();
                 vehicle.LastUpdatedBy = currentUserId;

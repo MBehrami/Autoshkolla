@@ -73,7 +73,23 @@
                 :loading="loading"
                 class="candidates-table"
                 items-per-page="15"
+                :row-props="rowProps"
             >
+                <template v-if="!isInstructor" v-slot:item.servicePaymentDisplay="{ item }">
+                    <span :class="item.hasOutstanding ? 'text-error font-weight-bold' : 'text-success font-weight-medium'">
+                        {{ item.totalPaidAmount }} / {{ item.totalServiceAmount }} &euro;
+                    </span>
+                </template>
+                <template v-if="!isInstructor" v-slot:item.paymentStatus="{ item }">
+                    <v-chip v-if="item.hasOutstanding" color="error" size="small" variant="flat" class="font-weight-bold">
+                        <v-icon start size="16">mdi-alert-circle-outline</v-icon>
+                        Borxh: {{ item.outstandingBalance }} &euro;
+                    </v-chip>
+                    <v-chip v-else color="success" size="small" variant="tonal">
+                        <v-icon start size="16">mdi-check-circle-outline</v-icon>
+                        Paguar
+                    </v-chip>
+                </template>
                 <template v-slot:item.actions="{ item }">
                     <div class="d-flex align-center ga-1">
                         <v-btn rounded="lg" size="36" icon variant="tonal" color="primary" @click.stop="viewItem(item)">
@@ -112,6 +128,7 @@ import DownloadExcel from 'vue-json-excel3';
 import CandidateForm from '@/components/candidate/CandidateForm.vue';
 import CandidateInstructorEdit from '@/components/candidate/CandidateInstructorEdit.vue';
 import { useRouter } from 'vue-router';
+import { formatDateForDisplay } from '@/utils/date';
 
 const candidateStore = useCandidateStore()
 const settingStore = useSettingStore()
@@ -128,7 +145,7 @@ const isInstructor = computed(() => {
 
 // Admin headers
 const headersAdmin = [
-    { title: 'Nr. Rendor', key: 'serialNumber' },
+    { title: 'Nr. R', key: 'serialNumber' },
     { title: 'Emri', key: 'firstName' },
     { title: 'Mbiemri', key: 'lastName' },
     { title: 'Numri personal', key: 'personalNumber' },
@@ -138,6 +155,7 @@ const headersAdmin = [
     { title: 'Lloji i vetures', key: 'vehicleType' },
     { title: 'Orët praktike', key: 'practicalHoursDisplay' },
     { title: 'Pagesa e shërbimit', key: 'servicePaymentDisplay' },
+    { title: 'Statusi i pagesës', key: 'paymentStatus', sortable: false },
     { title: 'Veprimet', key: 'actions', sortable: false }
 ]
 
@@ -166,8 +184,10 @@ const headersExcelAdmin = {
     'Kategoria': 'categoryName',
     'Instruktori': 'instructorName',
     'Lloji i vetures': 'vehicleType',
+    'Data e regjistrimit': 'registrationDateDisplay',
     'Orët praktike': 'practicalHoursDisplay',
     'Pagesa e shërbimit': 'servicePaymentDisplay',
+    'Balanca e mbetur': 'outstandingBalance',
 }
 
 const headersExcelInstructor = {
@@ -184,7 +204,7 @@ const headersExcelInstructor = {
 
 const headersExcel = computed(() => isInstructor.value ? headersExcelInstructor : headersExcelAdmin)
 
-const headersPdfAdmin = ['Serial Number', 'First Name', 'Last Name', 'Personal Number', 'Phone', 'Category', 'Instructor', 'Vehicle Type', 'Practical Hours', 'Total Amount']
+const headersPdfAdmin = ['Serial Number', 'First Name', 'Last Name', 'Personal Number', 'Phone', 'Category', 'Instructor', 'Vehicle Type', 'Registration Date', 'Practical Hours', 'Total/Paid', 'Balance']
 const headersPdfInstructor = ['Serial Number', 'First Name', 'Last Name', 'Phone', 'Category', 'Vehicle Type', 'Total Hours', 'Completed Hours', 'Remaining Hours']
 
 const items = ref([])
@@ -202,6 +222,13 @@ const instructorEditAdditionalLessonId = ref(null)
 const editedIndex = ref(-1)
 const editedCandidate = ref(null)
 const editedCandidateId = ref(null)
+
+const rowProps = ({ item }) => {
+    if (!isInstructor.value && item?.hasOutstanding) {
+        return { class: 'row-outstanding' }
+    }
+    return {}
+}
 
 // Debounce search
 let searchTimeout = null
@@ -226,7 +253,7 @@ const exportPdf = () => {
         if (isInstructor.value) {
             return [row.serialNumber, row.firstName, row.lastName, row.phoneNumber, row.categoryName, row.vehicleType, row.practicalHours, row.completedHours, row.remainingHours]
         }
-        return [row.serialNumber, row.firstName, row.lastName, row.personalNumber, row.phoneNumber, row.categoryName, row.instructorName, row.vehicleType, row.practicalHoursDisplay, row.servicePaymentDisplay]
+        return [row.serialNumber, row.firstName, row.lastName, row.personalNumber, row.phoneNumber, row.categoryName, row.instructorName, row.vehicleType, row.registrationDateDisplay, row.practicalHoursDisplay, row.servicePaymentDisplay, row.outstandingBalance]
     })
     autoTable(doc, { head: [pdfHeaders], body: bodyRows })
     doc.save('candidates.pdf')
@@ -238,6 +265,7 @@ function normalizeCandidate(row) {
     const completedHours = row.completedHours ?? row.CompletedHours ?? 0
     const totalServiceAmount = row.totalServiceAmount ?? row.TotalServiceAmount ?? 0
     const totalPaidAmount = row.totalPaidAmount ?? row.TotalPaidAmount ?? 0
+    const outstandingBalance = totalServiceAmount - totalPaidAmount
     const isAL = row.isAdditionalLesson ?? row.IsAdditionalLesson ?? false
     return {
         id: isAL ? (row.additionalLessonId ?? row.AdditionalLessonId) : (row.candidateId ?? row.CandidateId),
@@ -255,6 +283,10 @@ function normalizeCandidate(row) {
         practicalHours,
         totalServiceAmount,
         totalPaidAmount,
+        outstandingBalance,
+        hasOutstanding: outstandingBalance > 0,
+        registrationDate: row.registrationDate ?? row.RegistrationDate ?? '',
+        registrationDateDisplay: formatDateForDisplay(row.registrationDate ?? row.RegistrationDate ?? ''),
         practicalHoursDisplay: `${practicalHours} / ${completedHours}`,
         servicePaymentDisplay: `${totalServiceAmount} / ${totalPaidAmount}`,
         practicalLessonCount: row.practicalLessonCount ?? row.PracticalLessonCount ?? 0,
@@ -408,6 +440,18 @@ watch(dialog, (newVal) => {
 .candidates-table {
     border: none !important;
     box-shadow: none !important;
+}
+
+.candidates-table :deep(tr.row-outstanding) {
+    background-color: rgba(239, 68, 68, 0.06);
+}
+
+.candidates-table :deep(tr.row-outstanding:hover) {
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+.candidates-table :deep(tr.row-outstanding td:first-child) {
+    border-left: 3px solid #ef4444;
 }
 
 @media (max-width: 960px) {

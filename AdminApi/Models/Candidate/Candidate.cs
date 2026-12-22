@@ -28,6 +28,8 @@ namespace AdminApi.Models.Candidate
         public string? PlaceOfBirth { get; set; }
         [StringLength(500)]
         public string? Address { get; set; }
+        [StringLength(20)]
+        public string? RegistrationDate { get; set; } // Format: dd.MM.yyyy
         [Required]
         public int CategoryId { get; set; }
         public int? InstructorId { get; set; } // Reference to Users table (Instructor)
@@ -48,6 +50,8 @@ namespace AdminApi.Models.Candidate
         public int? DrivingPaymentAmount { get; set; }
         [StringLength(20)]
         public string? DrivingPaymentDate { get; set; }
+
+        public string? AvailableSchedule { get; set; } // Shënime shtesë
 
         [Required]
         public int AddedBy { get; set; }

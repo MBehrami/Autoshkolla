@@ -26,7 +26,7 @@
                         <v-text-field :model-value="candidate.lastName" label="Last Name" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col v-if="!isAdditionalLessonMode" cols="12" md="4">
-                        <v-text-field :model-value="candidate.dateOfBirth" label="Date of Birth" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="formatDateForDisplay(candidate.dateOfBirth)" label="Date of Birth" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-text-field :model-value="candidate.phoneNumber" label="Phone Number" variant="outlined" density="compact" readonly hide-details></v-text-field>
@@ -66,7 +66,7 @@
                         <tr v-for="(lesson, index) in sortedLessons" :key="lesson.practicalLessonId || index"
                             :class="{ 'cancelled-row': lesson.status === 'Cancelled' }">
                             <td>{{ index + 1 }}</td>
-                            <td>{{ lesson.lessonDate }}</td>
+                            <td>{{ formatDateForDisplay(lesson.lessonDate) }}</td>
                             <td>{{ lesson.time }}</td>
                             <td>{{ lesson.endTime || calcEndTime(lesson.time) }}</td>
                             <td>{{ lesson.vehicle || '–' }}</td>
@@ -123,22 +123,7 @@
                     <h4 class="text-body-2 font-weight-medium mb-2">Add practical lesson (Shto ore praktike)</h4>
                     <v-row class="align-center" density="compact">
                         <v-col cols="12" md="3">
-                            <v-menu v-model="lessonDateMenu" :close-on-content-click="false" location="bottom" transition="scale-transition" min-width="auto">
-                                <template v-slot:activator="{ props: menuProps }">
-                                    <v-text-field
-                                        :model-value="lessonDateDisplay"
-                                        label="Date (dd.MM.yyyy)"
-                                        variant="outlined"
-                                        density="compact"
-                                        prepend-inner-icon="mdi-calendar"
-                                        readonly
-                                        hide-details
-                                        v-bind="menuProps"
-                                        @click:clear="clearLessonDate"
-                                    ></v-text-field>
-                                </template>
-                                <v-date-picker v-model="lessonDateModel" color="primary" @update:model-value="handleLessonDateChange"></v-date-picker>
-                            </v-menu>
+                            <DateInput v-model="newLessonDate" label="Date" hide-details density="compact" />
                         </v-col>
                         <v-col cols="12" md="2">
                             <v-select
@@ -197,7 +182,9 @@
 <script setup>
 import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
-import { ref, computed, watch, onMounted, nextTick } from 'vue';
+import { ref, computed, watch, onMounted } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { formatDateForDisplay, parseDateInput } from '@/utils/date';
 
 const props = defineProps({
     candidateId: { type: Number, default: null },
@@ -216,9 +203,7 @@ const practicalLessons = ref([]);
 const detailsLoading = ref(false);
 const loadError = ref('');
 const addError = ref('');
-const lessonDateMenu = ref(false);
-const lessonDateModel = ref(null);
-const lessonDateDisplay = ref('');
+const newLessonDate = ref('');
 const newLessonTime = ref(null);
 const newLessonVehicle = ref(null);
 const addingLesson = ref(false);
@@ -248,14 +233,12 @@ function calcEndTime(startTime) {
     return `${String(Math.floor(totalMin / 60)).padStart(2, '0')}:${String(totalMin % 60).padStart(2, '0')}`;
 }
 
-const canSubmit = computed(() => !!lessonDateDisplay.value && !!newLessonTime.value);
+const canSubmit = computed(() => !!newLessonDate.value && !!newLessonTime.value);
 
 function isLessonInPast(lesson) {
-    const dateStr = lesson.lessonDate || lesson.date;
-    if (!dateStr) return false;
-    const parts = dateStr.split('.');
-    if (parts.length !== 3) return false;
-    const lessonDate = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+    const parsed = parseDateInput(formatDateForDisplay(lesson.lessonDate || lesson.date));
+    if (!parsed) return false;
+    const lessonDate = new Date(parsed.year, parsed.month - 1, parsed.day);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     return lessonDate < today;
@@ -307,36 +290,6 @@ const sortedLessons = computed(() => {
     });
 });
 
-function formatDate(value) {
-    if (!value) return '';
-    if (value instanceof Date) {
-        const dd = String(value.getDate()).padStart(2, '0');
-        const mm = String(value.getMonth() + 1).padStart(2, '0');
-        const yyyy = value.getFullYear();
-        return `${dd}.${mm}.${yyyy}`;
-    }
-    const str = String(value).split('T')[0];
-    const parts = str.split('-');
-    if (parts.length === 3) return `${parts[2]}.${parts[1]}.${parts[0]}`;
-    return str;
-}
-
-const handleLessonDateChange = (value) => {
-    if (value) {
-        lessonDateDisplay.value = formatDate(value);
-        lessonDateModel.value = typeof value === 'string' ? value : value;
-    } else {
-        lessonDateDisplay.value = '';
-        lessonDateModel.value = null;
-    }
-    nextTick(() => { lessonDateMenu.value = false; });
-};
-
-const clearLessonDate = () => {
-    lessonDateDisplay.value = '';
-    lessonDateModel.value = null;
-};
-
 const loadDetails = () => {
     loadError.value = '';
     detailsLoading.value = true;
@@ -375,7 +328,7 @@ const loadLessonVehicles = () => {
 
 const addLesson = async () => {
     addError.value = '';
-    const dateStr = lessonDateDisplay.value;
+    const dateStr = newLessonDate.value;
     if (!dateStr || !newLessonTime.value) {
         addError.value = 'Date and Start time are required';
         return;
@@ -405,8 +358,7 @@ const addLesson = async () => {
         }
 
         settingStore.toggleSnackbar({ status: true, msg: 'Lesson added successfully' });
-        lessonDateDisplay.value = '';
-        lessonDateModel.value = null;
+        newLessonDate.value = '';
         newLessonTime.value = null;
         newLessonVehicle.value = null;
         loadDetails();

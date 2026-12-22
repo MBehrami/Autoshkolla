@@ -52,29 +52,11 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-menu v-model="dateOfBirthMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    :model-value="dateOfBirthDisplay"
-                                    label="Data e lindjes (dd.MM.yyyy)"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    :rules="[rules.required]"
-                                    clearable
-                                    required
-                                    v-bind="menuProps"
-                                    @click:clear="clearDateOfBirth"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker 
-                                v-model="dateOfBirthModel" 
-                                color="primary"
-                                @update:model-value="handleDateOfBirthChange"
-                            ></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="candidateForm.dateOfBirth"
+                            label="Data e lindjes"
+                            required
+                        />
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-text-field
@@ -85,6 +67,15 @@
                             clearable
                             required
                         ></v-text-field>
+                    </v-col>
+                </v-row>
+                <v-row class="form-row">
+                    <v-col cols="12" md="4">
+                        <DateInput
+                            v-model="candidateForm.registrationDate"
+                            label="Data e regjistrimit"
+                            required
+                        />
                     </v-col>
                 </v-row>
                 <!-- Contact -->
@@ -201,27 +192,11 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="installment1DateMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    v-model="installment1DateDisplay"
-                                    label="Data e pagesës - Kësti 1"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    v-bind="menuProps"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    :disabled="installmentsDisabled[0]"
-                                    clearable
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker 
-                                v-model="installment1DateModel" 
-                                color="primary"
-                                @update:model-value="handleInstallment1DateChange"
-                            ></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="installments[0].installmentDate"
+                            label="Data e pagesës - Kësti 1"
+                            :disabled="installmentsDisabled[0]"
+                        />
                     </v-col>
                 </v-row>
                 <v-row class="form-row">
@@ -237,27 +212,11 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="installment2DateMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    v-model="installment2DateDisplay"
-                                    label="Data e pagesës - Kësti 2"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    v-bind="menuProps"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    :disabled="installmentsDisabled[1]"
-                                    clearable
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker 
-                                v-model="installment2DateModel" 
-                                color="primary"
-                                @update:model-value="handleInstallment2DateChange"
-                            ></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="installments[1].installmentDate"
+                            label="Data e pagesës - Kësti 2"
+                            :disabled="installmentsDisabled[1]"
+                        />
                     </v-col>
                 </v-row>
                 <v-row class="form-row">
@@ -273,27 +232,11 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="6">
-                        <v-menu v-model="installment3DateMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    v-model="installment3DateDisplay"
-                                    label="Data e pagesës - Kësti 3"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    v-bind="menuProps"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    :disabled="installmentsDisabled[2]"
-                                    clearable
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker 
-                                v-model="installment3DateModel" 
-                                color="primary"
-                                @update:model-value="handleInstallment3DateChange"
-                            ></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="installments[2].installmentDate"
+                            label="Data e pagesës - Kësti 3"
+                            :disabled="installmentsDisabled[2]"
+                        />
                     </v-col>
                 </v-row>
                 <v-row v-if="installmentError" class="form-row">
@@ -315,24 +258,10 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="3">
-                        <v-menu v-model="docWithdrawalDateMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    v-model="docWithdrawalDateDisplay"
-                                    label="Data e pagesës së terheqjes së dokumentëve"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    v-bind="menuProps"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    clearable
-                                    @click:clear="clearDocWithdrawalDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="docWithdrawalDateModel" color="primary"
-                                @update:model-value="handleDocWithdrawalDateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="candidateForm.docWithdrawalDate"
+                            label="Data e pagesës së terheqjes së dokumentëve"
+                        />
                     </v-col>
                     <v-col cols="12" md="3">
                         <v-text-field
@@ -344,24 +273,10 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="3">
-                        <v-menu v-model="drivingPaymentDateMenu" :close-on-content-click="false"
-                            location="bottom" transition="scale-transition" min-width="auto">
-                            <template v-slot:activator="{ props: menuProps }">
-                                <v-text-field
-                                    v-model="drivingPaymentDateDisplay"
-                                    label="Data e pagesës së vozitjes"
-                                    prepend-inner-icon="mdi-calendar"
-                                    readonly
-                                    v-bind="menuProps"
-                                    variant="outlined"
-                                    density="comfortable"
-                                    clearable
-                                    @click:clear="clearDrivingPaymentDate"
-                                ></v-text-field>
-                            </template>
-                            <v-date-picker v-model="drivingPaymentDateModel" color="primary"
-                                @update:model-value="handleDrivingPaymentDateChange"></v-date-picker>
-                        </v-menu>
+                        <DateInput
+                            v-model="candidateForm.drivingPaymentDate"
+                            label="Data e pagesës së vozitjes"
+                        />
                     </v-col>
                 </v-row>
 
@@ -398,8 +313,9 @@ import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { extractApiMessage, extractBodyMessage, isBusinessError } from '@/helper/ApiError';
 import { storeToRefs } from 'pinia';
-import { ref, watch, onMounted, computed, nextTick } from 'vue';
-import { useDate } from 'vuetify';
+import { ref, watch, onMounted } from 'vue';
+import DateInput from '@/components/common/DateInput.vue';
+import { todayForApi } from '@/utils/date';
 
 const props = defineProps({
     modelValue: Boolean,
@@ -413,7 +329,6 @@ const emit = defineEmits(['update:modelValue', 'saved'])
 const candidateStore = useCandidateStore()
 const settingStore = useSettingStore()
 const { loading } = storeToRefs(candidateStore)
-const date = useDate()
 
 const valid = ref(false)
 const formRef = ref(null)
@@ -424,143 +339,6 @@ const instructorSelect = ref(null)
 const installmentError = ref('')
 const installmentsDisabled = ref([false, false, false])
 
-// Date picker states
-const dateOfBirthMenu = ref(false)
-const dateOfBirthModel = ref(null)
-const dateOfBirthDisplay = ref('')
-const installment1DateMenu = ref(false)
-const installment1DateModel = ref(null)
-const installment1DateDisplay = ref('')
-const installment2DateMenu = ref(false)
-const installment2DateModel = ref(null)
-const installment2DateDisplay = ref('')
-const installment3DateMenu = ref(false)
-const installment3DateModel = ref(null)
-const installment3DateDisplay = ref('')
-
-const docWithdrawalDateMenu = ref(false)
-const docWithdrawalDateModel = ref(null)
-const docWithdrawalDateDisplay = ref('')
-const drivingPaymentDateMenu = ref(false)
-const drivingPaymentDateModel = ref(null)
-const drivingPaymentDateDisplay = ref('')
-
-// Convert date from dd.MM.yyyy to YYYY-MM-DD for date picker model
-const parseDate = (dateStr) => {
-    if (!dateStr) return null
-    if (typeof dateStr === 'object' && dateStr instanceof Date) {
-        const d = dateStr
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-    }
-    const parts = String(dateStr).split('.')
-    if (parts.length === 3) {
-        return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
-    }
-    return null
-}
-
-// Convert to dd.MM.yyyy - accepts string (YYYY-MM-DD or ISO) or Date
-const formatDate = (value) => {
-    if (!value) return ''
-    let str = value
-    if (value instanceof Date) {
-        str = `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
-    }
-    str = String(str)
-    const parts = str.split('T')[0].split('-')
-    if (parts.length === 3) {
-        return `${parts[2]}.${parts[1]}.${parts[0]}`
-    }
-    return str
-}
-
-const clearDateOfBirth = () => {
-    candidateForm.value.dateOfBirth = ''
-    dateOfBirthDisplay.value = ''
-    dateOfBirthModel.value = null
-}
-
-const handleDateOfBirthChange = (value) => {
-    if (value) {
-        const formatted = formatDate(value)
-        candidateForm.value.dateOfBirth = formatted
-        dateOfBirthDisplay.value = formatted
-        dateOfBirthModel.value = typeof value === 'string' ? value : parseDate(formatted)
-    } else {
-        candidateForm.value.dateOfBirth = ''
-        dateOfBirthDisplay.value = ''
-        dateOfBirthModel.value = null
-    }
-    nextTick(() => { dateOfBirthMenu.value = false })
-}
-
-const handleInstallment1DateChange = (value) => {
-    if (value) {
-        installments.value[0].installmentDate = formatDate(value)
-        installment1DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[0].installmentDate = ''
-        installment1DateDisplay.value = ''
-    }
-    nextTick(() => { installment1DateMenu.value = false })
-}
-
-const handleInstallment2DateChange = (value) => {
-    if (value) {
-        installments.value[1].installmentDate = formatDate(value)
-        installment2DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[1].installmentDate = ''
-        installment2DateDisplay.value = ''
-    }
-    nextTick(() => { installment2DateMenu.value = false })
-}
-
-const handleInstallment3DateChange = (value) => {
-    if (value) {
-        installments.value[2].installmentDate = formatDate(value)
-        installment3DateDisplay.value = formatDate(value)
-    } else {
-        installments.value[2].installmentDate = ''
-        installment3DateDisplay.value = ''
-    }
-    nextTick(() => { installment3DateMenu.value = false })
-}
-
-const handleDocWithdrawalDateChange = (value) => {
-    if (value) {
-        candidateForm.value.docWithdrawalDate = formatDate(value)
-        docWithdrawalDateDisplay.value = formatDate(value)
-    } else {
-        candidateForm.value.docWithdrawalDate = ''
-        docWithdrawalDateDisplay.value = ''
-    }
-    nextTick(() => { docWithdrawalDateMenu.value = false })
-}
-
-const clearDocWithdrawalDate = () => {
-    candidateForm.value.docWithdrawalDate = ''
-    docWithdrawalDateDisplay.value = ''
-    docWithdrawalDateModel.value = null
-}
-
-const handleDrivingPaymentDateChange = (value) => {
-    if (value) {
-        candidateForm.value.drivingPaymentDate = formatDate(value)
-        drivingPaymentDateDisplay.value = formatDate(value)
-    } else {
-        candidateForm.value.drivingPaymentDate = ''
-        drivingPaymentDateDisplay.value = ''
-    }
-    nextTick(() => { drivingPaymentDateMenu.value = false })
-}
-
-const clearDrivingPaymentDate = () => {
-    candidateForm.value.drivingPaymentDate = ''
-    drivingPaymentDateDisplay.value = ''
-    drivingPaymentDateModel.value = null
-}
-
 const candidateForm = ref({
     serialNumber: '',
     firstName: '',
@@ -570,7 +348,8 @@ const candidateForm = ref({
     personalNumber: '',
     phoneNumber: '',
     placeOfBirth: '',
-    address: '',
+    address: 'Prishtinë',
+    registrationDate: todayForApi(),
     categoryId: null,
     instructorId: null,
     vehicleType: '',
@@ -708,7 +487,8 @@ const resetForm = () => {
         personalNumber: '',
         phoneNumber: '',
         placeOfBirth: '',
-        address: '',
+        address: 'Prishtinë',
+        registrationDate: todayForApi(),
         categoryId: null,
         instructorId: null,
         vehicleType: '',
@@ -730,20 +510,6 @@ const resetForm = () => {
     instructorSelect.value = null
     installmentError.value = ''
     installmentsDisabled.value = [false, false, false]
-    
-    // Reset date pickers
-    dateOfBirthModel.value = null
-    dateOfBirthDisplay.value = ''
-    installment1DateModel.value = null
-    installment1DateDisplay.value = ''
-    installment2DateModel.value = null
-    installment2DateDisplay.value = ''
-    installment3DateModel.value = null
-    installment3DateDisplay.value = ''
-    docWithdrawalDateModel.value = null
-    docWithdrawalDateDisplay.value = ''
-    drivingPaymentDateModel.value = null
-    drivingPaymentDateDisplay.value = ''
 }
 
 // Watch for candidate prop changes (edit mode)
@@ -760,6 +526,7 @@ watch(() => props.candidate, (newVal) => {
             phoneNumber: candidate.phoneNumber || '',
             placeOfBirth: candidate.placeOfBirth || '',
             address: candidate.address || '',
+            registrationDate: candidate.registrationDate || '',
             categoryId: candidate.categoryId,
             instructorId: candidate.instructorId,
             vehicleType: candidate.vehicleType || '',
@@ -773,54 +540,23 @@ watch(() => props.candidate, (newVal) => {
             availableSchedule: candidate.availableSchedule || ''
         }
 
-        // Set additional payment date pickers
-        if (candidate.docWithdrawalDate) {
-            docWithdrawalDateModel.value = parseDate(candidate.docWithdrawalDate)
-            docWithdrawalDateDisplay.value = candidate.docWithdrawalDate
-        }
-        if (candidate.drivingPaymentDate) {
-            drivingPaymentDateModel.value = parseDate(candidate.drivingPaymentDate)
-            drivingPaymentDateDisplay.value = candidate.drivingPaymentDate
-        }
-        
         if (candidate.categoryName) {
             categorySelect.value = { categoryId: candidate.categoryId, categoryName: candidate.categoryName }
         }
         if (candidate.instructorName) {
             instructorSelect.value = { userId: candidate.instructorId, fullName: candidate.instructorName }
         }
-        
-        // Set date picker values
-        if (candidate.dateOfBirth) {
-            dateOfBirthModel.value = parseDate(candidate.dateOfBirth)
-            dateOfBirthDisplay.value = candidate.dateOfBirth
-        }
-        
-        // Load installments
+
+        // Load installments (dates are plain strings consumed by DateInput)
         if (newVal.installments && newVal.installments.length > 0) {
             installments.value = [
                 newVal.installments.find(i => i.installmentNumber === 1) || { installmentNumber: 1, amount: 0, installmentDate: '' },
                 newVal.installments.find(i => i.installmentNumber === 2) || { installmentNumber: 2, amount: 0, installmentDate: '' },
                 newVal.installments.find(i => i.installmentNumber === 3) || { installmentNumber: 3, amount: 0, installmentDate: '' }
             ]
-            installments.value.forEach((inst, index) => {
+            installments.value.forEach((inst) => {
                 inst.amount = inst.amount || 0
                 inst.installmentDate = inst.installmentDate || ''
-                
-                // Set date picker values for installments
-                if (inst.installmentDate) {
-                    const dateModel = parseDate(inst.installmentDate)
-                    if (index === 0) {
-                        installment1DateModel.value = dateModel
-                        installment1DateDisplay.value = inst.installmentDate
-                    } else if (index === 1) {
-                        installment2DateModel.value = dateModel
-                        installment2DateDisplay.value = inst.installmentDate
-                    } else if (index === 2) {
-                        installment3DateModel.value = dateModel
-                        installment3DateDisplay.value = inst.installmentDate
-                    }
-                }
             })
         }
         
@@ -830,13 +566,6 @@ watch(() => props.candidate, (newVal) => {
 
 watch(() => candidateForm.value.totalServiceAmount, () => {
     validateInstallments()
-})
-
-// Sync date picker model when menu opens so picker shows current value
-watch(dateOfBirthMenu, (isOpen) => {
-    if (isOpen && candidateForm.value.dateOfBirth) {
-        dateOfBirthModel.value = parseDate(candidateForm.value.dateOfBirth)
-    }
 })
 
 onMounted(() => {
