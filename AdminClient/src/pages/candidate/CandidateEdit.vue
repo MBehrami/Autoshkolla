@@ -19,7 +19,7 @@
                 </v-btn>
                 <v-btn variant="elevated" color="primary" class="text-none" prepend-icon="mdi-content-save"
                     :disabled="!valid || !!installmentError" :loading="loading" @click="saveCandidate">
-                    Ruaj ndryshimet
+                    Ruaj
                 </v-btn>
             </div>
         </div>
@@ -37,22 +37,22 @@
                             <v-row>
                                 <v-col cols="12" sm="6" md="4">
                                     <v-text-field v-model="candidateForm.serialNumber" label="Nr. Rendor"
-                                        :rules="[rules.serialNumber]" variant="outlined" density="comfortable"
+                                        :rules="[rules.serialNumber]" variant="outlined"
                                         hide-details="auto" clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="4">
                                     <v-text-field v-model="candidateForm.firstName" label="Emri"
-                                        :rules="[rules.required]" variant="outlined" density="comfortable"
+                                        :rules="[rules.required]" variant="outlined"
                                         hide-details="auto" clearable required></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="4">
                                     <v-text-field v-model="candidateForm.parentName" label="Emri i prindit"
-                                        variant="outlined" density="comfortable" hide-details="auto"
+                                        variant="outlined" hide-details="auto"
                                         clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="4">
                                     <v-text-field v-model="candidateForm.lastName" label="Mbiemri"
-                                        :rules="[rules.required]" variant="outlined" density="comfortable"
+                                        :rules="[rules.required]" variant="outlined"
                                         hide-details="auto" clearable required></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="4">
@@ -61,7 +61,7 @@
                                 <v-col cols="12" sm="6" md="4">
                                     <v-text-field v-model="candidateForm.personalNumber" label="Numri personal"
                                         :rules="[rules.required, rules.personalNumber]" variant="outlined"
-                                        density="comfortable" hide-details="auto" clearable
+                                        hide-details="auto" clearable
                                         required></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="4">
@@ -78,17 +78,17 @@
                             <v-row>
                                 <v-col cols="12" sm="6">
                                     <v-text-field v-model="candidateForm.phoneNumber" label="Numri i telefonit"
-                                        variant="outlined" density="comfortable" hide-details="auto"
+                                        variant="outlined" hide-details="auto"
                                         clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6">
                                     <v-text-field v-model="candidateForm.placeOfBirth" label="Vendi i lindjes"
-                                        variant="outlined" density="comfortable" hide-details="auto"
+                                        variant="outlined" hide-details="auto"
                                         clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12">
                                     <v-text-field v-model="candidateForm.address" label="Komuna" variant="outlined"
-                                        density="comfortable" hide-details="auto" clearable></v-text-field>
+                                        hide-details="auto" clearable></v-text-field>
                                 </v-col>
                             </v-row>
                         </v-card-text>
@@ -102,7 +102,7 @@
                             <v-row>
                                 <v-col cols="12" sm="6">
                                     <v-text-field v-model.number="installments[0].amount" label="Pagesa - Kësti 1"
-                                        type="number" variant="outlined" density="comfortable" hide-details="auto"
+                                        type="number" variant="outlined" hide-details="auto"
                                         :disabled="installmentsDisabled[0]" clearable
                                         @update:model-value="validateInstallments"></v-text-field>
                                 </v-col>
@@ -115,7 +115,7 @@
                             <v-row class="mt-1">
                                 <v-col cols="12" sm="6">
                                     <v-text-field v-model.number="installments[1].amount" label="Pagesa - Kësti 2"
-                                        type="number" variant="outlined" density="comfortable" hide-details="auto"
+                                        type="number" variant="outlined" hide-details="auto"
                                         :disabled="installmentsDisabled[1]" clearable
                                         @update:model-value="validateInstallments"></v-text-field>
                                 </v-col>
@@ -128,7 +128,7 @@
                             <v-row class="mt-1">
                                 <v-col cols="12" sm="6">
                                     <v-text-field v-model.number="installments[2].amount" label="Pagesa - Kësti 3"
-                                        type="number" variant="outlined" density="comfortable" hide-details="auto"
+                                        type="number" variant="outlined" hide-details="auto"
                                         :disabled="installmentsDisabled[2]" clearable
                                         @update:model-value="validateInstallments"></v-text-field>
                                 </v-col>
@@ -153,7 +153,7 @@
                                 <v-col cols="12" sm="6" md="3">
                                     <v-text-field v-model.number="candidateForm.docWithdrawalAmount"
                                         label="Pagesa e terheqjes së dok." type="number" variant="outlined"
-                                        density="comfortable" hide-details="auto" clearable></v-text-field>
+                                        hide-details="auto" clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="3">
                                     <DateInput v-model="candidateForm.docWithdrawalDate" label="Data e pagesës (dok.)" />
@@ -161,7 +161,7 @@
                                 <v-col cols="12" sm="6" md="3">
                                     <v-text-field v-model.number="candidateForm.drivingPaymentAmount"
                                         label="Pagesa e vozitjes" type="number" variant="outlined"
-                                        density="comfortable" hide-details="auto" clearable></v-text-field>
+                                        hide-details="auto" clearable></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6" md="3">
                                     <DateInput v-model="candidateForm.drivingPaymentDate" label="Data e pagesës (vozitje)" />
@@ -190,16 +190,16 @@
                             <div class="section-title">Kategoria & Vetura</div>
                             <v-select v-model="categorySelect" :items="categories" item-title="categoryName"
                                 item-value="categoryId" label="Kategoria" :rules="[rules.required]" variant="outlined"
-                                density="comfortable" return-object clearable required hide-details="auto"
+                                return-object clearable required hide-details="auto"
                                 class="mb-3"></v-select>
-                            <v-select v-model="candidateForm.vehicleType" :items="['Manual', 'Automatic']"
-                                label="Lloji i vetures" variant="outlined" density="comfortable" clearable
+                            <v-select v-model="candidateForm.vehicleType" :items="vehicleTypeItems"
+                                label="Lloji i vetures" variant="outlined" clearable
                                 hide-details="auto" class="mb-3"></v-select>
                             <v-select v-model="instructorSelect" :items="instructors" item-title="fullName"
-                                item-value="userId" label="Instruktori" variant="outlined" density="comfortable"
+                                item-value="userId" label="Instruktori" variant="outlined"
                                 return-object clearable hide-details="auto" class="mb-3"></v-select>
                             <v-text-field v-model.number="candidateForm.practicalHours" label="Orët praktike"
-                                type="number" variant="outlined" density="comfortable" clearable
+                                type="number" variant="outlined" clearable
                                 hide-details="auto"></v-text-field>
                         </v-card-text>
                     </v-card>
@@ -210,10 +210,10 @@
                             <div class="section-title">Pagesat</div>
                             <v-text-field v-model.number="candidateForm.totalServiceAmount"
                                 label="Pagesa e shërbimit" :rules="[rules.required]" type="number" variant="outlined"
-                                density="comfortable" clearable required hide-details="auto"
+                                clearable required hide-details="auto"
                                 class="mb-3"></v-text-field>
-                            <v-select v-model="candidateForm.paymentMethod" :items="['Bank', 'Cash']"
-                                label="Metoda e pagesës" variant="outlined" density="comfortable" clearable
+                            <v-select v-model="candidateForm.paymentMethod" :items="paymentMethodItems"
+                                label="Metoda e pagesës" variant="outlined" clearable
                                 hide-details="auto"></v-select>
 
                             <v-divider class="my-3"></v-divider>
@@ -241,7 +241,7 @@
                             <v-btn block variant="elevated" color="primary" class="text-none mb-2"
                                 prepend-icon="mdi-content-save" :disabled="!valid || !!installmentError"
                                 :loading="loading" @click="saveCandidate">
-                                Ruaj ndryshimet
+                                Ruaj
                             </v-btn>
                             <v-btn block variant="outlined" color="secondary" class="text-none" @click="goBack">
                                 Anulo
@@ -262,6 +262,7 @@ import { storeToRefs } from 'pinia';
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import DateInput from '@/components/common/DateInput.vue';
+import { paymentMethodItems, vehicleTypeItems } from '@/utils/labels';
 
 const route = useRoute()
 const router = useRouter()
@@ -313,14 +314,14 @@ const installments = ref([
 ])
 
 const rules = {
-    required: (v) => !!v || 'Required',
+    required: (v) => !!v || 'E detyrueshme',
     serialNumber: (v) => {
         if (!v) return true
-        return /^\d{1,4}$/.test(v) || 'Must be numbers only, max 4 digits'
+        return /^\d{1,4}$/.test(v) || 'Vetëm numra, maksimumi 4 shifra'
     },
     personalNumber: (v) => {
         if (!v) return true
-        return /^\d{1,10}$/.test(v) || 'Must be numbers only, max 10 digits'
+        return /^\d{1,10}$/.test(v) || 'Vetëm numra, maksimumi 10 shifra'
     }
 }
 
@@ -436,7 +437,7 @@ const loadCandidate = () => {
             validateInstallments()
         })
         .catch(() => {
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading candidate' })
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të kandidatit' })
             router.push('/candidates')
         })
         .finally(() => {

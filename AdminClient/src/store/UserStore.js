@@ -10,6 +10,7 @@ export const useUserStore = defineStore("userStore", {
     registrationOpen: false,
     componentKey: 0,
     loggingOut: false,
+    profileImagePath: JSON.parse(localStorage.getItem("profile") || "{}").obj?.imagePath,
   }),
   getters: {},
   actions: {
@@ -32,6 +33,7 @@ export const useUserStore = defineStore("userStore", {
               localStorage.setItem("userId", data.obj.userId);
               localStorage.setItem("userRoleId", data.obj.userRoleId);
               localStorage.setItem("profile", JSON.stringify(data));
+              this.profileImagePath = data.obj.imagePath;
             }
             this.loading = false;
             resolve(response);
@@ -41,6 +43,14 @@ export const useUserStore = defineStore("userStore", {
             reject(error);
           });
       });
+    },
+    // Keeps the sidebar/navbar photo and its copy in localStorage up to date
+    setProfileImage(path) {
+      if (path === this.profileImagePath) return;
+      const profile = JSON.parse(localStorage.getItem("profile"));
+      profile.obj.imagePath = path;
+      localStorage.setItem("profile", JSON.stringify(profile));
+      this.profileImagePath = path;
     },
     checkPassword(objUser) {
       return new Promise((resolve, reject) => {

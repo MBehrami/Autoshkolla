@@ -26,8 +26,8 @@
             <div class="filter-bar">
                 <div class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                            name="vehicles.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="automjetet.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
@@ -131,20 +131,20 @@ const headers = [
 ];
 
 const headersExcel = {
-    'Plate Number': 'plateNumber',
-    'Chassis Number': 'chassisNumber',
-    'Color': 'color',
-    'Type': 'type',
-    'Brand': 'brand',
-    'Transmission': 'transmissionDisplay',
-    'Registration Date': 'registrationDateDisplay',
+    'Tabela': 'plateNumber',
+    'Numri i shasis': 'chassisNumber',
+    'Ngjyra': 'color',
+    'Modeli': 'type',
+    'Marka': 'brand',
+    'Transmisioni': 'transmissionDisplay',
+    'Data e Regjistrimit': 'registrationDateDisplay',
     'Koha e 6 mujorit': 'sixMonthDateDisplay',
-    'Expiry Date': 'expiryDateDisplay',
-    'Certificate Nr.': 'certificateNumber',
-    'Status': 'statusLabel',
+    'Data e Skadimit': 'expiryDateDisplay',
+    'Atesti Nr.': 'certificateNumber',
+    'Statusi': 'statusLabel',
 };
 
-const headersPdf = ['Plate Number', 'Chassis Nr.', 'Color', 'Type', 'Brand', 'Transmission', 'Reg. Date', 'Koha e 6 mujorit', 'Expiry Date', 'Cert. Nr.', 'Status'];
+const headersPdf = ['Tabela', 'Nr. i shasis', 'Ngjyra', 'Modeli', 'Marka', 'Transmisioni', 'Data e Regj.', 'Koha e 6 mujorit', 'Data e Skadimit', 'Atesti Nr.', 'Statusi'];
 
 const statusOptions = [
     { label: 'Aktiv', value: 'active' },
@@ -251,7 +251,7 @@ const exportPdf = () => {
         r.plateNumber, r.chassisNumber, r.color, r.type, r.brand, r.transmissionDisplay, r.registrationDateDisplay, r.sixMonthDateDisplay, r.expiryDateDisplay, r.certificateNumber, r.statusLabel
     ]);
     autoTable(doc, { head: [headersPdf], body: bodyRows });
-    doc.save('vehicles.pdf');
+    doc.save('automjetet.pdf');
 };
 
 onMounted(() => { loadVehicles(); });

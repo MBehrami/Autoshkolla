@@ -268,7 +268,7 @@
                                 </thead>
                                 <tbody>
                                     <tr v-for="(p, idx) in payments" :key="idx">
-                                        <td><v-chip :color="paymentTypeColor(p.type)" size="x-small" variant="tonal">{{ p.type }}</v-chip></td>
+                                        <td><v-chip :color="paymentTypeColor(p.type)" size="x-small" variant="tonal">{{ paymentTypeLabel(p.type) }}</v-chip></td>
                                         <td>{{ p.description }}</td>
                                         <td class="font-weight-medium" style="color:#10b981">{{ p.amount }} &euro;</td>
                                         <td>{{ formatDateForDisplay(p.date) || '–' }}</td>
@@ -307,7 +307,7 @@
                             <div class="summary-row">
                                 <v-icon size="18" color="primary" class="mr-2">mdi-car</v-icon>
                                 <span class="detail-label-inline">Lloji i vetures:</span>
-                                <span class="detail-value-inline">{{ candidate.vehicleType || '–' }}</span>
+                                <span class="detail-value-inline">{{ vehicleTypeLabel(candidate.vehicleType) || '–' }}</span>
                             </div>
                             <div v-if="!isInstructor" class="summary-row">
                                 <v-icon size="18" color="primary" class="mr-2">mdi-account-tie</v-icon>
@@ -334,7 +334,7 @@
                             <div v-if="!isInstructor" class="summary-row">
                                 <v-icon size="18" color="secondary" class="mr-2">mdi-credit-card-outline</v-icon>
                                 <span class="detail-label-inline">Metoda:</span>
-                                <span class="detail-value-inline">{{ candidate.paymentMethod || '–' }}</span>
+                                <span class="detail-value-inline">{{ paymentMethodLabel(candidate.paymentMethod) || '–' }}</span>
                             </div>
                             <v-divider class="my-3"></v-divider>
                             <div class="summary-row">
@@ -396,6 +396,7 @@ import { storeToRefs } from 'pinia';
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import { formatDateForDisplay, parseDateInput } from '@/utils/date';
+import { paymentMethodLabel, paymentTypeLabel, vehicleTypeLabel } from '@/utils/labels';
 
 const route = useRoute()
 const candidateId = computed(() => Number(route.params.id))
@@ -533,7 +534,7 @@ const loadCandidateDetails = () => {
             additionalLessons.value = response.data.additionalLessons || []
         })
         .catch(() => {
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading candidate details' })
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të detajeve të kandidatit' })
         })
 }
 

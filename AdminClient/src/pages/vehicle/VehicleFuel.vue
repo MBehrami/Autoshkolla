@@ -23,8 +23,8 @@
             <div class="filter-bar">
                 <div v-if="!isInstructor" class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                            name="vehicle-fuel.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="derivatet.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
@@ -33,7 +33,7 @@
                 <div class="filter-inputs">
                     <v-text-field
                         v-model="searchText"
-                        :label="isInstructor ? 'Kërko (Tabela, Lloji i derivatit)' : 'Kërko (Tabela, Staff, Lloji i derivatit)'"
+                        :label="isInstructor ? 'Kërko (Tabela, Derivati)' : 'Kërko (Tabela, Stafi, Derivati)'"
                         prepend-inner-icon="mdi-magnify"
                         clearable
                         class="filter-field filter-field--search"
@@ -103,26 +103,26 @@ const isInstructor = computed(() => {
 });
 
 const headersAdmin = [
-    { title: 'Data e fillimit', key: 'fillDate' },
+    { title: 'Data e furnizimit', key: 'fillDate' },
     { title: 'Automjeti', key: 'vehicleDisplay' },
     { title: 'Shuma e derivatit', key: 'fuelAmount' },
     { title: 'Lloji i derivatit', key: 'fuelType' },
     { title: 'Stafi', key: 'staffName' },
 ];
 const headersInstructor = [
-    { title: 'Data e fillimit', key: 'fillDate' },
+    { title: 'Data e furnizimit', key: 'fillDate' },
     { title: 'Automjeti', key: 'vehicleDisplay' },
     { title: 'Shuma e derivatit', key: 'fuelAmount' },
     { title: 'Lloji i derivatit', key: 'fuelType' },
 ];
 const headers = computed(() => isInstructor.value ? headersInstructor : headersAdmin);
 
-const headersExcelAdmin = { 'Fill Date': 'fillDate', 'Vehicle': 'vehicleDisplay', 'Fuel Amount': 'fuelAmount', 'Fuel Type': 'fuelType', 'Staff': 'staffName' };
-const headersExcelInstructor = { 'Fill Date': 'fillDate', 'Vehicle': 'vehicleDisplay', 'Fuel Amount': 'fuelAmount', 'Fuel Type': 'fuelType' };
+const headersExcelAdmin = { 'Data e furnizimit': 'fillDate', 'Automjeti': 'vehicleDisplay', 'Shuma e derivatit': 'fuelAmount', 'Lloji i derivatit': 'fuelType', 'Stafi': 'staffName' };
+const headersExcelInstructor = { 'Data e furnizimit': 'fillDate', 'Automjeti': 'vehicleDisplay', 'Shuma e derivatit': 'fuelAmount', 'Lloji i derivatit': 'fuelType' };
 const headersExcel = computed(() => isInstructor.value ? headersExcelInstructor : headersExcelAdmin);
 
-const headersPdfAdmin = ['Fill Date', 'Vehicle', 'Fuel Amount', 'Fuel Type', 'Staff'];
-const headersPdfInstructor = ['Fill Date', 'Vehicle', 'Fuel Amount', 'Fuel Type'];
+const headersPdfAdmin = ['Data e furnizimit', 'Automjeti', 'Shuma e derivatit', 'Lloji i derivatit', 'Stafi'];
+const headersPdfInstructor = ['Data e furnizimit', 'Automjeti', 'Shuma e derivatit', 'Lloji i derivatit'];
 
 const items = ref([]);
 const searchText = ref('');
@@ -171,7 +171,7 @@ const loadFuelEntries = () => {
         })
         .catch(() => {
             items.value = [];
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading fuel entries' });
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të derivateve' });
         });
 };
 
@@ -194,14 +194,14 @@ const handleSaved = () => {
 
 const exportPdf = () => {
     const doc = new jsPDF({ orientation: 'landscape' });
-    doc.text('Vehicle Fuel (Derivatet e Automjeteve)', 14, 10);
+    doc.text('Derivatet e Automjeteve', 14, 10);
     const pdfHeaders = isInstructor.value ? headersPdfInstructor : headersPdfAdmin;
     const bodyRows = items.value.map((r) => {
         if (isInstructor.value) return [r.fillDate, r.vehicleDisplay, r.fuelAmount, r.fuelType];
         return [r.fillDate, r.vehicleDisplay, r.fuelAmount, r.fuelType, r.staffName];
     });
     autoTable(doc, { head: [pdfHeaders], body: bodyRows });
-    doc.save('vehicle-fuel.pdf');
+    doc.save('derivatet.pdf');
 };
 
 onMounted(() => {
@@ -219,7 +219,7 @@ onMounted(() => {
 }
 
 .filter-field--search {
-    min-width: 220px;
+    min-width: 286px;
 }
 
 .filter-field--vehicle {
@@ -227,8 +227,8 @@ onMounted(() => {
 }
 
 :deep(.filter-field--date) {
-    min-width: 195px;
-    max-width: 205px;
+    min-width: 206px;
+    max-width: 206px;
 }
 
 @media (max-width: 960px) {

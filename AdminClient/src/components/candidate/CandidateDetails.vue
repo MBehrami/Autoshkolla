@@ -12,7 +12,7 @@
             <!-- ─── Personal Info (visible to all roles) ─── -->
             <v-row>
                 <v-col cols="12" md="4">
-                    <v-text-field :model-value="candidate.serialNumber" label="Serial Number (Nr. Rendor)" variant="outlined" readonly></v-text-field>
+                    <v-text-field :model-value="candidate.serialNumber" label="Nr. Rendor" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4">
                     <v-text-field :model-value="candidate.firstName" label="Emri" variant="outlined" readonly></v-text-field>
@@ -29,7 +29,7 @@
                     <v-text-field :model-value="candidate.address" label="Komuna" variant="outlined" readonly></v-text-field>
                 </v-col>
                 <v-col cols="12" md="4">
-                    <v-text-field :model-value="candidate.vehicleType" label="Lloji i vetures" variant="outlined" readonly></v-text-field>
+                    <v-text-field :model-value="vehicleTypeLabel(candidate.vehicleType)" label="Lloji i vetures" variant="outlined" readonly></v-text-field>
                 </v-col>
             </v-row>
             <v-row>
@@ -62,7 +62,7 @@
                         <v-text-field :model-value="candidate.instructorName" label="Instruktori" variant="outlined" readonly></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.paymentMethod" label="Metoda e pagesës" variant="outlined" readonly></v-text-field>
+                        <v-text-field :model-value="paymentMethodLabel(candidate.paymentMethod)" label="Metoda e pagesës" variant="outlined" readonly></v-text-field>
                     </v-col>
                 </v-row>
                 <v-row>
@@ -87,7 +87,7 @@
 
                 <!-- ─── Installments (Admin only) ─── -->
                 <v-divider class="my-4"></v-divider>
-                <h3 class="mb-3">Këstet (Installments)</h3>
+                <h3 class="mb-3">Këstet</h3>
                 <v-table v-if="installments && installments.length > 0" density="comfortable" class="elevation-1 rounded mb-2">
                     <thead>
                         <tr>
@@ -137,7 +137,7 @@
             <!-- ─── Driving Sessions History (Admin only) ─── -->
             <template v-if="!isInstructor">
                 <v-divider class="my-4"></v-divider>
-                <h3 class="mb-3">Vozitjet (Driving Sessions) <span class="text-caption text-medium-emphasis">({{ drivingSessions.length }})</span></h3>
+                <h3 class="mb-3">Vozitjet <span class="text-caption text-medium-emphasis">({{ drivingSessions.length }})</span></h3>
                 <v-table v-if="drivingSessions.length > 0" density="comfortable" class="elevation-1 rounded mb-2">
                     <thead>
                         <tr>
@@ -172,7 +172,7 @@
 
                 <!-- ─── All Payments History (Admin only) ─── -->
                 <v-divider class="my-4"></v-divider>
-                <h3 class="mb-3">Historiku i pagesave (Payments)
+                <h3 class="mb-3">Historiku i pagesave
                     <span class="text-caption text-medium-emphasis">({{ payments.length }} pagesa, Total: {{ totalPayments }} &euro;)</span>
                 </h3>
                 <v-table v-if="payments.length > 0" density="comfortable" class="elevation-1 rounded mb-2">
@@ -189,7 +189,7 @@
                     <tbody>
                         <tr v-for="(p, idx) in payments" :key="idx">
                             <td>
-                                <v-chip :color="paymentTypeColor(p.type)" size="small" variant="tonal">{{ p.type }}</v-chip>
+                                <v-chip :color="paymentTypeColor(p.type)" size="small" variant="tonal">{{ paymentTypeLabel(p.type) }}</v-chip>
                             </td>
                             <td>{{ p.description }}</td>
                             <td class="text-green-darken-2 font-weight-medium">{{ p.amount }} &euro;</td>
@@ -226,7 +226,7 @@
                 <v-tooltip activator="parent" location="top">Së shpejti</v-tooltip>
             </v-btn>
             <v-spacer></v-spacer>
-            <v-btn variant="outlined" text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>
@@ -240,6 +240,7 @@ import { downloadCertificatePdf } from '@/utils/certificatePdf';
 import { storeToRefs } from 'pinia';
 import { ref, computed, onMounted, watch } from 'vue';
 import { formatDateForDisplay } from '@/utils/date';
+import { paymentMethodLabel, paymentTypeLabel, vehicleTypeLabel } from '@/utils/labels';
 
 const props = defineProps({
     candidateId: {
@@ -323,7 +324,7 @@ const loadCandidateDetails = () => {
             payments.value = response.data.payments || []
         })
         .catch(() => {
-            settingStore.toggleSnackbar({ status: true, msg: 'Error loading candidate details' })
+            settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të detajeve të kandidatit' })
         })
 }
 

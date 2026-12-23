@@ -62,37 +62,38 @@ const routes = [
     path: "/signIn",
     name: "SignIn",
     component: SignIn,
-    meta: { title: "Sign In", public: true },
+    meta: { title: "Kyçja", public: true },
   },
-  { path: "/dashboard", name: "Dashboard", component: Dashboard },
+  { path: "/dashboard", name: "Dashboard", component: Dashboard, meta: { title: "Paneli" } },
   {
     path: "/password-change",
     name: "PasswordChange",
     component: PasswordChange,
+    meta: { title: "Fjalëkalimi" },
   },
-  { path: "/profile", name: "Profile", component: Profile },
+  { path: "/profile", name: "Profile", component: Profile, meta: { title: "Profili" } },
 
   // ─── System pages (SuperAdmin only) ───
-  { path: "/settings", name: "AppSettings", component: AppSettings, meta: { superAdminOnly: true } },
-  { path: "/error-log", name: "ErrorLog", component: ErrorLog, meta: { superAdminOnly: true } },
-  { path: "/browse-log", name: "BrowseLog", component: BrowseLog, meta: { superAdminOnly: true } },
-  { path: "/menu", name: "Menus", component: Menus, meta: { superAdminOnly: true } },
-  { path: "/menu-group", name: "MenuGroup", component: MenuGroup, meta: { superAdminOnly: true } },
-  { path: "/users", name: "Users", component: Users, meta: { superAdminOnly: true } },
-  { path: "/user-role", name: "UserRole", component: UserRole, meta: { superAdminOnly: true } },
+  { path: "/settings", name: "AppSettings", component: AppSettings, meta: { title: "Cilësimet", superAdminOnly: true } },
+  { path: "/error-log", name: "ErrorLog", component: ErrorLog, meta: { title: "Regjistri i Gabimeve", superAdminOnly: true } },
+  { path: "/browse-log", name: "BrowseLog", component: BrowseLog, meta: { title: "Regjistri i Shfletimit", superAdminOnly: true } },
+  { path: "/menu", name: "Menus", component: Menus, meta: { title: "Menytë", superAdminOnly: true } },
+  { path: "/menu-group", name: "MenuGroup", component: MenuGroup, meta: { title: "Grupet e Menyve", superAdminOnly: true } },
+  { path: "/users", name: "Users", component: Users, meta: { title: "Përdoruesit", superAdminOnly: true } },
+  { path: "/user-role", name: "UserRole", component: UserRole, meta: { title: "Rolet e Përdoruesit", superAdminOnly: true } },
 
   // ─── Admin + SuperAdmin pages ───
   {
     path: "/driving-sessions",
     name: "DrivingSessions",
     component: DrivingSessions,
-    meta: { adminOnly: true },
+    meta: { title: "Vozitjet", adminOnly: true },
   },
   {
     path: "/daily-report",
     name: "DailyReport",
     component: DailyReport,
-    meta: { adminOnly: true },
+    meta: { title: "Raporti Ditor", adminOnly: true },
   },
 
   // ─── E-Testimi Management (Admin + SuperAdmin) ───
@@ -100,13 +101,13 @@ const routes = [
     path: "/etestimi/candidate-accounts",
     name: "CandidateAccounts",
     component: CandidateAccounts,
-    meta: { adminOnly: true },
+    meta: { title: "Llogaritë e Kandidatëve", adminOnly: true },
   },
   {
     path: "/etestimi/exams",
     name: "ExamManagement",
     component: ExamManagement,
-    meta: { adminOnly: true },
+    meta: { title: "Menaxhimi i Testimeve", adminOnly: true },
   },
 
   // ─── Additional Lessons (Admin + SuperAdmin) ───
@@ -114,27 +115,27 @@ const routes = [
     path: "/additional-lessons",
     name: "AdditionalLessons",
     component: AdditionalLessons,
-    meta: { adminOnly: true },
+    meta: { title: "Orë Shtesë", adminOnly: true },
   },
 
   // ─── General pages ───
-  { path: "/errors", name: "OtherError", component: OtherError, meta: { public: true } },
-  { path: "/access-denied", name: "AccessDenied", component: AccessDenied },
-  { path: "/candidates", name: "Candidates", component: Candidates },
-  { path: "/candidates/:id", name: "CandidateView", component: CandidateView, props: true },
-  { path: "/candidates/:id/edit", name: "CandidateEdit", component: CandidateEdit, props: true },
-  { path: "/instructors", name: "Instructors", component: Instructors, meta: { adminOnly: true } },
-  { path: "/vehicles", name: "Vehicles", component: Vehicles, meta: { adminOnly: true } },
-  { path: "/vehicle-fuel", name: "VehicleFuel", component: VehicleFuel },
-  { path: "/vehicle-services", name: "VehicleServices", component: VehicleServices, meta: { adminOnly: true } },
-  { path: "/schedules", name: "Schedules", component: Schedules },
+  { path: "/errors", name: "OtherError", component: OtherError, meta: { title: "Gabim", public: true } },
+  { path: "/access-denied", name: "AccessDenied", component: AccessDenied, meta: { title: "Qasja u refuzua" } },
+  { path: "/candidates", name: "Candidates", component: Candidates, meta: { title: "Kandidatët" } },
+  { path: "/candidates/:id", name: "CandidateView", component: CandidateView, props: true, meta: { title: "Detajet e kandidatit" } },
+  { path: "/candidates/:id/edit", name: "CandidateEdit", component: CandidateEdit, props: true, meta: { title: "Ndrysho kandidatin" } },
+  { path: "/instructors", name: "Instructors", component: Instructors, meta: { title: "Instruktorët", adminOnly: true } },
+  { path: "/vehicles", name: "Vehicles", component: Vehicles, meta: { title: "Automjetet", adminOnly: true } },
+  { path: "/vehicle-fuel", name: "VehicleFuel", component: VehicleFuel, meta: { title: "Derivatet e Automjeteve" } },
+  { path: "/vehicle-services", name: "VehicleServices", component: VehicleServices, meta: { title: "Serviset e Automjeteve", adminOnly: true } },
+  { path: "/schedules", name: "Schedules", component: Schedules, meta: { title: "Oraret" } },
   {
     path: "/password-reset/:token",
     name: "ResetPassword",
     component: ResetPassword,
-    meta: { public: true },
+    meta: { title: "Rivendos fjalëkalimin", public: true },
   },
-  { path: "/:pathMatch(.*)*", name: "NotFound", component: NotFound },
+  { path: "/:pathMatch(.*)*", name: "NotFound", component: NotFound, meta: { title: "Faqja nuk u gjet" } },
 ];
 
 const router = createRouter({
@@ -181,7 +182,7 @@ router.afterEach((to, from, failure) => {
 
   // Page title: use site title from settings or fall back to default
   const siteTitle = settings?.siteTitle || "Autoshkolla Linda";
-  document.title = `${siteTitle} - ${to.name}`;
+  document.title = `${siteTitle} - ${to.meta.title}`;
 
   // Dynamic favicon: update to API-uploaded favicon when available, else keep static
   const faviconEl = document.getElementById("favicon");

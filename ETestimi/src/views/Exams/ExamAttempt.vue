@@ -98,7 +98,7 @@
             <div class="lg:col-span-4">
               <img
                 :src="currentQuestion.image || DEFAULT_QUESTION_IMAGE"
-                :alt="`Question ${currentQuestionIndex + 1}`"
+                :alt="`Pyetja ${currentQuestionIndex + 1}`"
                 class="h-60 w-full rounded-lg object-cover"
               />
             </div>
@@ -203,7 +203,7 @@
 
               <img
                 :src="reviewItem.question.image || DEFAULT_QUESTION_IMAGE"
-                :alt="`Review question ${index + 1}`"
+                :alt="`Pyetja ${index + 1}`"
                 class="mb-3 h-32 w-32 rounded-lg object-cover sm:h-36 sm:w-36"
               />
 

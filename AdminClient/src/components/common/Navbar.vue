@@ -3,14 +3,12 @@
     <v-navigation-drawer v-model="drawer" class="sidebar" :width="smAndDown ? 260 : 260" elevation="0">
         <!-- Brand -->
         <div class="sidebar-brand">
-            <v-img src="/linda_logo.png" max-width="110" max-height="48" contain class="sidebar-brand-logo"></v-img>
+            <v-img src="/linda_logo.png" max-width="110" max-height="48" class="sidebar-brand-logo"></v-img>
         </div>
 
         <!-- Profile -->
         <div class="sidebar-profile">
-            <v-avatar size="40" class="sidebar-profile-avatar">
-                <v-img :src="profileImage"></v-img>
-            </v-avatar>
+            <v-avatar size="40" color="grey-lighten-2" icon="mdi-account" :image="profileImage" class="sidebar-profile-avatar"></v-avatar>
             <div class="sidebar-profile-info">
                 <div class="sidebar-profile-name">{{ profileInfo.obj.fullName }}</div>
                 <div class="sidebar-profile-role">{{ profileInfo.obj.roleName }}</div>
@@ -102,12 +100,10 @@
 
             <div class="topbar-separator"></div>
 
-            <v-menu offset-y transition="slide-y-transition">
+            <v-menu transition="slide-y-transition">
                 <template v-slot:activator="{ props: menuProps }">
                     <v-btn variant="text" class="topbar-profile-btn text-none" v-bind="menuProps">
-                        <v-avatar size="32" class="mr-2">
-                            <v-img :src="profileImage"></v-img>
-                        </v-avatar>
+                        <v-avatar size="32" color="grey-lighten-2" icon="mdi-account" :image="profileImage" class="mr-2"></v-avatar>
                         <span class="topbar-profile-name d-none d-sm-inline">{{ profileInfo.obj.fullName }}</span>
                         <v-icon size="18" class="ml-1">mdi-chevron-down</v-icon>
                     </v-btn>
@@ -152,9 +148,7 @@
     <v-dialog v-model="dialogLock" max-width="380" persistent>
         <v-card rounded="xl" class="pa-2">
             <v-card-text class="text-center pt-6">
-                <v-avatar size="64" class="mb-4">
-                    <v-img :src="profileImage"></v-img>
-                </v-avatar>
+                <v-avatar size="64" color="grey-lighten-2" icon="mdi-account" :image="profileImage" class="mb-4"></v-avatar>
                 <div class="text-h6 font-weight-bold mb-4">{{ profileInfo.obj.fullName }}</div>
                 <v-form v-model="valid" @submit.prevent="lockOpen">
                     <v-text-field
@@ -177,7 +171,6 @@
 </template>
 
 <script setup>
-import defaultImg from '@/assets/pp2.png'
 import { useRouter } from 'vue-router';
 import { useUserStore } from '@/store/UserStore';
 import { useMenuStore } from '@/store/MenuStore';
@@ -199,8 +192,8 @@ const menuStore = useMenuStore()
 const settingStore = useSettingStore()
 const valid = ref(false)
 const passwordRules = [
-    (v) => !!v || 'Password is required',
-    (v) => (v && v.length >= 6) || 'Password must be more than 6 characters',
+    (v) => !!v || 'Fjalëkalimi është i detyrueshëm',
+    (v) => (v && v.length >= 6) || 'Fjalëkalimi duhet të ketë të paktën 6 karaktere',
 ]
 const signInForm = ref({
     email: '',
@@ -251,7 +244,7 @@ const toggleFullScreen = () => {
 }
 
 const profileImage = computed(() => {
-    return profileInfo.obj.imagePath == null ? defaultImg : import.meta.env.VITE_API_URL + profileInfo.obj.imagePath
+    return userStore.profileImagePath ? import.meta.env.VITE_API_URL + userStore.profileImagePath : undefined
 })
 
 // ─── Build sidebar menu ───
@@ -273,7 +266,7 @@ const buildMenu = (apiItems) => {
         const hasTitle = (title) => items.some(m => m.title === title)
 
         if (!has('/dashboard')) {
-            items = [{ id: 1, title: 'Dashboard', icon: 'mdi-view-dashboard', route: '/dashboard', order: 0, childItems: [] }, ...items]
+            items = [{ id: 1, title: 'Paneli', icon: 'mdi-view-dashboard', route: '/dashboard', order: 0, childItems: [] }, ...items]
         }
         if (!has('/candidates') || !has('/driving-sessions') || !has('/additional-lessons')) {
             items = items.filter(m => (m.route || '').toLowerCase() !== '/candidates' && (m.route || '').toLowerCase() !== '/additional-lessons')
@@ -290,7 +283,7 @@ const buildMenu = (apiItems) => {
             items.push({ id: 16, title: 'Oraret', icon: 'mdi-calendar-clock', route: '/schedules', order: 7, childItems: [] })
         }
         if (!has('/instructors')) {
-            items.push({ id: 15, title: 'Instructors', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] })
+            items.push({ id: 15, title: 'Instruktorët', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] })
         }
         if (!hasTitle('Automjetet') && !hasTitle('Vehicles')) {
             items.push({
@@ -312,15 +305,15 @@ const buildMenu = (apiItems) => {
         }
         if (!has('/users')) {
             items.push({
-                id: 50, title: 'System', icon: 'mdi-cog', route: '', order: 20,
+                id: 50, title: 'Sistemi', icon: 'mdi-cog', route: '', order: 20,
                 childItems: [
-                    { id: 51, title: 'Users', icon: 'mdi-account-multiple', route: '/users' },
-                    { id: 52, title: 'User Roles', icon: 'mdi-shield-account', route: '/user-role' },
-                    { id: 53, title: 'Menus', icon: 'mdi-menu', route: '/menu' },
-                    { id: 54, title: 'Menu Groups', icon: 'mdi-format-list-group', route: '/menu-group' },
-                    { id: 55, title: 'Settings', icon: 'mdi-cog-outline', route: '/settings' },
-                    { id: 56, title: 'Error Log', icon: 'mdi-alert-circle-outline', route: '/error-log' },
-                    { id: 57, title: 'Browse Log', icon: 'mdi-history', route: '/browse-log' }
+                    { id: 51, title: 'Përdoruesit', icon: 'mdi-account-multiple', route: '/users' },
+                    { id: 52, title: 'Rolet e Përdoruesit', icon: 'mdi-shield-account', route: '/user-role' },
+                    { id: 53, title: 'Menytë', icon: 'mdi-menu', route: '/menu' },
+                    { id: 54, title: 'Grupet e Menyve', icon: 'mdi-format-list-group', route: '/menu-group' },
+                    { id: 55, title: 'Cilësimet', icon: 'mdi-cog-outline', route: '/settings' },
+                    { id: 56, title: 'Regjistri i Gabimeve', icon: 'mdi-alert-circle-outline', route: '/error-log' },
+                    { id: 57, title: 'Regjistri i Shfletimit', icon: 'mdi-history', route: '/browse-log' }
                 ]
             })
         }
@@ -354,7 +347,7 @@ const buildMenu = (apiItems) => {
             items.push({ id: 16, title: 'Oraret', icon: 'mdi-calendar-clock', route: '/schedules', order: 7, childItems: [] })
         }
         if (!has('/instructors')) {
-            items.push({ id: 15, title: 'Instructors', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] })
+            items.push({ id: 15, title: 'Instruktorët', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] })
         }
         if (!hasTitle('Automjetet') && !hasTitle('Vehicles')) {
             items.push({
@@ -411,7 +404,7 @@ const getFallbackMenu = () => {
                 { id: 143, title: 'Orë Shtesë', icon: 'mdi-book-plus-multiple', route: '/additional-lessons' },
                 { id: 142, title: 'Vozitjet', icon: 'mdi-car-clock', route: '/driving-sessions' }
             ]},
-            { id: 15, title: 'Instructors', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] },
+            { id: 15, title: 'Instruktorët', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] },
             { id: 20, title: 'Automjetet', icon: 'mdi-car', route: '', order: 10, childItems: [
                 { id: 21, title: 'Lista e Automjeteve', icon: 'mdi-car-side', route: '/vehicles' },
                 { id: 22, title: 'Derivatet e Automjeteve', icon: 'mdi-gas-station', route: '/vehicle-fuel' },
@@ -420,14 +413,14 @@ const getFallbackMenu = () => {
             { id: 30, title: 'Raportet', icon: 'mdi-chart-box', route: '', order: 11, childItems: [
                 { id: 31, title: 'Raporti Ditor', icon: 'mdi-file-document-outline', route: '/daily-report' }
             ]},
-            { id: 50, title: 'System', icon: 'mdi-cog', route: '', order: 20, childItems: [
-                { id: 51, title: 'Users', icon: 'mdi-account-multiple', route: '/users' },
-                { id: 52, title: 'User Roles', icon: 'mdi-shield-account', route: '/user-role' },
-                { id: 53, title: 'Menus', icon: 'mdi-menu', route: '/menu' },
-                { id: 54, title: 'Menu Groups', icon: 'mdi-format-list-group', route: '/menu-group' },
-                { id: 55, title: 'Settings', icon: 'mdi-cog-outline', route: '/settings' },
-                { id: 56, title: 'Error Log', icon: 'mdi-alert-circle-outline', route: '/error-log' },
-                { id: 57, title: 'Browse Log', icon: 'mdi-history', route: '/browse-log' }
+            { id: 50, title: 'Sistemi', icon: 'mdi-cog', route: '', order: 20, childItems: [
+                { id: 51, title: 'Përdoruesit', icon: 'mdi-account-multiple', route: '/users' },
+                { id: 52, title: 'Rolet e Përdoruesit', icon: 'mdi-shield-account', route: '/user-role' },
+                { id: 53, title: 'Menytë', icon: 'mdi-menu', route: '/menu' },
+                { id: 54, title: 'Grupet e Menyve', icon: 'mdi-format-list-group', route: '/menu-group' },
+                { id: 55, title: 'Cilësimet', icon: 'mdi-cog-outline', route: '/settings' },
+                { id: 56, title: 'Regjistri i Gabimeve', icon: 'mdi-alert-circle-outline', route: '/error-log' },
+                { id: 57, title: 'Regjistri i Shfletimit', icon: 'mdi-history', route: '/browse-log' }
             ]}
         ]
     } else if (isAdmin) {
@@ -438,7 +431,7 @@ const getFallbackMenu = () => {
                 { id: 143, title: 'Orë Shtesë', icon: 'mdi-book-plus-multiple', route: '/additional-lessons' },
                 { id: 142, title: 'Vozitjet', icon: 'mdi-car-clock', route: '/driving-sessions' }
             ]},
-            { id: 15, title: 'Instructors', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] },
+            { id: 15, title: 'Instruktorët', icon: 'mdi-account-tie', route: '/instructors', order: 9, childItems: [] },
             { id: 20, title: 'Automjetet', icon: 'mdi-car', route: '', order: 10, childItems: [
                 { id: 21, title: 'Lista e Automjeteve', icon: 'mdi-car-side', route: '/vehicles' },
                 { id: 22, title: 'Derivatet e Automjeteve', icon: 'mdi-gas-station', route: '/vehicle-fuel' },

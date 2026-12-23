@@ -9,15 +9,15 @@
             <v-form v-model="valid" ref="formRef" @submit.prevent="save">
 
                 <!-- Candidate lookup toggle -->
-                <v-row density="compact" class="mb-2">
+                <v-row class="form-row mb-2">
                     <v-col cols="12">
-                        <v-switch v-model="isExistingCandidate" color="primary" density="compact"
+                        <v-switch v-model="isExistingCandidate" density="compact"
                             label="A është kandidat i regjistruar?" hide-details class="mt-0"></v-switch>
                     </v-col>
                 </v-row>
 
                 <!-- Candidate autocomplete (shown when toggle is on) -->
-                <v-row v-if="isExistingCandidate" density="compact" class="mb-2">
+                <v-row v-if="isExistingCandidate" class="form-row mb-2">
                     <v-col cols="12">
                         <v-autocomplete v-model="selectedCandidate" :items="candidateSearchResults"
                             :loading="candidateSearchLoading" item-value="candidateId"
@@ -43,7 +43,7 @@
 
                 <!-- Personal info -->
                 <h3 class="form-section-title">Të dhënat personale</h3>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12" md="4">
                         <v-text-field v-model="form.firstName" label="Emri" :rules="[rules.required]"
                             variant="outlined" clearable required></v-text-field>
@@ -57,7 +57,7 @@
                             variant="outlined" clearable></v-text-field>
                     </v-col>
                 </v-row>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12" md="4">
                         <v-text-field v-model="form.contactNumber" label="Numri i kontaktit"
                             :rules="[rules.required]" variant="outlined" clearable required></v-text-field>
@@ -66,7 +66,7 @@
 
                 <!-- Category, instructor, vehicle -->
                 <h3 class="form-section-title">Të dhënat tjera</h3>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12" md="4">
                         <v-select v-model="categorySelect" :items="categories" item-title="categoryName"
                             item-value="categoryId" label="Kategoria" :rules="[rules.required]"
@@ -78,13 +78,13 @@
                             return-object clearable></v-select>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-select v-model="form.vehicleType" :items="['Manual', 'Automatic']"
+                        <v-select v-model="form.vehicleType" :items="vehicleTypeItems"
                             label="Lloji i vetures" variant="outlined" clearable></v-select>
                     </v-col>
                 </v-row>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12" md="4">
-                        <v-select v-model="form.paymentMethod" :items="['Bank', 'Cash']"
+                        <v-select v-model="form.paymentMethod" :items="paymentMethodItems"
                             label="Metoda e pagesës" variant="outlined" clearable></v-select>
                     </v-col>
                     <v-col cols="12" md="4">
@@ -141,7 +141,7 @@
 
                 <!-- Notes -->
                 <h3 class="form-section-title">Shënime</h3>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12">
                         <v-textarea v-model="form.additionalNotes" label="Shënime shtesë"
                             variant="outlined" rows="3" clearable></v-textarea>
@@ -154,7 +154,7 @@
             <v-spacer></v-spacer>
             <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
             <v-btn variant="elevated" :disabled="!valid || !!installmentError" :loading="store.loading"
-                :text="isEdit ? 'Ruaj' : 'Regjistro'" color="grey-darken-4" class="text-capitalize" @click="save"></v-btn>
+                text="Ruaj" color="primary" class="text-capitalize" @click="save"></v-btn>
         </v-card-actions>
     </v-card>
 </template>
@@ -165,6 +165,7 @@ import { useCandidateStore } from '@/store/CandidateStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { ref, watch, nextTick } from 'vue';
 import DateInput from '@/components/common/DateInput.vue';
+import { paymentMethodItems, vehicleTypeItems } from '@/utils/labels';
 
 const props = defineProps({
     modelValue: Boolean,

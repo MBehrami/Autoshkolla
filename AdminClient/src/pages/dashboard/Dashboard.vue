@@ -2,7 +2,7 @@
     <div class="page-container">
         <!-- Page Header -->
         <div class="page-header">
-            <div class="page-title">Dashboard</div>
+            <div class="page-title">Paneli</div>
             <div class="page-subtitle">Mirë se vini! Këtu keni një pasqyrë të shpejtë të aktivitetit.</div>
         </div>
 
@@ -161,6 +161,7 @@ import { useUserStore } from '@/store/UserStore';
 import { useScheduleStore } from '@/store/ScheduleStore';
 import { useSettingStore } from '@/store/SettingStore';
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { formatLongDate } from '@/utils/date';
 import TodayCalendar from './TodayCalendar.vue';
 
 const userStore = useUserStore()
@@ -186,12 +187,7 @@ const isInstructor = computed(() => {
     return profileRole === 'Instructor'
 })
 
-const todayDate = new Date().toLocaleDateString('sq-AL', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-})
+const todayDate = formatLongDate(new Date())
 
 // ─────────────────────────────────────────────────────────────
 //  Today's calendars (driving sessions + instructor schedule)
@@ -251,7 +247,7 @@ function vehicleLabel(ev) {
 
 // Driving sessions: instructors only see a blocked slot (no candidate details)
 function drivingTitle(ev) {
-    if (isInstructor.value) return vehicleLabel(ev) || 'Booked / Exam Slot'
+    if (isInstructor.value) return vehicleLabel(ev) || 'Në përdorim / Vozitje'
     return ev.candidateName || 'Vozitje'
 }
 function drivingSub(ev) {

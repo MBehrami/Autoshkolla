@@ -233,7 +233,7 @@ namespace AdminApi.Controllers
                         await DailyReportsController.CreateAutoEntry(
                             _context, reportDate, "Income", candidateFullName,
                              candidate.DocWithdrawalAmount.Value,
-                            "Terheqja e Dokumentave (Document Withdrawal)",
+                            "Terheqja e Dokumentave",
                             "CandidateDocWithdrawal", candidate.CandidateId, candidate.AddedBy);
                     }
                     catch (Exception autoEx) { _logger.LogWarning(autoEx, "Auto daily report (DocWithdrawal) failed"); }
@@ -249,7 +249,7 @@ namespace AdminApi.Controllers
                         await DailyReportsController.CreateAutoEntry(
                             _context, reportDate, "Income", candidateFullName,
                             candidate.DrivingPaymentAmount.Value,
-                            "Pagesa e Vozitjes (Driving Payment)",
+                            "Pagesa e Vozitjes",
                             "CandidateDrivingPayment", candidate.CandidateId, candidate.AddedBy);
                     }
                     catch (Exception autoEx) { _logger.LogWarning(autoEx, "Auto daily report (DrivingPayment) failed"); }
@@ -283,7 +283,7 @@ namespace AdminApi.Controllers
                                 "Income",
                                 candidate.FirstName + " " + candidate.LastName,
                                 installment.Amount,
-                                $"Candidate installment #{installment.InstallmentNumber} - {request.PaymentMethod ?? "Cash"}",
+                                $"Kësti #{installment.InstallmentNumber} i kandidatit - {(request.PaymentMethod == "Bank" ? "Bankë" : "Para në dorë")}",
                                 "CandidateInstallment",
                                 candidateInstallment.InstallmentId,
                                 candidate.AddedBy
@@ -649,7 +649,7 @@ namespace AdminApi.Controllers
                     payments.Add(new
                     {
                         type = "Registration Installment",
-                        description = $"Installment #{inst.InstallmentNumber}",
+                        description = $"Kësti #{inst.InstallmentNumber}",
                         amount = inst.Amount,
                         date = inst.InstallmentDate,
                         status = (string?)null,
@@ -699,7 +699,7 @@ namespace AdminApi.Controllers
                         payments.Add(new
                         {
                             type = "Driving Session",
-                            description = $"Session {ds.DrivingDate ?? "TBD"} {ds.DrivingTime ?? ""} – {ds.vehiclePlate}",
+                            description = $"Vozitja {ds.DrivingDate ?? "pa datë"} {ds.DrivingTime ?? ""} – {ds.vehiclePlate}",
                             amount = ds.PaymentAmount,
                             date = ds.PaymentDate ?? ds.DrivingDate ?? "",
                             status = ds.Status,
@@ -982,7 +982,7 @@ namespace AdminApi.Controllers
                         await DailyReportsController.CreateAutoEntry(
                             _context, rptDate, "Income", fullName,
                             newDocAmt - prevDocAmt,
-                            "Terheqja e Dokumentave (Document Withdrawal)",
+                            "Terheqja e Dokumentave",
                             "CandidateDocWithdrawal", existingCandidate.CandidateId, currentUserId);
                     }
                     catch (Exception autoEx) { _logger.LogWarning(autoEx, "Auto daily report (DocWithdrawal update) failed"); }
@@ -1000,7 +1000,7 @@ namespace AdminApi.Controllers
                         await DailyReportsController.CreateAutoEntry(
                             _context, rptDate, "Income", fullName,
                             newDrvAmt - prevDrvAmt,
-                            "Pagesa e Vozitjes (Driving Payment)",
+                            "Pagesa e Vozitjes",
                             "CandidateDrivingPayment", existingCandidate.CandidateId, currentUserId);
                     }
                     catch (Exception autoEx) { _logger.LogWarning(autoEx, "Auto daily report (DrivingPayment update) failed"); }

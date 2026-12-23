@@ -254,8 +254,8 @@ namespace AdminApi.Controllers
 
                 await _context.SaveChangesAsync();
 
-                var label = vehicle.IsActive ? "activated" : "deactivated";
-                return Ok(new Confirmation { Status = "success", ResponseMsg = $"Vehicle {label} successfully" });
+                var label = vehicle.IsActive ? "aktivizua" : "çaktivizua";
+                return Ok(new Confirmation { Status = "success", ResponseMsg = $"Automjeti u {label} me sukses" });
             }
             catch (Exception ex)
             {

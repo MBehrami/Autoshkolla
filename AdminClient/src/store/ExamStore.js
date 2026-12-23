@@ -85,7 +85,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -107,7 +107,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -128,7 +128,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -169,7 +169,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -192,7 +192,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -213,7 +213,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -254,7 +254,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -277,7 +277,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }
@@ -298,7 +298,7 @@ export const useExamStore = defineStore("examStore", {
             this.loading = false;
             // Check if the response indicates an error
             if (response.data?.status === 'error') {
-              reject(new Error(response.data?.responseMsg || 'Unknown error'));
+              reject(new Error(response.data?.responseMsg || 'Gabim i panjohur'));
             } else {
               resolve(response);
             }

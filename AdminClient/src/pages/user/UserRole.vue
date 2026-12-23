@@ -9,8 +9,8 @@
                     <div class="roles-actions-wrap">
                         <div class="roles-export-group">
                             <v-btn class="roles-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
-                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                                    name="role_excel.xlsx">Excel</download-excel>
+                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                                    name="rolet.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="roles-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -27,33 +27,32 @@
                                             <v-row>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="roleForm.roleName" label="Emri"
-                                                        :rules="[rules.required]" variant="underlined" clearable
+                                                        :rules="[rules.required]" variant="outlined" clearable
                                                         required>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="roleForm.roleDesc" label="Përshkrimi"
-                                                        variant="underlined" clearable>
+                                                        variant="outlined" clearable>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-select v-model="menuGroupSelect" :items="itemsMenuGroup"
                                                         item-title="menuGroupName" item-value="menuGroupID"
-                                                        label="Grupi i Menueve" variant="underlined"
+                                                        label="Grupi i Menueve" variant="outlined"
                                                         :rules="[rules.required]" return-object clearable required>
                                                     </v-select>
                                                 </v-col>
                                             </v-row>
                                         </v-card-text>
                                         <v-card-actions>
-                                            <v-row class="justify-end">
-                                                <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
-                                                    @click="isActive.value = false">
-                                                </v-btn>
-                                                <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
-                                                    color="grey-darken-4" class="text-capitalize">
-                                                </v-btn>
-                                            </v-row>
+                                            <v-spacer></v-spacer>
+                                            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
+                                                @click="isActive.value = false">
+                                            </v-btn>
+                                            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
+                                                color="primary" class="text-capitalize">
+                                            </v-btn>
                                         </v-card-actions>
                                     </v-form>
                                 </v-card>
@@ -63,12 +62,11 @@
                             <v-card>
                                 <v-card-title class="text-wrap">A jeni i sigurt që dëshironi të fshini këtë element?</v-card-title>
                                 <v-card-actions>
-                                    <v-row class="pr-4 justify-end">
-                                        <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
-                                        </v-btn>
-                                        <v-btn variant="elevated" :loading="loading" text="Fshi" color="grey-darken-4" class="text-capitalize" @click="deleteConform">
-                                        </v-btn>
-                                    </v-row>
+                                    <v-spacer></v-spacer>
+                                    <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
+                                    </v-btn>
+                                    <v-btn variant="elevated" :loading="loading" text="Fshi" color="error" class="text-capitalize" @click="deleteConform">
+                                    </v-btn>
                                 </v-card-actions>
                             </v-card>
                         </v-dialog>
@@ -147,7 +145,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: items.value.map((row) => [row.userRoleId, row.roleName, row.roleDesc, row.menuGroupName])
     })
-    doc.save('role.pdf')
+    doc.save('rolet.pdf')
 }
 
 //initialize role

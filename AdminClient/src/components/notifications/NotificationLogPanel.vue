@@ -2,13 +2,13 @@
     <div>
         <v-row density="compact">
             <v-col cols="12" md="3" sm="6">
-                <v-select v-model="filters.status" :items="statusItems" label="Statusi" variant="underlined" clearable></v-select>
+                <v-select v-model="filters.status" :items="statusItems" label="Statusi" variant="outlined" clearable></v-select>
             </v-col>
             <v-col cols="12" md="3" sm="6">
-                <v-select v-model="filters.channel" :items="['Email', 'InApp']" label="Kanali" variant="underlined" clearable></v-select>
+                <v-select v-model="filters.channel" :items="channelItems" label="Kanali" variant="outlined" clearable></v-select>
             </v-col>
             <v-col cols="12" md="4" sm="6">
-                <v-text-field v-model="filters.search" label="Kërko (email / subjekt)" variant="underlined" clearable
+                <v-text-field v-model="filters.search" label="Kërko (email / subjekt)" variant="outlined" clearable
                     prepend-inner-icon="mdi-magnify"></v-text-field>
             </v-col>
             <v-col cols="12" md="2" sm="6" class="d-flex align-center">
@@ -21,6 +21,7 @@
             <template #item.status="{ item }">
                 <v-chip size="small" :color="statusColors[item.status]">{{ statusLabels[item.status] }}</v-chip>
             </template>
+            <template #item.channel="{ item }">{{ channelLabels[item.channel] }}</template>
             <template #item.createdAt="{ item }">{{ format(item.createdAt) }}</template>
             <template #item.sentAt="{ item }">{{ format(item.sentAt) }}</template>
             <template #item.lastError="{ item }">
@@ -47,8 +48,9 @@
 
 <script setup>
 import { ref, watch } from 'vue'
-import { fromUtc, statusColors, statusLabels, useNotificationStore } from '@/store/NotificationStore'
+import { channelLabels, fromUtc, statusColors, statusLabels, useNotificationStore } from '@/store/NotificationStore'
 import { useSettingStore } from '@/store/SettingStore'
+import { formatDateTimeForDisplay } from '@/utils/date'
 
 const store = useNotificationStore()
 const settingStore = useSettingStore()
@@ -64,6 +66,7 @@ const headers = [
     { title: 'Gabimi', key: 'lastError', sortable: false },
     { title: '', key: 'actions', sortable: false, align: 'end' },
 ]
+const channelItems = Object.entries(channelLabels).map(([value, title]) => ({ title, value }))
 const statusItems = statusLabels.map((title, value) => ({ title, value }))
 const filters = ref({ status: null, channel: null, search: '' })
 const items = ref([])
@@ -74,7 +77,7 @@ const loading = ref(false)
 const dialog = ref(false)
 const body = ref({ subject: '', body: '' })
 
-const format = (v) => fromUtc(v)?.toLocaleString('sq-AL', { dateStyle: 'short', timeStyle: 'short' }) ?? ''
+const format = (v) => formatDateTimeForDisplay(fromUtc(v))
 
 const load = async () => {
     loading.value = true

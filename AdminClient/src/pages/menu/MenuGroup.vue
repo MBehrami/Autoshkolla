@@ -10,7 +10,7 @@
                         <div class="menu-group-export-group">
                             <v-btn class="menu-group-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
                                 <download-excel :data="itemsMenuGroup" :fields="headersExcel" type="xlsx"
-                                    worksheet="all-data" name="menu_group_excel.xlsx">Excel</download-excel>
+                                    worksheet="Të dhënat" name="grupet-e-menyve.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="menu-group-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -28,20 +28,19 @@
                                                 <v-col cols="12">
                                                     <v-text-field v-model="menuGroupForm.menuGroupName"
                                                         label="Grupi i Menueve" :rules="[rules.required, rules.lengthChk]"
-                                                        variant="underlined" clearable required>
+                                                        variant="outlined" clearable required>
                                                     </v-text-field>
                                                 </v-col>
                                             </v-row>
                                         </v-card-text>
                                         <v-card-actions>
-                                            <v-row class="justify-end">
-                                                <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
-                                                    @click="isActive.value = false">
-                                                </v-btn>
-                                                <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
-                                                    color="grey-darken-4" class="text-capitalize">
-                                                </v-btn>
-                                            </v-row>
+                                            <v-spacer></v-spacer>
+                                            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
+                                                @click="isActive.value = false">
+                                            </v-btn>
+                                            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
+                                                color="primary" class="text-capitalize">
+                                            </v-btn>
                                         </v-card-actions>
                                     </v-form>
                                 </v-card>
@@ -51,12 +50,11 @@
                             <v-card>
                                 <v-card-title class="text-wrap">A jeni i sigurt që dëshironi të fshini këtë të dhënë ?</v-card-title>
                                 <v-card-actions>
-                                    <v-row class="pr-4 justify-end">
-                                        <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
-                                        </v-btn>
-                                        <v-btn variant="elevated" :loading="loading" text="Fshi" color="grey-darken-4" class="text-capitalize" @click="deleteConform">
-                                        </v-btn>
-                                    </v-row>
+                                    <v-spacer></v-spacer>
+                                    <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
+                                    </v-btn>
+                                    <v-btn variant="elevated" :loading="loading" text="Fshi" color="error" class="text-capitalize" @click="deleteConform">
+                                    </v-btn>
                                 </v-card-actions>
                             </v-card>
                         </v-dialog>
@@ -154,7 +152,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: itemsMenuGroup.value.map((row) => [row.menuGroupID, row.menuGroupName])
     })
-    doc.save('menu_group.pdf')
+    doc.save('grupet-e-menyve.pdf')
 }
 
 //menu assign open

@@ -58,7 +58,7 @@
                         <div class="export-group">
                             <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
                                 <download-excel :data="sessions" :fields="headersExcel" type="xlsx"
-                                    worksheet="all-data" name="driving-sessions.xlsx">Excel</download-excel>
+                                    worksheet="Të dhënat" name="vozitjet.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -244,7 +244,6 @@
                                 <v-switch
                                     v-model="manualEntry"
                                     label="Kandidati nuk gjendet? Shkruaj manualisht"
-                                    color="primary"
                                     density="compact"
                                     hide-details
                                     class="mb-2"
@@ -283,7 +282,7 @@
                                     label="Automjeti *"
                                     variant="outlined"
                                     density="compact"
-                                    :rules="[v => !!v || 'Required']"
+                                    :rules="[v => !!v || 'E detyrueshme']"
                                     prepend-inner-icon="mdi-car"
                                 ></v-select>
                             </v-col>
@@ -421,7 +420,7 @@
                     <v-spacer></v-spacer>
                     <v-btn variant="outlined" @click="editDialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="editSaving" @click="saveEdit">
-                        Ndrysho
+                        Ruaj
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -434,7 +433,7 @@
                 <v-card-text>Jeni të sigurt që dëshironi të fshini këtë vozitje?</v-card-text>
                 <v-card-actions>
                     <v-spacer></v-spacer>
-                    <v-btn variant="outlined" @click="deleteDialog = false">Cancel</v-btn>
+                    <v-btn variant="outlined" @click="deleteDialog = false">Anulo</v-btn>
                     <v-btn color="error" variant="elevated" :loading="deleting" @click="doDelete">Fshi</v-btn>
                 </v-card-actions>
             </v-card>
@@ -483,7 +482,6 @@
                                 <v-switch
                                     v-model="paymentManual"
                                     label="Kandidati nuk gjendet? Shkruaj manualisht"
-                                    color="primary"
                                     density="compact"
                                     hide-details
                                     class="mb-2"
@@ -556,8 +554,8 @@
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
                     <v-btn variant="outlined" @click="paymentDialog = false">Anulo</v-btn>
-                    <v-btn color="warning" variant="elevated" :loading="paymentSaving" @click="savePayment">
-                        Regjistro pagesën
+                    <v-btn color="primary" variant="elevated" :loading="paymentSaving" @click="savePayment">
+                        Ruaj
                     </v-btn>
                 </v-card-actions>
             </v-card>
@@ -633,7 +631,7 @@ const statusOptions = [
 ];
 
 const statusFilterOptions = [
-    { label: 'All', value: '' },
+    { label: 'Të gjitha', value: '' },
     { label: 'Kaloi', value: 'Kaloi' },
     { label: 'Deshtoi', value: 'Deshtoi' },
     { label: 'Anuloi', value: 'Anuloi' },
@@ -678,14 +676,14 @@ const headers = [
 
 const headersExcel = {
     '#': 'index',
-    'Date': 'drivingDate',
-    'Time': 'drivingTime',
-    'Candidate': 'candidateName',
-    'Vehicle': 'vehicleDisplay',
-    'Payment': 'paymentAmount',
-    'Payment Date': 'paymentDate',
-    'Status': 'status',
-    'Examiner': 'examiner',
+    'Data': 'drivingDate',
+    'Ora': 'drivingTime',
+    'Kandidati': 'candidateName',
+    'Automjeti': 'vehicleDisplay',
+    'Pagesa': 'paymentAmount',
+    'Data e pagesës': 'paymentDate',
+    'Statusi': 'status',
+    'Egzamineri': 'examiner',
 };
 
 const sessions = ref([]);
@@ -732,7 +730,7 @@ function loadSessions() {
             })
             .catch(() => {
                 sessions.value = [];
-                settingStore.toggleSnackbar({ status: true, msg: 'Error loading sessions' });
+                settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të vozitjeve' });
             });
     } else {
         // Use single date endpoint (calendar mode)
@@ -744,7 +742,7 @@ function loadSessions() {
             })
             .catch(() => {
                 sessions.value = [];
-                settingStore.toggleSnackbar({ status: true, msg: 'Error loading sessions' });
+                settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë ngarkimit të vozitjeve' });
             });
         loadStats();
     }
@@ -892,17 +890,17 @@ async function saveSession() {
         const res = await store.createDrivingSession(payload);
         const body = res?.data;
         if (body?.status === 'error') {
-            formError.value = body.responseMsg || 'An error occurred';
+            formError.value = body.responseMsg || 'Ndodhi një gabim';
             saving.value = false;
             return;
         }
-        settingStore.toggleSnackbar({ status: true, msg: 'Driving session created successfully!' });
+        settingStore.toggleSnackbar({ status: true, msg: 'Vozitja u regjistrua me sukses!' });
         dialog.value = false;
         loadSessions();
         loadStats();
         loadWaitingList();
     } catch (err) {
-        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || 'Failed to create session';
+        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || 'Regjistrimi i vozitjes dështoi';
         formError.value = msg;
     } finally {
         saving.value = false;
@@ -1015,17 +1013,17 @@ async function saveEdit() {
         });
         const body = res?.data;
         if (body?.status === 'error') {
-            editError.value = body.responseMsg || 'An error occurred';
+            editError.value = body.responseMsg || 'Ndodhi një gabim';
             editSaving.value = false;
             return;
         }
-        settingStore.toggleSnackbar({ status: true, msg: 'Session updated successfully!' });
+        settingStore.toggleSnackbar({ status: true, msg: 'Vozitja u përditësua me sukses!' });
         editDialog.value = false;
         loadSessions();
         loadStats();
         loadWaitingList();
     } catch (err) {
-        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || 'Failed to update session';
+        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || 'Përditësimi i vozitjes dështoi';
         editError.value = msg;
     } finally {
         editSaving.value = false;
@@ -1047,12 +1045,12 @@ async function doDelete() {
     deleting.value = true;
     try {
         await store.deleteDrivingSession(deleteTarget.value.drivingSessionId);
-        settingStore.toggleSnackbar({ status: true, msg: 'Session deleted' });
+        settingStore.toggleSnackbar({ status: true, msg: 'Vozitja u fshi' });
         deleteDialog.value = false;
         loadSessions();
         loadStats();
     } catch {
-        settingStore.toggleSnackbar({ status: true, msg: 'Error deleting session' });
+        settingStore.toggleSnackbar({ status: true, msg: 'Gabim gjatë fshirjes së vozitjes' });
     } finally {
         deleting.value = false;
     }
@@ -1087,13 +1085,13 @@ async function doWaitingDelete() {
 function exportPdf() {
     const doc = new jsPDF({ orientation: 'landscape' });
     const title = useRangeMode.value
-        ? `Driving Sessions – ${formatDateForDisplay(fromDate.value) || '...'} to ${formatDateForDisplay(toDate.value) || '...'}`
-        : `Driving Sessions – ${selectedDateDisplay.value}`;
+        ? `Vozitjet – ${formatDateForDisplay(fromDate.value) || '...'} deri ${formatDateForDisplay(toDate.value) || '...'}`
+        : `Vozitjet – ${selectedDateDisplay.value}`;
     doc.text(title, 14, 10);
-    const head = ['#', 'Date', 'Time', 'Candidate', 'Vehicle', 'Payment', 'Status', 'Examiner'];
+    const head = ['#', 'Data', 'Ora', 'Kandidati', 'Automjeti', 'Pagesa', 'Statusi', 'Egzamineri'];
     const body = sessions.value.map(r => [r.index, r.drivingDate, r.drivingTime, r.candidateName, r.vehicleDisplay, formatCurrency(r.paymentAmount), r.status || '', r.examiner || '']);
     autoTable(doc, { head: [head], body });
-    doc.save('driving-sessions.pdf');
+    doc.save('vozitjet.pdf');
 }
 
 // ─── Init ───

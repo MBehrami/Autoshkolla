@@ -51,7 +51,7 @@
                 </v-col>
                 <v-col cols="12" md="4" v-if="instructor.licensePhotoPath">
                     <span class="text-caption">Foto e licensës</span>
-                    <v-img :src="licensePhotoUrl" max-height="120" contain class="mt-1"></v-img>
+                    <v-img :src="licensePhotoUrl" max-height="120" class="mt-1"></v-img>
                 </v-col>
             </v-row>
         </v-card-text>

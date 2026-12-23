@@ -16,7 +16,6 @@
                             label="Nr. Rendor"
                             :rules="[rules.serialNumber]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -61,7 +60,7 @@
                     <v-col cols="12" md="4">
                         <v-text-field
                             v-model="candidateForm.personalNumber"
-                            label="Personal Number"
+                            label="Numri personal"
                             :rules="[rules.required, rules.personalNumber]"
                             variant="outlined"
                             clearable
@@ -138,18 +137,18 @@
                     <v-col cols="12" md="4">
                         <v-select
                             v-model="candidateForm.vehicleType"
-                            :items="['Manual', 'Automatic']"
+                            :items="vehicleTypeItems"
                             label="Lloji i vetures"
                             variant="outlined"
                             clearable
                         ></v-select>
                     </v-col>
                 </v-row>
-                <v-row density="compact">
+                <v-row class="form-row">
                     <v-col cols="12" md="4">
                         <v-select
                             v-model="candidateForm.paymentMethod"
-                            :items="['Bank', 'Cash']"
+                            :items="paymentMethodItems"
                             label="Metoda e pagesës"
                             variant="outlined"
                             clearable
@@ -251,7 +250,7 @@
                     <v-col cols="12" md="3">
                         <v-text-field
                             v-model.number="candidateForm.docWithdrawalAmount"
-                            label="Pagesa e terheqjes së dokumentëve"
+                            label="Pagesa e terheqjes së dok."
                             type="number"
                             variant="outlined"
                             clearable
@@ -260,7 +259,7 @@
                     <v-col cols="12" md="3">
                         <DateInput
                             v-model="candidateForm.docWithdrawalDate"
-                            label="Data e pagesës së terheqjes së dokumentëve"
+                            label="Data e pagesës (dok.)"
                         />
                     </v-col>
                     <v-col cols="12" md="3">
@@ -275,7 +274,7 @@
                     <v-col cols="12" md="3">
                         <DateInput
                             v-model="candidateForm.drivingPaymentDate"
-                            label="Data e pagesës së vozitjes"
+                            label="Data e pagesës (vozitje)"
                         />
                     </v-col>
                 </v-row>
@@ -301,8 +300,8 @@
         <v-divider></v-divider>
         <v-card-actions class="sticky-footer pa-4">
             <v-spacer></v-spacer>
-            <v-btn variant="outlined" text="Cancel" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
-            <v-btn variant="elevated" :disabled="!valid || !!installmentError" :loading="loading" text="Regjistro" color="grey-darken-4"
+            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="elevated" :disabled="!valid || !!installmentError" :loading="loading" text="Ruaj" color="primary"
                 class="text-capitalize" @click="saveCandidate"></v-btn>
         </v-card-actions>
     </v-card>
@@ -315,6 +314,7 @@ import { extractApiMessage, extractBodyMessage, isBusinessError } from '@/helper
 import { storeToRefs } from 'pinia';
 import { ref, watch, onMounted } from 'vue';
 import DateInput from '@/components/common/DateInput.vue';
+import { paymentMethodItems, vehicleTypeItems } from '@/utils/labels';
 import { todayForApi } from '@/utils/date';
 
 const props = defineProps({
@@ -370,14 +370,14 @@ const installments = ref([
 ])
 
 const rules = {
-    required: (v) => !!v || 'Required',
+    required: (v) => !!v || 'E detyrueshme',
     serialNumber: (v) => {
         if (!v) return true
-        return /^\d{1,4}$/.test(v) || 'Must be numbers only, max 4 digits'
+        return /^\d{1,4}$/.test(v) || 'Vetëm numra, maksimumi 4 shifra'
     },
     personalNumber: (v) => {
         if (!v) return true
-        return /^\d{1,10}$/.test(v) || 'Must be numbers only, max 10 digits'
+        return /^\d{1,10}$/.test(v) || 'Vetëm numra, maksimumi 10 shifra'
     }
 }
 
@@ -409,7 +409,7 @@ const loadCategories = () => {
     candidateStore.getCategories()
         .then((response) => {
             if (response.data && (response.data.status === 'error' || response.data.responseMsg)) {
-                settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg || 'Error loading categories' })
+                settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg || 'Gabim gjatë ngarkimit të kategorive' })
                 return
             }
             const raw = (response.data && response.data.data) ? response.data.data : (Array.isArray(response.data) ? response.data : [])
@@ -419,7 +419,7 @@ const loadCategories = () => {
             })).filter((c) => c.categoryId != null)
         })
         .catch((error) => {
-            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Error loading categories' })
+            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Gabim gjatë ngarkimit të kategorive' })
         })
 }
 

@@ -15,7 +15,6 @@
                             label="Emri"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                             required
@@ -79,15 +78,13 @@
                         ></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4" v-if="!isEdit">
-                        <v-text-field
+                        <v-password-input
                             v-model="form.initialPassword"
                             label="Fjalëkalimi fillestar"
-                            :rules="isEdit ? [] : [rules.required, rules.password]"
-                            variant="outlined"
-                            type="password"
-                            clearable
-                            :required="!isEdit"
-                        ></v-text-field>
+                            :rules="[rules.required, rules.password]"
+                            autocomplete="new-password"
+                            required
+                        ></v-password-input>
                     </v-col>
                     <v-col cols="12" md="4">
                         <v-select
@@ -114,15 +111,17 @@
                         <DateInput v-model="form.licenseValidityDate" label="Data e skadimit" />
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field
-                            :model-value="form.licensePhotoPath ? 'Skedari u zgjodh' : ''"
+                        <v-file-input
+                            v-model="licensePhoto"
                             label="Foto e licensës"
-                            variant="outlined"
-                            readonly
-                            hint="Ngarkojeni me butonin më poshtë"
-                        ></v-text-field>
-                        <input type="file" ref="licenseFileRef" accept="image/*" class="d-none" @change="onLicenseFileChange" />
-                        <v-btn variant="outlined" class="mt-1" @click="triggerLicenseUpload">Ngarko dokumentin</v-btn>
+                            :rules="photoRules"
+                            :accept="photoTypes.join()"
+                            prepend-icon=""
+                            prepend-inner-icon="mdi-camera"
+                            :hint="form.licensePhotoPath ? 'Ka foto të ruajtur; zgjidhni një të re për ta ndryshuar' : 'JPG, PNG, GIF ose WEBP, deri në 5MB'"
+                            persistent-hint
+                            show-size
+                        ></v-file-input>
                     </v-col>
                 </v-row>
             </v-form>
@@ -131,7 +130,7 @@
         <v-card-actions class="sticky-footer pa-4">
             <v-spacer></v-spacer>
             <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
-            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" color="grey-darken-4" class="text-capitalize" @click="saveInstructor"></v-btn>
+            <v-btn variant="elevated" :disabled="!valid" :loading="loading || uploading" text="Ruaj" color="primary" class="text-capitalize" @click="saveInstructor"></v-btn>
         </v-card-actions>
     </v-card>
 </template>
@@ -139,9 +138,9 @@
 <script setup>
 import { useInstructorStore } from '@/store/InstructorStore';
 import { useSettingStore } from '@/store/SettingStore';
+import { useUserStore } from '@/store/UserStore';
 import { storeToRefs } from 'pinia';
 import { ref, watch, onMounted } from 'vue';
-import API from '@/store/API';
 import DateInput from '@/components/common/DateInput.vue';
 
 const props = defineProps({
@@ -154,11 +153,13 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'saved'])
 const instructorStore = useInstructorStore()
 const settingStore = useSettingStore()
+const userStore = useUserStore()
 const { loading } = storeToRefs(instructorStore)
+const { loading: uploading } = storeToRefs(userStore)
 
 const valid = ref(false)
 const formRef = ref(null)
-const licenseFileRef = ref(null)
+const licensePhoto = ref(null)
 const scheduleOptions = ['Orar të plotë', 'Honorar']
 
 const form = ref({
@@ -185,28 +186,35 @@ const rules = {
     password: (v) => (v && v.length >= 6) || 'Të paktën 6 karaktere'
 }
 
-const triggerLicenseUpload = () => { licenseFileRef.value?.click() }
-
-const onLicenseFileChange = (e) => {
-    const file = e.target?.files?.[0]
-    if (!file) return
-    const fd = new FormData()
-    fd.append('file', file)
-    API.post(import.meta.env.VITE_API_URL + '/api/Users/Upload', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
-        .then((res) => {
-            const path = res.data?.dbPath || res.data
-            if (path) form.value.licensePhotoPath = path
-        })
-        .catch(() => settingStore.toggleSnackbar({ status: true, msg: 'Ngarkimi dështoi' }))
-}
+// Same types and size limit as the Users/Upload endpoint
+const photoTypes = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+const photoRules = [
+    (v) => !v || photoTypes.some((t) => v.name.toLowerCase().endsWith(t)) || 'Lejohen vetëm foto (.jpg, .png, .gif, .webp)',
+    (v) => !v || v.size <= 5 * 1024 * 1024 || 'Fotoja nuk duhet të jetë më e madhe se 5MB',
+]
 
 const saveInstructor = async () => {
     const payload = { ...form.value }
+    if (licensePhoto.value) {
+        const fd = new FormData()
+        fd.append('image', licensePhoto.value)
+        const res = await userStore.imageUpload(fd)
+        if (res.status != 200) {
+            settingStore.toggleSnackbar({ status: true, msg: res.data.responseMsg })
+            return
+        }
+        payload.licensePhotoPath = res.data.dbPath
+    }
+    let response
     if (props.isEdit) {
         delete payload.initialPassword
-        await instructorStore.updateInstructor(props.instructorId, payload)
+        response = await instructorStore.updateInstructor(props.instructorId, payload)
     } else {
-        await instructorStore.createInstructor(payload)
+        response = await instructorStore.createInstructor(payload)
+    }
+    if (response.status != 200) {
+        settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
+        return
     }
     settingStore.toggleSnackbar({ status: true, msg: 'U ruajt me sukses' })
     emit('saved')
@@ -215,6 +223,7 @@ const saveInstructor = async () => {
 
 const closeDialog = () => {
     emit('update:modelValue', false)
+    licensePhoto.value = null
     form.value = {
         firstName: '', parentName: '', lastName: '', dateOfBirth: '', personalNumber: '',
         phoneNumber: '', email: '', initialPassword: '', scheduleType: '', licenseNumber: '',

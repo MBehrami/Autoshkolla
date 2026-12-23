@@ -18,7 +18,6 @@
                             label="Automjeti *"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-select>
@@ -29,7 +28,6 @@
                             label="Kompania / Servisi *"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                             placeholder="p.sh. Auto Servis Prishtina"
@@ -47,7 +45,6 @@
                             :rules="[rules.required, rules.positive]"
                             type="number"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -63,7 +60,6 @@
                             label="Stafi qe ka derguar automjetin *"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-select>
@@ -74,7 +70,6 @@
                             label="Pershkrimi i servisit *"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             rows="3"
                             auto-grow
@@ -92,7 +87,7 @@
                 <div class="d-flex justify-end ga-3">
                     <v-btn variant="outlined" class="text-capitalize" @click="closeDialog">Anulo</v-btn>
                     <v-btn type="submit" color="primary" variant="elevated" class="text-capitalize" :loading="saving" :disabled="!valid">
-                        {{ isEdit ? 'Përditëso' : 'Regjistro Servisin' }}
+                        Ruaj
                     </v-btn>
                 </div>
             </v-form>

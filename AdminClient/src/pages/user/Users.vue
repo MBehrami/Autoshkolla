@@ -9,8 +9,8 @@
                     <div class="users-actions-wrap">
                         <div class="users-export-group">
                             <v-btn class="users-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
-                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                                    name="user_excel.xlsx">Excel</download-excel>
+                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                                    name="perdoruesit.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="users-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -28,60 +28,58 @@
                                             <v-row>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="userForm.fullName" label="Emri"
-                                                        :rules="[rules.required]" variant="underlined" clearable
+                                                        :rules="[rules.required]" variant="outlined" clearable
                                                         required>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-select v-model="roleSelect" :items="itemsRole"
                                                         item-title="roleName" item-value="userRoleId" label="Roli"
-                                                        variant="underlined" :rules="[rules.required]" return-object
+                                                        variant="outlined" :rules="[rules.required]" return-object
                                                         clearable required>
                                                     </v-select>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="userForm.mobile" label="Numri i Telefonit"
-                                                        variant="underlined" clearable>
+                                                        variant="outlined" clearable>
                                                     </v-text-field>
                                                 </v-col>
                                             </v-row>
                                             <v-row>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="userForm.email" label="Email"
-                                                        :rules="[rules.required, rules.emailChk]" variant="underlined"
+                                                        :rules="[rules.required, rules.emailChk]" variant="outlined"
                                                         clearable required>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4" v-if="editedIndex == -1">
                                                     <v-text-field v-model="userForm.password"
                                                         :rules="[rules.required, rules.passwordChk]" label="Fjalëkalim"
-                                                        variant="underlined" type="password" required clearable>
+                                                        variant="outlined" type="password" required clearable>
                                                     </v-text-field>
                                                 </v-col>
                                             </v-row>
                                             <v-row>
                                                 <v-col cols="12" md="4">
                                                     <v-file-input accept="image/*" label="Foto e Profilit"
-                                                        prepend-icon="mdi-camera" variant="underlined"
+                                                        prepend-icon="" prepend-inner-icon="mdi-camera" variant="outlined"
                                                         @update:model-value="onImageChange" show-size>
                                                     </v-file-input>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
-                                                    <v-img :src="imagePreviewSrc" max-height="100" max-width="150"
-                                                        contain>
+                                                    <v-img :src="imagePreviewSrc" max-height="100" max-width="150">
                                                     </v-img>
                                                 </v-col>
                                             </v-row>
                                         </v-card-text>
                                         <v-card-actions>
-                                            <v-row class="justify-end">
-                                                <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
-                                                    @click="isActive.value = false">
-                                                </v-btn>
-                                                <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
-                                                    color="grey-darken-4" class="text-capitalize">
-                                                </v-btn>
-                                            </v-row>
+                                            <v-spacer></v-spacer>
+                                            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
+                                                @click="isActive.value = false">
+                                            </v-btn>
+                                            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
+                                                color="primary" class="text-capitalize">
+                                            </v-btn>
                                         </v-card-actions>
                                     </v-form>
                                 </v-card>
@@ -91,12 +89,11 @@
                             <v-card>
                                 <v-card-title class="text-wrap">A jeni i sigurt që dëshironi të fshini këtë element?</v-card-title>
                                 <v-card-actions>
-                                    <v-row class="pr-4 justify-end">
-                                        <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
-                                        </v-btn>
-                                        <v-btn variant="elevated" :loading="loading" text="Fshi" color="grey-darken-4" class="text-capitalize" @click="deleteConform">
-                                        </v-btn>
-                                    </v-row>
+                                    <v-spacer></v-spacer>
+                                    <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
+                                    </v-btn>
+                                    <v-btn variant="elevated" :loading="loading" text="Fshi" color="error" class="text-capitalize" @click="deleteConform">
+                                    </v-btn>
                                 </v-card-actions>
                             </v-card>
                         </v-dialog>
@@ -181,7 +178,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: items.value.map((row) => [row.userId, row.fullName, row.roleName, row.mobile, row.email])
     })
-    doc.save('user.pdf')
+    doc.save('perdoruesit.pdf')
 }
 
 //initialize role
@@ -266,6 +263,7 @@ const saveUser = () => {
         userStore.updateSingleUser(updateObj)
             .then((response) => {
                 if (response.status == 200) {
+                    if (updateObj.userId == localStorage.getItem('userId')) userStore.setProfileImage(updateObj.imagePath)
                     settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
                     closeDialog()
                     initializeUsers()

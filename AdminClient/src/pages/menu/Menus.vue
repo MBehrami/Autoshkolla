@@ -9,15 +9,15 @@
                     <div class="menu-actions-wrap">
                         <div class="menu-export-group">
                             <v-btn class="menu-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
-                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                                    name="menu_excel.xlsx">Excel</download-excel>
+                                <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                                    name="menyte.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="menu-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
                         </div>
                         <v-dialog v-model="dialog" max-width="800">
                             <template v-slot:activator="{ props: activatorProps }">
-                                <v-btn v-bind="activatorProps" text="Shto Menu" color="primary" variant="elevated"
+                                <v-btn v-bind="activatorProps" text="Shto Meny" color="primary" variant="elevated"
                                     prepend-icon="mdi-plus" class="menu-add-btn text-none"></v-btn>
                             </template>
                             <template v-slot:default="{ isActive }">
@@ -27,48 +27,47 @@
                                             <v-row>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="menuForm.menuTitle" label="Emri"
-                                                        :rules="[rules.required]" variant="underlined" clearable
+                                                        :rules="[rules.required]" variant="outlined" clearable
                                                         required>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-select v-model="parentMenuSelect" :items="itemsParentMenu"
                                                         item-title="text" item-value="id" label="Menyja prind"
-                                                        variant="underlined" :rules="[rules.required]"
+                                                        variant="outlined" :rules="[rules.required]"
                                                         @update:model-value="chkOption" return-object clearable
                                                         required>
                                                     </v-select>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="menuForm.url" label="URL"
-                                                        variant="underlined">
+                                                        variant="outlined">
                                                     </v-text-field>
                                                 </v-col>
                                             </v-row>
                                             <v-row v-if="visible">
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="menuForm.sortOrder" label="Renditja"
-                                                        :rules="[rules.required]" variant="underlined" type="number"
+                                                        :rules="[rules.required]" variant="outlined" type="number"
                                                         clearable required>
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
                                                     <v-text-field v-model="menuForm.iconClass" label="Klasa e Ikonës"
-                                                        variant="underlined" :rules="[rules.required]" clearable
+                                                        variant="outlined" :rules="[rules.required]" clearable
                                                         required>
                                                     </v-text-field>
                                                 </v-col>
                                             </v-row>
                                         </v-card-text>
                                         <v-card-actions>
-                                            <v-row class="justify-end">
-                                                <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
-                                                    @click="isActive.value = false">
-                                                </v-btn>
-                                                <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
-                                                    color="grey-darken-4" class="text-capitalize">
-                                                </v-btn>
-                                            </v-row>
+                                            <v-spacer></v-spacer>
+                                            <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize"
+                                                @click="isActive.value = false">
+                                            </v-btn>
+                                            <v-btn variant="elevated" :disabled="!valid" :loading="loading" text="Ruaj" type="submit"
+                                                color="primary" class="text-capitalize">
+                                            </v-btn>
                                         </v-card-actions>
                                     </v-form>
                                 </v-card>
@@ -78,12 +77,11 @@
                             <v-card>
                                 <v-card-title class="text-wrap">A jeni i sigurt që dëshironi të fshini këtë të dhënë ?</v-card-title>
                                 <v-card-actions>
-                                    <v-row class="pr-4 justify-end">
-                                        <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
-                                        </v-btn>
-                                        <v-btn variant="elevated" :loading="loading" text="Fshi" color="grey-darken-4" class="text-capitalize" @click="deleteConform">
-                                        </v-btn>
-                                    </v-row>
+                                    <v-spacer></v-spacer>
+                                    <v-btn variant="outlined" text="Anulo" color="primary" class="text-capitalize" @click="dialogDelete = false;">
+                                    </v-btn>
+                                    <v-btn variant="elevated" :loading="loading" text="Fshi" color="error" class="text-capitalize" @click="deleteConform">
+                                    </v-btn>
                                 </v-card-actions>
                             </v-card>
                         </v-dialog>
@@ -141,11 +139,11 @@ const headersExcel = ref({
     'Titulli': 'menuTitle',
     'URL': 'url',
     'Është Nën-Meny?': 'isSubMenu',
-    'Renditja e Menusë': 'sortOrder',
+    'Renditja e Menysë': 'sortOrder',
     'Klasa e Ikonës': 'iconClass',
     'Menyja Prind': 'parentMenuName',
 })
-const headersPdf = ['Id', 'Titulli', 'URL', 'Është Nën-Meny?', 'Renditja e Menusë', 'Klasa e Ikonës', 'Menyja Prind']
+const headersPdf = ['Id', 'Titulli', 'URL', 'Është Nën-Meny?', 'Renditja e Menysë', 'Klasa e Ikonës', 'Menyja Prind']
 const items = ref([])
 const itemsParentMenu = ref([])
 const parentMenuSelect = ref(null)
@@ -177,7 +175,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: items.value.map((row) => [row.menuID, row.menuTitle, row.url, row.isSubMenu, row.sortOrder, row.iconClass, row.parentMenuName])
     })
-    doc.save('menu.pdf')
+    doc.save('menyte.pdf')
 }
 
 //check root menu
@@ -243,7 +241,7 @@ initilizeMenu()
 //edit initialize
 const editItem = (item) => {
     item.parentID == 0 ? visible.value = true : visible.value = false
-    parentMenuSelect.value = { text: item.parentMenuName == null ? 'Root' : item.parentMenuName, id: item.parentID }
+    parentMenuSelect.value = { text: item.parentMenuName == null ? 'Meny bazë' : item.parentMenuName, id: item.parentID }
     editedIndex.value = items.value.indexOf(item)
     menuForm.value = Object.assign({}, item)
     dialog.value = true

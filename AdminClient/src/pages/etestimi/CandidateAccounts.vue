@@ -19,7 +19,7 @@
                             density="compact"
                             hide-details
                             clearable
-                            style="max-width: 300px;"
+                            style="min-width: min(340px, 100%); max-width: 340px;"
                             @update:model-value="handleSearch"
                         ></v-text-field>
                         <v-spacer></v-spacer>

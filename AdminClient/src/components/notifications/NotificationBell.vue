@@ -23,7 +23,7 @@
                     <v-list-item-title class="font-weight-medium">{{ n.subject }}</v-list-item-title>
                     <v-list-item-subtitle>{{ n.body }}</v-list-item-subtitle>
                     <template #append>
-                        <span class="text-caption text-medium-emphasis">{{ fromUtc(n.createdAt).toLocaleDateString('sq-AL') }}</span>
+                        <span class="text-caption text-medium-emphasis">{{ formatDateForDisplay(fromUtc(n.createdAt)) }}</span>
                     </template>
                 </v-list-item>
                 <v-list-item v-if="!store.inbox.length" subtitle="Nuk ka njoftime."></v-list-item>
@@ -35,6 +35,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { fromUtc, useNotificationStore } from '@/store/NotificationStore'
+import { formatDateForDisplay } from '@/utils/date'
 
 const store = useNotificationStore()
 const open = ref(false)

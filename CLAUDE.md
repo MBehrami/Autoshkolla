@@ -9,7 +9,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Comments only when they matter.** Add a short comment only for something critical, something that must change later, or something not finished yet. No long explanatory comments.
 - **No refactoring for its own sake.** Do not add helper methods, abstractions or extra layers for a small feature that does not need them.
 - **Stay consistent** with the existing code and with recent changes: naming, response shapes, Albanian UI texts, file layout.
+- **Language: Albanian for user-facing text only, English for everything else.**
+  - **Albanian:** text that end users read, such as labels, buttons, descriptions, validation and error messages (including those returned by the API), emails, and exported documents.
+  - **English:** everything else, including code identifiers, comments, logs, documentation, commit messages, pull requests, and assistant replies.
+  - Deviate only when someone explicitly requests another language for a specific case.
 - **New UI: copy what exists.** If the user gives no styling direction, look at how similar screens are built (components, Vuetify props, spacing, snackbar messages) and do the same.
+- **New components in AdminClient: Vuetify 4 first.**
+  - Build every new component from Vuetify 4 components. Look them up in the official docs (https://vuetifyjs.com) or through the `vuetify-mcp` server (`.mcp.json`), for the installed version.
+  - Only if Vuetify has nothing suitable, build a custom one that matches the existing look (theme colours, spacing, global defaults in `plugins/vuetify.js`).
+  - Deviate only when the prompt explicitly and unambiguously asks for something else.
+- **Font in AdminClient: Inter.**
+  - New components use the default font, Inter, set by `--font-family` in `App.vue`. They inherit it, so do not set `font-family` in a component; where it is unavoidable, use `var(--font-family)`.
+  - Use another font only when the prompt explicitly asks for it.
 - **Read official library docs** before introducing a new library or API, and confirm signatures against the installed package version.
 - **Never commit or push with git** unless the user explicitly tells you to in that conversation. By default the user commits everything themselves.
 - **Before any code change, read this file and `PROJECT_STATUS.md`.**
@@ -36,7 +47,7 @@ Be an independent, critical-thinking assistant. Optimize for truth, accuracy and
 | Folder | What | Stack |
 |---|---|---|
 | `AdminApi/` | REST API for both front ends | .NET 10, ASP.NET Core, EF Core 10 (SQL Server), JWT, DbUp, Hangfire 1.8, MailKit 4, Swashbuckle 10 |
-| `AdminClient/` | Staff admin app (Albanian UI) | Vue 3 + Vuetify 3, Pinia, Vite, plain JS |
+| `AdminClient/` | Staff admin app (Albanian UI) | Vue 3 + Vuetify 4, Pinia, Vite, plain JS |
 | `ETestimi/` | Candidate exam app (theory tests) | Vue 3 + TypeScript, Tailwind 4 (TailAdmin template), Pinia, Vite |
 
 ## Commands
@@ -137,7 +148,7 @@ Server requirements:
 
 - **Pages and router:**
   - Pages are in `src/pages/<area>/`; reusable parts in `src/components/<area>/`. Vuetify components are auto-imported.
-  - `src/router/index.js` guards routes with `meta.public`, `meta.adminOnly` and `meta.superAdminOnly`, using the role from the stored token.
+  - `src/router/index.js` guards routes with `meta.public`, `meta.adminOnly` and `meta.superAdminOnly`, using the role from the stored profile (`localStorage.profile`).
   - The sidebar menu comes from the API (`Menu` tables, mapped per role group), not from the router. New pages usually need a menu row, and menu ids differ between databases.
 - **Stores and API calls:**
   - Pinia stores live in `src/store/*Store.js` and use the shared axios instance in `store/API.js`, which attaches `Bearer` from `localStorage.profile`.

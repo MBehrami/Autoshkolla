@@ -10,7 +10,6 @@
     <template #activator="{ props: menuProps }">
       <v-text-field
         variant="outlined"
-        density="comfortable"
         hide-details="auto"
         v-bind="$attrs"
         :model-value="displayValue"

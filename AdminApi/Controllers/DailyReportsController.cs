@@ -273,7 +273,7 @@ namespace AdminApi.Controllers
                 int nextSerial = await GetNextSerialNumber(original.EntryDate, original.EntryType);
 
                 string reason = string.IsNullOrWhiteSpace(req.Reason)
-                    ? $"Reversal of entry #{original.SerialNumber}"
+                    ? $"Rikthim i regjistrimit #{original.SerialNumber}"
                     : req.Reason.Trim();
 
                 var reversal = new DailyReportEntry
@@ -376,7 +376,7 @@ namespace AdminApi.Controllers
                     _context.DailyReportStatuses.Update(existing);
                     await _context.SaveChangesAsync();
 
-                    return Ok(new { status = "success", dayStatus = existing.Status, responseMsg = $"Day {existing.Status.ToLower()}." });
+                    return Ok(new { status = "success", dayStatus = existing.Status, responseMsg = existing.Status == "Closed" ? "Dita u mbyll." : "Dita u rihap." });
                 }
             }
             catch (Exception ex)

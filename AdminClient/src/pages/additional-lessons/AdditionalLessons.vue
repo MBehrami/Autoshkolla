@@ -29,8 +29,8 @@
             <div class="filter-bar">
                 <div class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                            name="additional-lessons.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="ore-shtese.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
@@ -105,8 +105,8 @@
                         <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.contactNumber" label="Kontakti" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
                         <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.categoryName" label="Kategoria" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
                         <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.instructorName" label="Instruktori" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
-                        <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.vehicleType" label="Lloji i vetures" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
-                        <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.paymentMethod" label="Metoda e pagesës" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
+                        <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.vehicleTypeDisplay" label="Lloji i vetures" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
+                        <v-col cols="12" md="6"><v-text-field :model-value="paymentMethodLabel(viewingItem.paymentMethod)" label="Metoda e pagesës" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
                         <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.practicalHours" label="Orët praktike" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
                         <v-col cols="12" md="6"><v-text-field :model-value="viewingItem.servicePaymentDisplay" label="Pagesa e shërbimit" variant="outlined" density="compact" readonly hide-details></v-text-field></v-col>
                         <v-col cols="12"><v-textarea :model-value="viewingItem.additionalNotes" label="Shënime" variant="outlined" density="compact" readonly hide-details rows="2" auto-grow></v-textarea></v-col>
@@ -127,6 +127,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import DownloadExcel from 'vue-json-excel3';
 import AdditionalLessonForm from '@/components/additional-lessons/AdditionalLessonForm.vue';
+import { paymentMethodLabel, vehicleTypeLabel } from '@/utils/labels';
 
 const store = useAdditionalLessonStore()
 const candidateStore = useCandidateStore()
@@ -140,7 +141,7 @@ const headers = [
     { title: 'Kontakti', key: 'contactNumber' },
     { title: 'Kategoria', key: 'categoryName' },
     { title: 'Instruktori', key: 'instructorName' },
-    { title: 'Lloji i vetures', key: 'vehicleType' },
+    { title: 'Lloji i vetures', key: 'vehicleTypeDisplay' },
     { title: 'Orët praktike', key: 'practicalHours' },
     { title: 'Pagesa (Total / Paguar)', key: 'servicePaymentDisplay' },
     { title: 'Veprimet', key: 'actions', sortable: false }
@@ -153,12 +154,12 @@ const headersExcel = {
     'Kontakti': 'contactNumber',
     'Kategoria': 'categoryName',
     'Instruktori': 'instructorName',
-    'Lloji i vetures': 'vehicleType',
+    'Lloji i vetures': 'vehicleTypeDisplay',
     'Orët praktike': 'practicalHours',
     'Pagesa (Total / Paguar)': 'servicePaymentDisplay',
 }
 
-const headersPdf = ['First Name', 'Last Name', 'Personal Number', 'Contact', 'Category', 'Instructor', 'Vehicle Type', 'Practical Hours', 'Payment']
+const headersPdf = ['Emri', 'Mbiemri', 'Numri personal', 'Kontakti', 'Kategoria', 'Instruktori', 'Lloji i vetures', 'Orët praktike', 'Pagesa']
 
 const items = ref([])
 const categories = ref([])
@@ -183,14 +184,14 @@ const handleFilter = () => loadItems()
 
 const exportPdf = () => {
     const doc = new jsPDF({ orientation: 'landscape' })
-    doc.text('Additional Lessons', 14, 10)
+    doc.text('Orë Shtesë', 14, 10)
     const bodyRows = items.value.map((row) => [
         row.firstName, row.lastName, row.personalNumber, row.contactNumber,
-        row.categoryName, row.instructorName, row.vehicleType,
+        row.categoryName, row.instructorName, row.vehicleTypeDisplay,
         row.practicalHours, row.servicePaymentDisplay
     ])
     autoTable(doc, { head: [headersPdf], body: bodyRows })
-    doc.save('additional-lessons.pdf')
+    doc.save('ore-shtese.pdf')
 }
 
 function normalizeItem(row) {
@@ -209,6 +210,7 @@ function normalizeItem(row) {
         instructorId: row.instructorId ?? row.InstructorId ?? null,
         instructorName: row.instructorName ?? row.InstructorName ?? '',
         vehicleType: row.vehicleType ?? row.VehicleType ?? '',
+        vehicleTypeDisplay: vehicleTypeLabel(row.vehicleType ?? row.VehicleType),
         paymentMethod: row.paymentMethod ?? row.PaymentMethod ?? '',
         practicalHours: row.practicalHours ?? row.PracticalHours ?? 0,
         servicePayment: sp,
@@ -223,7 +225,7 @@ const loadItems = () => {
         .then((response) => {
             const body = response?.data
             if (body && (body.status === 'error' || body.responseMsg)) {
-                settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Error loading data' })
+                settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Gabim gjatë ngarkimit të të dhënave' })
                 return
             }
             const dataCamel = body?.data
@@ -236,7 +238,7 @@ const loadItems = () => {
             items.value = arr.map(normalizeItem).filter(Boolean)
         })
         .catch((error) => {
-            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Error loading data' })
+            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Gabim gjatë ngarkimit të të dhënave' })
         })
 }
 

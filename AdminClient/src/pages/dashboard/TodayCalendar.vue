@@ -57,6 +57,7 @@
 
 <script setup>
 import { computed, ref, onMounted, nextTick } from 'vue';
+import { formatLongDate } from '@/utils/date';
 
 const props = defineProps({
     title: { type: String, default: '' },
@@ -74,9 +75,7 @@ const props = defineProps({
 
 const bodyRef = ref(null);
 
-const todayLabel = new Date().toLocaleDateString('sq-AL', {
-    weekday: 'long', day: 'numeric', month: 'long',
-});
+const todayLabel = formatLongDate(new Date());
 
 const activeCount = computed(() => props.events.filter(e => e.status !== 'Cancelled').length);
 

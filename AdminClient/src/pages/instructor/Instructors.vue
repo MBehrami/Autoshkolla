@@ -26,8 +26,8 @@
             <div class="filter-bar">
                 <div class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="instructors"
-                            name="instructors.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="instruktoret.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportWord">PDF</v-btn>
@@ -36,7 +36,7 @@
                 <div class="filter-inputs">
                     <v-text-field
                         v-model="searchText"
-                        label="Kërko (Emri, Mbiemri, Nr. Personal)"
+                        label="Kërko (Emri, Numri personal)"
                         prepend-inner-icon="mdi-magnify"
                         clearable
                         class="filter-field filter-field--search"
@@ -67,7 +67,7 @@
                         </v-btn>
                         <v-btn rounded="lg" size="36" icon variant="tonal" :color="item.isActive ? 'error' : 'success'" @click.stop="toggleActive(item)">
                             <v-icon size="20">{{ item.isActive ? 'mdi-account-off' : 'mdi-account-check' }}</v-icon>
-                            <v-tooltip activator="parent" location="top">{{ item.isActive ? 'Deactivate' : 'Activate' }}</v-tooltip>
+                            <v-tooltip activator="parent" location="top">{{ item.isActive ? 'Çaktivizo' : 'Aktivizo' }}</v-tooltip>
                         </v-btn>
                     </div>
                 </template>
@@ -227,7 +227,7 @@ ${rows.map((row) => `<tr>${row.map((c) => `<td>${c}</td>`).join('')}</tr>`).join
     const blob = new Blob([html], { type: 'application/msword' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'instructors.doc'
+    a.download = 'instruktoret.doc'
     a.click()
     URL.revokeObjectURL(a.href)
 }
@@ -260,7 +260,7 @@ watch(dialog, (val) => {
 }
 
 .filter-field--search {
-    min-width: 280px;
+    min-width: 290px;
 }
 
 @media (max-width: 960px) {

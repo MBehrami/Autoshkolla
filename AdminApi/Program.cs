@@ -249,7 +249,13 @@ if (!Directory.Exists(resourcesPath))
 app.UseStaticFiles(new StaticFileOptions()
 {
     FileProvider = new PhysicalFileProvider(resourcesPath),
-    RequestPath = new PathString("/Resources")
+    RequestPath = new PathString("/Resources"),
+    OnPrepareResponse = ctx =>
+    {
+        // Uploaded images get a new GUID name each time, so browsers can keep them.
+        if (ctx.Context.Request.Path.StartsWithSegments("/Resources/Images"))
+            ctx.Context.Response.Headers.CacheControl = "private, max-age=31536000, immutable";
+    }
 });
 
 var filesPath = Path.Combine(app.Environment.ContentRootPath, "files");

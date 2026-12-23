@@ -52,4 +52,12 @@ export function maskDateInput(raw) {
   return out
 }
 
+// Chrome has no Albanian date names (toLocaleDateString('sq-AL') falls back to English), so they are listed here.
+export const MONTHS = ['Janar', 'Shkurt', 'Mars', 'Prill', 'Maj', 'Qershor', 'Korrik', 'Gusht', 'Shtator', 'Tetor', 'Nëntor', 'Dhjetor']
+export const WEEKDAYS_SHORT = ['Die', 'Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht']
+const WEEKDAYS = ['E diel', 'E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë']
+
+export const formatLongDate = (date) =>
+  `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`
+
 export const todayForApi = () => formatDateForApi(formatDateForDisplay(new Date()))

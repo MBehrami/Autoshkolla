@@ -21,7 +21,6 @@
                             label="Automjeti"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-select>
@@ -35,7 +34,6 @@
                             :rules="[rules.required, rules.positive]"
                             type="number"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -47,7 +45,6 @@
                             label="Lloji i derivatit"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                         ></v-select>
                     </v-col>
@@ -61,7 +58,6 @@
                             label="Stafi"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-select>
@@ -107,8 +103,8 @@ const staffList = ref([]);
 const fuelTypes = ['Diesel', 'Benzin'];
 
 const rules = {
-    required: (v) => !!v || v === 0 ? true : 'This field is required',
-    positive: (v) => (v !== null && v !== '' && Number(v) > 0) || 'Must be greater than 0',
+    required: (v) => !!v || v === 0 ? true : 'E detyrueshme',
+    positive: (v) => (v !== null && v !== '' && Number(v) > 0) || 'Duhet të jetë më e madhe se 0',
 };
 
 const form = ref({
@@ -162,14 +158,14 @@ const saveFuel = async () => {
         const response = await vehicleStore.createVehicleFuel(payload);
         const body = response?.data;
         if (body && body.status === 'error') {
-            settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Error saving fuel entry' });
+            settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Gabim gjatë ruajtjes së derivatit' });
             return;
         }
-        settingStore.toggleSnackbar({ status: true, msg: body?.responseMsg || 'Fuel entry saved successfully' });
+        settingStore.toggleSnackbar({ status: true, msg: body?.responseMsg || 'Derivati u ruajt me sukses' });
         emit('saved');
         closeDialog();
     } catch (err) {
-        settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Error saving fuel entry' });
+        settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Gabim gjatë ruajtjes së derivatit' });
     } finally {
         saving.value = false;
     }

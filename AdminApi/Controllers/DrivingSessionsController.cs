@@ -252,24 +252,24 @@ namespace AdminApi.Controllers
             {
                 bool isManual = request.CandidateId == null || request.CandidateId <= 0;
                 if (isManual && string.IsNullOrWhiteSpace(request.ManualCandidateName))
-                    return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Candidate or manual name is required." });
+                    return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Kandidati ose emri i shkruar manualisht është i detyrueshëm." });
                 if (request.VehicleId <= 0)
-                    return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Vehicle is required." });
+                    return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Automjeti është i detyrueshëm." });
 
                 // Date and time are optional — omitting them places the session on the waiting list
                 if (!string.IsNullOrWhiteSpace(request.DrivingDate))
                 {
                     if (!Regex.IsMatch(request.DrivingDate.Trim(), @"^\d{2}\.\d{2}\.\d{4}$"))
-                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Invalid date format. Use dd.MM.yyyy." });
+                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Formati i datës është i pavlefshëm. Përdorni dd.MM.yyyy." });
                     if (!DateTime.TryParseExact(request.DrivingDate.Trim(), "dd.MM.yyyy",
                             CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Invalid date." });
+                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Data nuk është e vlefshme." });
                 }
                 if (!string.IsNullOrWhiteSpace(request.DrivingTime))
                 {
                     string time = request.DrivingTime.Trim();
                     if (!AllowedTimeSlots.Contains(time))
-                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Invalid time slot: {time}. Allowed: 08:00 – 15:00 in 15-min intervals." });
+                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Ora {time} nuk lejohet. Lejohen oraret 08:00 – 15:00 me intervale 15 minutash." });
                 }
 
                 Models.Candidate.Candidate? candidate = null;
@@ -277,7 +277,7 @@ namespace AdminApi.Controllers
                 {
                     candidate = await _context.Candidates.FindAsync(request.CandidateId!.Value);
                     if (candidate == null)
-                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Candidate not found." });
+                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Kandidati nuk u gjet." });
                 }
 
                 var vehicle = await _context.Vehicles.FindAsync(request.VehicleId);
@@ -330,7 +330,7 @@ namespace AdminApi.Controllers
                             "Income",
                             displayName,
                             session.PaymentAmount,
-                            $"Driving session payment - {session.DrivingDate ?? "TBD"} {session.DrivingTime ?? ""}".Trim(),
+                            $"Pagesa e vozitjes - {session.DrivingDate ?? "pa datë"} {session.DrivingTime ?? ""}".Trim(),
                             "DrivingSession",
                             session.DrivingSessionId,
                             currentUserId
@@ -382,7 +382,7 @@ namespace AdminApi.Controllers
             {
                 var session = await _context.DrivingSessions.FindAsync(id);
                 if (session == null)
-                    return NotFound(new Confirmation { Status = "error", ResponseMsg = "Session not found." });
+                    return NotFound(new Confirmation { Status = "error", ResponseMsg = "Vozitja nuk u gjet." });
 
                 // DrivingDate / DrivingTime (assign from waiting list)
                 if (request.DrivingDate != null)
@@ -392,7 +392,7 @@ namespace AdminApi.Controllers
                     {
                         if (!Regex.IsMatch(dd, @"^\d{2}\.\d{2}\.\d{4}$") ||
                             !DateTime.TryParseExact(dd, "dd.MM.yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
-                            return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Invalid date format. Use dd.MM.yyyy." });
+                            return BadRequest(new Confirmation { Status = "error", ResponseMsg = "Formati i datës është i pavlefshëm. Përdorni dd.MM.yyyy." });
                         session.DrivingDate = dd;
                     }
                     else
@@ -406,7 +406,7 @@ namespace AdminApi.Controllers
                     if (dt.Length > 0)
                     {
                         if (!AllowedTimeSlots.Contains(dt))
-                            return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Invalid time slot: {dt}." });
+                            return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Ora {dt} nuk lejohet." });
                         session.DrivingTime = dt;
                     }
                     else
@@ -419,7 +419,7 @@ namespace AdminApi.Controllers
                 if (!string.IsNullOrWhiteSpace(request.Status))
                 {
                     if (!AllowedStatuses.Contains(request.Status.Trim()))
-                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Invalid status. Allowed: Kaloi, Deshtoi, Anuloi." });
+                        return BadRequest(new Confirmation { Status = "error", ResponseMsg = $"Statusi nuk është i vlefshëm. Lejohen: Kaloi, Deshtoi, Anuloi." });
                     session.Status = request.Status.Trim();
                 }
                 else
@@ -466,7 +466,7 @@ namespace AdminApi.Controllers
                             "Income",
                             candidateName,
                             session.PaymentAmount,
-                            $"Driving session payment - {session.DrivingDate ?? "TBD"} {session.DrivingTime ?? ""}".Trim(),
+                            $"Pagesa e vozitjes - {session.DrivingDate ?? "pa datë"} {session.DrivingTime ?? ""}".Trim(),
                             "DrivingSession",
                             session.DrivingSessionId,
                             currentUserId

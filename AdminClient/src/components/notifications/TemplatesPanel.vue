@@ -8,7 +8,7 @@
                 <tr v-for="t in templates" :key="t.notificationTemplateId">
                     <td>{{ t.name }}</td>
                     <td><code>{{ t.code }}</code></td>
-                    <td>{{ t.channel }}</td>
+                    <td>{{ channelLabels[t.channel] }}</td>
                     <td><v-icon :color="t.isActive ? 'success' : 'grey'">{{ t.isActive ? 'mdi-check-circle' : 'mdi-minus-circle' }}</v-icon></td>
                     <td class="text-right"><v-btn color="secondary" rounded="lg" size="36" variant="tonal" icon @click="edit(t)"><v-icon size="20">mdi-pencil</v-icon></v-btn></td>
                 </tr>
@@ -16,7 +16,7 @@
         </v-table>
 
         <v-dialog v-model="dialog" max-width="1100">
-            <v-card v-if="current" :title="current.name" :subtitle="`${current.code} · ${current.channel}`">
+            <v-card v-if="current" :title="current.name" :subtitle="`${current.code} · ${channelLabels[current.channel]}`">
                 <v-card-text>
                     <div class="mb-3 text-body-2">
                         Fushat e disponueshme:
@@ -24,10 +24,10 @@
                     </div>
                     <v-row>
                         <v-col cols="12" md="6">
-                            <v-text-field v-if="current.code !== 'EmailLayout'" v-model="current.subject" label="Subjekti" variant="underlined"></v-text-field>
+                            <v-text-field v-if="current.code !== 'EmailLayout'" v-model="current.subject" label="Subjekti" variant="outlined" class="mb-4"></v-text-field>
                             <v-textarea ref="bodyField" v-model="current.body" label="Trupi" variant="outlined" rows="16"
                                 class="font-monospace" :hint="current.channel === 'Email' ? 'HTML' : 'Tekst i thjeshtë'" persistent-hint></v-textarea>
-                            <v-switch v-model="current.isActive" color="success" label="Aktiv" hide-details inset></v-switch>
+                            <v-switch v-model="current.isActive" label="Aktiv" hide-details inset></v-switch>
                         </v-col>
                         <v-col cols="12" md="6">
                             <div class="text-subtitle-2 mb-1">Parapamja <span v-if="preview.subject">— {{ preview.subject }}</span></div>

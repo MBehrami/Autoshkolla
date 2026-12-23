@@ -118,7 +118,7 @@
                 <v-card-title class="d-flex align-center ga-2 pa-4">
                     <v-icon :icon="detailEvent?.eventType === 'driving-session' ? 'mdi-car-clock' : 'mdi-calendar-clock'"
                         :color="detailEvent?.eventType === 'driving-session' ? 'orange' : 'primary'"></v-icon>
-                    <span>{{ isDsBlockedForInstructor(detailEvent) ? 'Në përdorim / Vozitje' : (detailEvent?.eventType === 'driving-session' ? 'Testim në vozitje' : 'Schedule Event') }}</span>
+                    <span>{{ isDsBlockedForInstructor(detailEvent) ? 'Në përdorim / Vozitje' : (detailEvent?.eventType === 'driving-session' ? 'Testim në vozitje' : 'Detajet e orarit') }}</span>
                     <v-spacer></v-spacer>
                     <v-btn rounded="lg" v-if="canEditEvent(detailEvent)" icon variant="tonal" size="36" color="primary"
                         @click="openEditFromDetail">
@@ -177,7 +177,7 @@
                             </v-col>
                             <v-col cols="6" md="3">
                                 <v-select v-model="form.startTime" :items="timeSlots" label="Fillimi" variant="outlined"
-                                    density="compact" :rules="[v => !!v || 'Required']"
+                                    density="compact" :rules="[v => !!v || 'E detyrueshme']"
                                     prepend-inner-icon="mdi-clock-start"
                                     @update:model-value="autoCalcEndTime"></v-select>
                             </v-col>
@@ -189,14 +189,13 @@
                             <v-col cols="12" md="6" v-if="isAdmin">
                                 <v-select v-model="form.instructorUserId" :items="instructorOptions"
                                     item-title="fullName" item-value="userId" label="Instruktori" variant="outlined"
-                                    density="compact" :rules="[v => !!v || 'Required']"
+                                    density="compact" :rules="[v => !!v || 'E detyrueshme']"
                                     prepend-inner-icon="mdi-account-tie"></v-select>
                             </v-col>
                             <v-col cols="12" :md="isAdmin ? 6 : 12">
                                 <v-switch
                                     v-model="manualCandidate"
                                     label="Kandidati nuk gjendet? Shkruaj manualisht"
-                                    color="primary"
                                     density="compact"
                                     hide-details
                                     class="mb-2"
@@ -235,7 +234,7 @@
                             <v-col cols="12" md="6">
                                 <v-select v-model="form.vehicleId" :items="vehicleOptions" item-title="label"
                                     item-value="vehicleId" label="Automjeti" variant="outlined" density="compact"
-                                    :rules="[v => !!v || 'Required']" prepend-inner-icon="mdi-car"></v-select>
+                                    :rules="[v => !!v || 'E detyrueshme']" prepend-inner-icon="mdi-car"></v-select>
                             </v-col>
                             <v-col cols="12" md="6">
                                 <v-text-field v-model="form.notes" label="Shënime" variant="outlined" density="compact"
@@ -254,7 +253,7 @@
                     <v-spacer></v-spacer>
                     <v-btn variant="outlined" @click="formDialog = false">Anulo</v-btn>
                     <v-btn color="primary" variant="elevated" :loading="saving" @click="saveEvent">
-                        {{ editingId ? 'Përditëso' : 'Ruaj' }}
+                        Ruaj
                     </v-btn>
                 </v-card-actions>
             </v-card>

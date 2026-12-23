@@ -29,8 +29,8 @@
             <div class="filter-bar">
                 <div v-if="!isInstructor" class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                            name="candidates.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="kandidatet.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
@@ -129,6 +129,7 @@ import CandidateForm from '@/components/candidate/CandidateForm.vue';
 import CandidateInstructorEdit from '@/components/candidate/CandidateInstructorEdit.vue';
 import { useRouter } from 'vue-router';
 import { formatDateForDisplay } from '@/utils/date';
+import { vehicleTypeLabel } from '@/utils/labels';
 
 const candidateStore = useCandidateStore()
 const settingStore = useSettingStore()
@@ -152,7 +153,7 @@ const headersAdmin = [
     { title: 'Numri i telefonit', key: 'phoneNumber' },
     { title: 'Kategoria', key: 'categoryName' },
     { title: 'Instruktori', key: 'instructorName' },
-    { title: 'Lloji i vetures', key: 'vehicleType' },
+    { title: 'Lloji i vetures', key: 'vehicleTypeDisplay' },
     { title: 'Orët praktike', key: 'practicalHoursDisplay' },
     { title: 'Pagesa e shërbimit', key: 'servicePaymentDisplay' },
     { title: 'Statusi i pagesës', key: 'paymentStatus', sortable: false },
@@ -166,7 +167,7 @@ const headersInstructor = [
     { title: 'Mbiemri', key: 'lastName' },
     { title: 'Numri i telefonit', key: 'phoneNumber' },
     { title: 'Kategoria', key: 'categoryName' },
-    { title: 'Lloji i vetures', key: 'vehicleType' },
+    { title: 'Lloji i vetures', key: 'vehicleTypeDisplay' },
     { title: 'Orët totale', key: 'practicalHours' },
     { title: 'Orët e kryera', key: 'completedHours' },
     { title: 'Orët e mbetura', key: 'remainingHours' },
@@ -183,7 +184,7 @@ const headersExcelAdmin = {
     'Numri i telefonit': 'phoneNumber',
     'Kategoria': 'categoryName',
     'Instruktori': 'instructorName',
-    'Lloji i vetures': 'vehicleType',
+    'Lloji i vetures': 'vehicleTypeDisplay',
     'Data e regjistrimit': 'registrationDateDisplay',
     'Orët praktike': 'practicalHoursDisplay',
     'Pagesa e shërbimit': 'servicePaymentDisplay',
@@ -196,7 +197,7 @@ const headersExcelInstructor = {
     'Mbiemri': 'lastName',
     'Numri i telefonit': 'phoneNumber',
     'Kategoria': 'categoryName',
-    'Lloji i vetures': 'vehicleType',
+    'Lloji i vetures': 'vehicleTypeDisplay',
     'Orët totale': 'practicalHours',
     'Orët e kryera': 'completedHours',
     'Orët e mbetura': 'remainingHours',
@@ -204,8 +205,8 @@ const headersExcelInstructor = {
 
 const headersExcel = computed(() => isInstructor.value ? headersExcelInstructor : headersExcelAdmin)
 
-const headersPdfAdmin = ['Serial Number', 'First Name', 'Last Name', 'Personal Number', 'Phone', 'Category', 'Instructor', 'Vehicle Type', 'Registration Date', 'Practical Hours', 'Total/Paid', 'Balance']
-const headersPdfInstructor = ['Serial Number', 'First Name', 'Last Name', 'Phone', 'Category', 'Vehicle Type', 'Total Hours', 'Completed Hours', 'Remaining Hours']
+const headersPdfAdmin = ['Nr. Rendor', 'Emri', 'Mbiemri', 'Numri personal', 'Telefoni', 'Kategoria', 'Instruktori', 'Lloji i vetures', 'Data e regjistrimit', 'Orët praktike', 'Totali/Paguar', 'Balanca']
+const headersPdfInstructor = ['Nr. Rendor', 'Emri', 'Mbiemri', 'Telefoni', 'Kategoria', 'Lloji i vetures', 'Orët totale', 'Orët e kryera', 'Orët e mbetura']
 
 const items = ref([])
 const categories = ref([])
@@ -247,16 +248,16 @@ const handleFilter = () => {
 
 const exportPdf = () => {
     const doc = new jsPDF({ orientation: 'landscape' })
-    doc.text('Candidates', 14, 10)
+    doc.text('Kandidatët', 14, 10)
     const pdfHeaders = isInstructor.value ? headersPdfInstructor : headersPdfAdmin
     const bodyRows = items.value.map((row) => {
         if (isInstructor.value) {
-            return [row.serialNumber, row.firstName, row.lastName, row.phoneNumber, row.categoryName, row.vehicleType, row.practicalHours, row.completedHours, row.remainingHours]
+            return [row.serialNumber, row.firstName, row.lastName, row.phoneNumber, row.categoryName, row.vehicleTypeDisplay, row.practicalHours, row.completedHours, row.remainingHours]
         }
-        return [row.serialNumber, row.firstName, row.lastName, row.personalNumber, row.phoneNumber, row.categoryName, row.instructorName, row.vehicleType, row.registrationDateDisplay, row.practicalHoursDisplay, row.servicePaymentDisplay, row.outstandingBalance]
+        return [row.serialNumber, row.firstName, row.lastName, row.personalNumber, row.phoneNumber, row.categoryName, row.instructorName, row.vehicleTypeDisplay, row.registrationDateDisplay, row.practicalHoursDisplay, row.servicePaymentDisplay, row.outstandingBalance]
     })
     autoTable(doc, { head: [pdfHeaders], body: bodyRows })
-    doc.save('candidates.pdf')
+    doc.save('kandidatet.pdf')
 }
 
 function normalizeCandidate(row) {
@@ -280,6 +281,7 @@ function normalizeCandidate(row) {
         categoryName: row.categoryName ?? row.CategoryName ?? '',
         instructorName: row.instructorName ?? row.InstructorName ?? '',
         vehicleType: row.vehicleType ?? row.VehicleType ?? '',
+        vehicleTypeDisplay: vehicleTypeLabel(row.vehicleType ?? row.VehicleType),
         practicalHours,
         totalServiceAmount,
         totalPaidAmount,
@@ -301,7 +303,7 @@ const loadCandidates = () => {
         .then((response) => {
             const body = response?.data
             if (body && (body.status === 'error' || body.responseMsg)) {
-                const msg = body.responseMsg || 'Error loading candidates'
+                const msg = body.responseMsg || 'Gabim gjatë ngarkimit të kandidatëve'
                 settingStore.toggleSnackbar({ status: true, msg })
                 return
             }
@@ -323,7 +325,7 @@ const loadCandidates = () => {
             items.value = [...mapped]
         })
         .catch((error) => {
-            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Error loading candidates' })
+            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Gabim gjatë ngarkimit të kandidatëve' })
         })
 }
 
@@ -332,7 +334,7 @@ const loadCategories = () => {
     candidateStore.getCategories()
         .then((response) => {
             if (response.data && (response.data.status === 'error' || response.data.responseMsg)) {
-                settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg || 'Error loading categories' })
+                settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg || 'Gabim gjatë ngarkimit të kategorive' })
                 return
             }
             const raw = (response.data && response.data.data) ? response.data.data : (Array.isArray(response.data) ? response.data : [])
@@ -342,7 +344,7 @@ const loadCategories = () => {
             })).filter((c) => c.categoryId != null)
         })
         .catch((error) => {
-            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Error loading categories' })
+            settingStore.toggleSnackbar({ status: true, msg: error?.response?.data?.responseMsg || 'Gabim gjatë ngarkimit të kategorive' })
         })
 }
 

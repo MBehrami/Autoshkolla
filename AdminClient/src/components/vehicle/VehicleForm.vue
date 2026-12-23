@@ -15,7 +15,6 @@
                             label="Numri i tabelave"
                             :rules="[rules.required]"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                             required
@@ -26,7 +25,6 @@
                             v-model="form.chassisNumber"
                             label="Numri i shasis"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -36,7 +34,6 @@
                             v-model="form.color"
                             label="Ngjyra"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -48,7 +45,6 @@
                             v-model="form.type"
                             label="Tipi"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -58,7 +54,6 @@
                             v-model="form.brand"
                             label="Marka"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -68,7 +63,6 @@
                             v-model="form.certificateNumber"
                             label="Numri i Atestit"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-text-field>
@@ -84,7 +78,6 @@
                             label="Transmisioni"
                             prepend-inner-icon="mdi-car-shift-pattern"
                             variant="outlined"
-                            density="comfortable"
                             hide-details="auto"
                             clearable
                         ></v-select>
@@ -102,7 +95,6 @@
                             persistent-hint
                             prepend-inner-icon="mdi-calendar-clock"
                             variant="outlined"
-                            density="comfortable"
                             readonly
                         ></v-text-field>
                     </v-col>
@@ -115,7 +107,7 @@
                 <div class="d-flex justify-end ga-3">
                     <v-btn variant="outlined" class="text-capitalize" @click="closeDialog">Anulo</v-btn>
                     <v-btn type="submit" color="primary" variant="elevated" class="text-capitalize" :loading="saving" :disabled="!valid">
-                        {{ isEdit ? 'Përditëso' : 'Regjistro' }}
+                        Ruaj
                     </v-btn>
                 </div>
             </v-form>
@@ -146,7 +138,7 @@ const saving = ref(false);
 const formRef = ref(null);
 
 const rules = {
-    required: (v) => !!v || 'This field is required',
+    required: (v) => !!v || 'E detyrueshme',
 };
 
 const transmissionOptions = [
@@ -192,14 +184,14 @@ const saveVehicle = async () => {
         }
         const body = response?.data;
         if (body && body.status === 'error') {
-            settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Error saving vehicle' });
+            settingStore.toggleSnackbar({ status: true, msg: body.responseMsg || 'Gabim gjatë ruajtjes së automjetit' });
             return;
         }
-        settingStore.toggleSnackbar({ status: true, msg: body?.responseMsg || 'Vehicle saved successfully' });
+        settingStore.toggleSnackbar({ status: true, msg: body?.responseMsg || 'Automjeti u ruajt me sukses' });
         emit('saved');
         closeDialog();
     } catch (err) {
-        settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Error saving vehicle' });
+        settingStore.toggleSnackbar({ status: true, msg: err?.response?.data?.responseMsg || 'Gabim gjatë ruajtjes së automjetit' });
     } finally {
         saving.value = false;
     }

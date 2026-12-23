@@ -26,8 +26,8 @@
             <div class="filter-bar">
                 <div class="export-group">
                     <v-btn variant="outlined" color="success" class="text-none" prepend-icon="mdi-file-excel">
-                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="all-data"
-                            name="vehicle-services.xlsx">Excel</download-excel>
+                        <download-excel :data="items" :fields="headersExcel" type="xlsx" worksheet="Të dhënat"
+                            name="serviset.xlsx">Excel</download-excel>
                     </v-btn>
                     <v-btn variant="outlined" color="error" class="text-none" prepend-icon="mdi-file-pdf-box"
                         @click.stop="exportPdf">PDF</v-btn>
@@ -203,7 +203,7 @@ const exportPdf = () => {
         r.staffName
     ]);
     autoTable(doc, { head: [headersPdf], body: bodyRows });
-    doc.save('vehicle-services.pdf');
+    doc.save('serviset.pdf');
 };
 
 onMounted(() => {

@@ -285,7 +285,7 @@
                             <div v-if="editedQuestion.imageGuid" class="mt-2">
                                 <img 
                                     :src="`${apiUrl}/files/${editedQuestion.imageGuid}.jpg`" 
-                                    alt="Question Image"
+                                    alt="Fotoja e pyetjes"
                                     style="max-width: 150px; max-height: 150px; border-radius: 4px;"
                                     @error="handleImageError"
                                 />

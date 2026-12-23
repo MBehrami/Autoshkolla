@@ -45,7 +45,7 @@ Things only the user can do (server, secrets, production data). Remove an item o
   - The upgrade itself adds no DB scripts.
   - App pool settings and `web.config` (ANCM V2, in-process) stay the same. Keep `..\AdminApi-keys` untouched and send a test email after the deploy to confirm the keys still decrypt.
   - **Rollback:** the upgrade changes no schema. Copy the previous publish folder back and recycle the pool.
-- [ ] **Decide the deploy order.** Ship the v2 work (DB scripts 0002–0019) and the .NET 10 upgrade together, or v2 first on .NET 8 and then .NET 10. Separate deploys give a cleaner rollback point but need an SDK 8 on the build machine again; together is simpler but makes faults harder to isolate.
+- [ ] **Decide the deploy order.** Ship the v2 work (DB scripts 0002–0020) and the .NET 10 upgrade together, or v2 first on .NET 8 and then .NET 10. Separate deploys give a cleaner rollback point but need an SDK 8 on the build machine again; together is simpler but makes faults harder to isolate.
 
 ---
 
@@ -97,11 +97,95 @@ Things only the user can do (server, secrets, production data). Remove an item o
 - **Token lifetime** (2026-12-22): 12 hours for staff, 3 hours for candidates.
 - **Automatic vehicles** (2026-12-22): every instructor sees when they are in use (lessons and driving sessions), without the candidate, instructor or notes.
 - **One candidate per personal number and category** (2026-12-22): the same person can register again in another category.
+- **One field and save-button style in AdminClient** (2026-12-23, user's choice): fields are `outlined` + `compact` (the global defaults, so set no other `density` or variant); the save button is `elevated`, `primary`, "Ruaj".
+- **One switch colour in AdminClient** (2026-12-23, user's choice): green (`success`) when on, grey when off. These are the global `VSwitch` defaults, so set no `color` or `base-color` on a switch.
+- **One font in AdminClient** (2026-12-23, user's choice): Inter, set by `--font-family` in `App.vue`. Do not set another `font-family` in components. The rest of the Vuetify 3 typography (sizes, weights) stays.
 - **One button style in AdminClient** (2026-12-14, user's choice, MenuGroup toolbar is the reference): text buttons are either `outlined` (secondary, cancel/close, export) or `elevated` (main action), default size, 4px corners (`VBtn rounded: 'md'` default). Row and card icon actions are `icon variant="tonal" size="36" rounded="lg"` with a 20px `<v-icon>`, keeping their icon and colour (`secondary` if none). Navbar icons, the dialog-header X, back arrows, calendar chevrons, tabs and the sign-in buttons keep their own style.
 
 ---
 
 ## Change log
+
+### 2026-12-24: Vuetify password and file inputs in the instructor form (not yet deployed)
+
+- "Fjalëkalimi fillestar" uses `v-password-input` like `/password-change`, with `autocomplete="new-password"` so browsers do not fill in the admin's own saved password.
+- "Foto e licensës" uses `v-file-input` instead of a read-only text field, a hidden file input and a button. The photo is checked (type, 5MB) in the form and uploaded only on "Ruaj"; before, it was sent as soon as it was picked. When editing, a hint says if a photo is already saved.
+- When the API refuses a save (e.g. the email is already in use), its message is shown and the dialog stays open; before, it showed "U ruajt me sukses" and closed.
+- Checked: build; create, edit and refused saves and uploads in the browser with a stand-in API. Not checked with a real upload while logged in.
+
+### 2026-12-24: Profile photo uses `v-file-upload` (not yet deployed)
+
+- `/profile`: the hidden file input is replaced by Vuetify's `v-file-upload`, with the same round preview and "Zgjidh foton" button in its default slot (still no drag and drop, still uploaded only on "Ruaj").
+- A wrong file type or a photo over 5MB now shows an error under the photo and keeps "Ruaj" off, instead of a snackbar.
+- Checked: build; the page in the browser with a stand-in API, also at phone width. Not checked with a real upload while logged in.
+
+### 2026-12-24: Vuetify password inputs on the password change page (not yet deployed)
+
+- `/password-change` uses `v-password-input` (new in Vuetify 4.4.0) with a show/hide button. Its global defaults in `plugins/vuetify.js` match the other fields (outlined, compact, primary); the button's text is in `plugins/sq.js`.
+- The two new passwords are compared while typing: "Fjalëkalimet nuk përputhen" shows under the confirmation and Ruaj stays off; both fields turn green when they match and are valid. This replaces the mismatch snackbar.
+- Checked: build; the page in the browser with a stand-in API. Not checked while logged in. Other password fields still use `v-text-field`.
+
+### 2026-12-23: AdminClient uses the Inter font everywhere (not yet deployed)
+
+- `App.vue` already named Inter first, but only Roboto was loaded. Google Fonts now loads Inter, and the `text-*` classes and Vuetify's own default (`--v-font-body`) use `--font-family`. PDFs keep Times New Roman.
+- Checked: build; every text on 25 screens and forms (without data) is Inter at 1400px and 375px.
+- Inter is wider than Roboto, so labels that no longer fit were shortened (search hints on Vehicle fuel and Instructors, document and driving payment fields in the candidate form, now worded as on the edit page) or their fields widened (Vehicle fuel filters, Candidate accounts and Instructors search). Checked at 1400px and 375px. Still cut on phones, as before Inter: the free-schedule notes label in the candidate form.
+
+### 2026-12-23: Page titles and "Anulo" on the profile and password pages (not yet deployed)
+
+- `/profile` and `/password-change` now have a page title like the other pages.
+- `/password-change`: new "Anulo" button that clears the fields, enabled only when something is typed. The form is also cleared after a successful change.
+- Checked: build; the page in the browser with a stand-in API. Not checked while logged in.
+
+### 2026-12-23: Profile photo in the sidebar and navbar (not yet deployed)
+
+- Without a photo, the sidebar, navbar and lock dialog show a grey circle with a person icon (was `assets/pp2.png`, now deleted).
+- The photo path is kept in `localStorage.profile` from login and updated only when it changes: on "Ruaj" in `/profile`, when users edit themselves on the Users page, or when `/profile` finds a newer one. The sidebar and navbar follow at once, without a new login.
+- API: files in `/Resources/Images` are sent with a one-year browser cache. This is safe because every upload gets a new file name.
+- Checked: both builds, the cache header on LocalDB, and the navbar and sidebar in the browser with a stand-in API. Not checked while logged in.
+
+### 2026-12-23: Profile photo saved only on "Ruaj" (not yet deployed)
+
+- `/profile`: the photo is picked with a "Zgjidh foton" button next to a round preview (user's choice, no drag and drop). The photo is uploaded only on "Ruaj"; before, it was sent to the server as soon as it was picked. New "Anulo" button restores the last saved values. Both buttons are enabled only when something has changed.
+- Wrong file types and photos over 5MB are refused before uploading (same limits as the API).
+- Checked: build; the page in the browser with a stand-in API, also at phone width. Not checked with a real upload while logged in.
+
+### 2026-12-23: Paging fixed in Error Log and Browse Log (not yet deployed)
+
+- Both pages now use `v-data-table-server`, so every page can be reached; before, only the first one could. Column sorting is off, because it only sorted the rows of the current page and the API does not support sorting.
+- Checked: build; both pages in the browser with 57 stand-in rows (next, last, page size). Not checked with real data while logged in.
+
+### 2026-12-23: CLAUDE.md corrected and AdminClient re-checked on Vuetify 4
+
+- `CLAUDE.md`: AdminClient uses Vuetify 4 (said 3); the router reads the role from the stored profile, not the token.
+- Checked: build and `npm audit`; all Vuetify components, props, slots and `update:` events in the templates against the 4.4.0 metadata; the sign-in page in the browser. One bug found (log tables, fixed in the entry above). Logged-in screens were not re-checked.
+
+### 2026-12-23: One switch colour in AdminClient (not yet deployed)
+
+- All six switches are green when on and grey when off (before: mostly blue, and almost white when off). Sizes are unchanged.
+
+### 2026-12-23: Remaining English UI texts translated to Albanian (not yet deployed)
+
+- **AdminClient:** labels, messages, table headers, browser tab titles, Excel/PDF/CSV headers and file names. Vuetify's own texts are in `plugins/sq.js`, because Vuetify ships no Albanian locale.
+- **Stored values stay English** (`Automatic`, `Cash`, payment types); `utils/labels.js` translates them for display.
+- **Dates:** Chrome has no Albanian date names and falls back to English for `sq-AL`. Month and day names now come from `utils/date.js`, also in the date picker. Notification dates are DD/MM/YYYY.
+- **AdminApi:** remaining English messages and generated Daily Report descriptions. Entries already saved keep their old description.
+- **DB script `0020`:** translates the default English menu titles; titles changed by an admin are left alone.
+- **ETestimi:** image alt texts, two page titles, 404 footer.
+- **Checked on LocalDB:** `0020` on a fresh database, the API messages, and the main AdminClient pages. Not checked: exported files opened, the instructor's lesson screen, phone-sized screens, ETestimi in the browser (build only).
+
+### 2026-12-23: One field and save-button style in all AdminClient forms (not yet deployed)
+
+- Every form field is `outlined` and `compact` (40px, like "Emri" in the candidate dialog). `DateInput` follows the same default, and `plugins/vuetify.js` now also has defaults for `VTextarea` and `VFileInput`. Rows in the candidate and additional-lesson dialogs share the same spacing.
+- Save buttons are `primary` and say "Ruaj" (were "Regjistro", "Përditëso", "Ndrysho", "Ruaj ndryshimet", often dark grey). Delete confirmations are `error`. "Cancel"/"Close" buttons are now "Anulo"/"Mbyll".
+- User, role, menu and menu-group dialogs: footer buttons no longer touch each other or get cut off at the edge.
+- Left as is: sign-in and reset-password pages, and actions that are not a plain save ("Konfirmo rikthimin", "Dërgo email testues").
+- Checked without the API: build passes; the add/edit forms were rendered and all their visible single-line fields measure 40px. Not checked: loading and saving real data, phone-sized screens.
+
+### 2026-12-23: AdminClient tooltip text is now black (not yet deployed)
+
+- `plugins/vuetify.js`: the theme set a light `surface-variant` but no `on-surface-variant`, so tooltips had light grey text on a near-white background. It is now `#000000`.
+- Checked: build passes; a tooltip rendered on the sign-in page has black text. Logged-in screens were not checked.
 
 ### 2026-12-22: Features from `main` commit "ndryshimet" ported to v2 (not yet deployed)
 

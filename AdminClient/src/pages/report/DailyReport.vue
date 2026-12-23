@@ -254,19 +254,19 @@
                 <v-divider></v-divider>
                 <v-card-text class="pa-5">
                     <v-alert type="warning" variant="tonal" density="compact" class="mb-4">
-                        This will create an adjustment (reversal) entry with a negative amount. The original entry will NOT be deleted.
+                        Do të krijohet një regjistrim rikthimi me shumë negative. Regjistrimi origjinal NUK do të fshihet.
                     </v-alert>
                     <div class="mb-3">
-                        <div class="text-body-2 text-medium-emphasis">Original</div>
+                        <div class="text-body-2 text-medium-emphasis">Regjistrimi origjinal</div>
                         <div class="font-weight-medium">{{ reverseTarget?.fullName }} — {{ formatCurrency(reverseTarget?.amount) }}</div>
                         <div class="text-body-2">{{ reverseTarget?.description }}</div>
                     </div>
-                    <v-text-field v-model="reverseReason" label="Reason for reversal (optional)" variant="outlined"
+                    <v-text-field v-model="reverseReason" label="Arsyeja e rikthimit (opsionale)" variant="outlined"
                         density="compact" prepend-inner-icon="mdi-text"></v-text-field>
                 </v-card-text>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
-                    <v-btn variant="outlined" @click="reverseDialog = false">Cancel</v-btn>
+                    <v-btn variant="outlined" @click="reverseDialog = false">Anulo</v-btn>
                     <v-btn color="warning" variant="elevated" :loading="reversing" @click="doReverse">Konfirmo rikthimin</v-btn>
                 </v-card-actions>
             </v-card>
@@ -313,10 +313,10 @@ const searchText = ref('');
 const activeTab = ref('Income');
 
 const monthOptions = [
-    { title: 'January', value: 1 }, { title: 'February', value: 2 }, { title: 'March', value: 3 },
-    { title: 'April', value: 4 }, { title: 'May', value: 5 }, { title: 'June', value: 6 },
-    { title: 'July', value: 7 }, { title: 'August', value: 8 }, { title: 'September', value: 9 },
-    { title: 'October', value: 10 }, { title: 'November', value: 11 }, { title: 'December', value: 12 }
+    { title: 'Janar', value: 1 }, { title: 'Shkurt', value: 2 }, { title: 'Mars', value: 3 },
+    { title: 'Prill', value: 4 }, { title: 'Maj', value: 5 }, { title: 'Qershor', value: 6 },
+    { title: 'Korrik', value: 7 }, { title: 'Gusht', value: 8 }, { title: 'Shtator', value: 9 },
+    { title: 'Tetor', value: 10 }, { title: 'Nëntor', value: 11 }, { title: 'Dhjetor', value: 12 }
 ];
 
 const currentYear = new Date().getFullYear();
@@ -398,10 +398,10 @@ function sourceColor(type) {
 }
 
 function sourceLabel(type) {
-    if (type === 'CandidateInstallment') return 'Candidate';
-    if (type === 'DrivingSession') return 'Driving Session';
-    if (type === 'Reversal') return 'Reversal';
-    return 'Manual';
+    if (type === 'CandidateInstallment') return 'Kandidati';
+    if (type === 'DrivingSession') return 'Vozitje';
+    if (type === 'Reversal') return 'Rikthim';
+    return 'Manuale';
 }
 
 // ─── Create Entry Dialog ───
@@ -427,7 +427,7 @@ function openCreateDialog() {
 function saveEntry() {
     formError.value = '';
     if (!formDate.value || !formFullName.value || !formAmount.value || !formDescription.value) {
-        formError.value = 'All fields are required.';
+        formError.value = 'Të gjitha fushat janë të detyrueshme.';
         return;
     }
     saving.value = true;
@@ -445,12 +445,12 @@ function saveEntry() {
                 settingStore.toggleSnackbar({ status: true, msg: res.data.responseMsg || 'Hyrja u krijua.' });
                 loadEntries();
             } else {
-                formError.value = res?.data?.responseMsg || 'Failed to create entry.';
+                formError.value = res?.data?.responseMsg || 'Regjistrimi dështoi.';
             }
         })
         .catch((err) => {
             saving.value = false;
-            formError.value = err?.response?.data?.responseMsg || 'Failed to create entry.';
+            formError.value = err?.response?.data?.responseMsg || 'Regjistrimi dështoi.';
         });
 }
 
@@ -493,13 +493,13 @@ function doReverse() {
 function exportPdf() {
     const entries = activeTab.value === 'Income' ? incomeEntries.value : expenseEntries.value;
     const doc = new jsPDF();
-    const title = `Daily Report - ${activeTab.value} - ${selectedDateDisplay.value || 'All dates'}`;
+    const title = `Raporti Ditor - ${activeTab.value === 'Income' ? 'Hyrjet' : 'Daljet'} - ${selectedDateDisplay.value || 'Të gjitha datat'}`;
     doc.setFontSize(14);
     doc.text(title, 14, 18);
 
     autoTable(doc, {
         startY: 26,
-        head: [['#', 'Date', 'Full Name', 'Amount', 'Description', 'Source']],
+        head: [['#', 'Data', 'Emri i plotë', 'Shuma', 'Përshkrimi', 'Burimi']],
         body: entries.map(e => [
             e.serialNumber,
             e.entryDate,
@@ -514,15 +514,15 @@ function exportPdf() {
 
     const totalAmt = entries.reduce((s, e) => s + (e.amount || 0), 0);
     doc.setFontSize(11);
-    doc.text(`Total: ${formatCurrency(totalAmt)}`, 14, doc.lastAutoTable.finalY + 10);
+    doc.text(`Totali: ${formatCurrency(totalAmt)}`, 14, doc.lastAutoTable.finalY + 10);
 
-    doc.save(`daily-report-${activeTab.value.toLowerCase()}-${selectedDateStr.value || 'all'}.pdf`);
+    doc.save(`raporti-ditor-${activeTab.value === 'Income' ? 'hyrjet' : 'daljet'}-${selectedDateStr.value || 'te-gjitha'}.pdf`);
 }
 
 function exportExcel() {
     const entries = activeTab.value === 'Income' ? incomeEntries.value : expenseEntries.value;
     // Build CSV manually
-    const headers = ['#', 'Date', 'Full Name', 'Amount', 'Description', 'Source'];
+    const headers = ['#', 'Data', 'Emri i plotë', 'Shuma', 'Përshkrimi', 'Burimi'];
     const rows = entries.map(e => [
         e.serialNumber,
         e.entryDate,
@@ -537,11 +537,11 @@ function exportExcel() {
         csv += r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',') + '\n';
     });
 
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `daily-report-${activeTab.value.toLowerCase()}-${selectedDateStr.value || 'all'}.csv`;
+    link.download = `raporti-ditor-${activeTab.value === 'Income' ? 'hyrjet' : 'daljet'}-${selectedDateStr.value || 'te-gjitha'}.csv`;
     link.click();
     URL.revokeObjectURL(url);
 }

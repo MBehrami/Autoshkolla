@@ -1,0 +1,77 @@
+// Vuetify ships no Albanian locale. Keys missing here fall back to English.
+export default {
+  badge: 'Shenjë',
+  open: 'Hap',
+  close: 'Mbyll',
+  dismiss: 'Mbyll',
+  loading: 'Duke u ngarkuar...',
+  noDataText: 'Nuk ka të dhëna',
+  dataIterator: {
+    noResultsText: 'Nuk u gjet asnjë rezultat',
+    loadingText: 'Duke u ngarkuar...',
+  },
+  dataTable: {
+    itemsPerPageText: 'Rreshta për faqe:',
+    ariaLabel: {
+      sortDescending: 'Renditur në zbritje.',
+      sortAscending: 'Renditur në rritje.',
+      sortNone: 'Pa renditje.',
+      activateNone: 'Aktivizo për të hequr renditjen.',
+      activateDescending: 'Aktivizo për të renditur në zbritje.',
+      activateAscending: 'Aktivizo për të renditur në rritje.',
+      selectRow: 'Zgjidh rreshtin',
+      selectAll: 'Zgjidh të gjitha',
+      selectGroup: 'Zgjidh grupin',
+    },
+    sortBy: 'Rendit sipas',
+  },
+  dataFooter: {
+    itemsPerPageText: 'Rreshta për faqe:',
+    itemsPerPageAll: 'Të gjitha',
+    nextPage: 'Faqja tjetër',
+    prevPage: 'Faqja e mëparshme',
+    firstPage: 'Faqja e parë',
+    lastPage: 'Faqja e fundit',
+    pageText: '{0}-{1} nga {2}',
+  },
+  datePicker: {
+    itemsSelected: '{0} të zgjedhura',
+    title: 'Zgjidh datën',
+    header: 'Shkruaj datën',
+    range: { title: 'Zgjidh datat', header: 'Shkruaj datat' },
+    input: { placeholder: 'Shkruaj datën' },
+    ariaLabel: {
+      previousMonth: 'Muaji i mëparshëm',
+      nextMonth: 'Muaji tjetër',
+      selectYear: 'Zgjidh vitin',
+      previousYear: 'Viti i mëparshëm',
+      nextYear: 'Viti tjetër',
+      selectMonth: 'Zgjidh muajin',
+      selectDate: '{0}',
+      currentDate: 'Sot, {0}',
+    },
+  },
+  input: {
+    clear: 'Pastro {0}',
+    prependAction: 'Veprimi para {0}',
+    appendAction: 'Veprimi pas {0}',
+  },
+  fileInput: {
+    counter: '{0} skedarë',
+    counterSize: '{0} skedarë ({1} gjithsej)',
+  },
+  passwordInput: {
+    toggle: 'Shfaq fjalëkalimin',
+  },
+  pagination: {
+    ariaLabel: {
+      root: 'Navigimi i faqeve',
+      next: 'Faqja tjetër',
+      previous: 'Faqja e mëparshme',
+      page: 'Shko te faqja {0}',
+      currentPage: 'Faqja {0}, faqja aktuale',
+      first: 'Faqja e parë',
+      last: 'Faqja e fundit',
+    },
+  },
+}

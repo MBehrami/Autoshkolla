@@ -17,7 +17,7 @@
             <div
               class="flex flex-col items-center gap-1 text-center xl:flex-row xl:gap-3 xl:text-left"
             >
-              <p class="text-sm text-gray-500 dark:text-gray-400">{{ authStore.phoneNumber || 'N/A' }}</p>
+              <p class="text-sm text-gray-500 dark:text-gray-400">{{ authStore.phoneNumber || '–' }}</p>
             </div>
           </div>
         </div>

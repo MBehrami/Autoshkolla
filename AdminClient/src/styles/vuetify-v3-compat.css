@@ -68,19 +68,19 @@
 /* MD2 typography classes from Vuetify 3.13 (removed in v4; user chose to keep the v3 look). Same split as v3:
    the !important declarations beat app CSS, the others can be overridden by it. */
 @layer vuetify-overrides {
-  .text-h1 { font-weight: 300; line-height: 1; font-family: "Roboto", sans-serif; }
-  .text-h2 { font-weight: 300; line-height: 1; font-family: "Roboto", sans-serif; }
-  .text-h3 { font-weight: 400; line-height: 1.05; font-family: "Roboto", sans-serif; }
-  .text-h4 { font-weight: 400; line-height: 1.175; font-family: "Roboto", sans-serif; }
-  .text-h5 { font-weight: 400; line-height: 1.333; font-family: "Roboto", sans-serif; }
-  .text-h6 { font-weight: 500; line-height: 1.6; font-family: "Roboto", sans-serif; }
-  .text-subtitle-1 { font-weight: normal; line-height: 1.75; font-family: "Roboto", sans-serif; }
-  .text-subtitle-2 { font-weight: 500; line-height: 1.6; font-family: "Roboto", sans-serif; }
-  .text-body-1 { font-weight: 400; line-height: 1.5; font-family: "Roboto", sans-serif; }
-  .text-body-2 { font-weight: 400; line-height: 1.425; font-family: "Roboto", sans-serif; }
-  .text-button { font-weight: 500; line-height: 2.6; font-family: "Roboto", sans-serif; }
-  .text-caption { font-weight: 400; line-height: 1.667; font-family: "Roboto", sans-serif; }
-  .text-overline { font-weight: 500; line-height: 2.667; font-family: "Roboto", sans-serif; }
+  .text-h1 { font-weight: 300; line-height: 1; font-family: var(--font-family); }
+  .text-h2 { font-weight: 300; line-height: 1; font-family: var(--font-family); }
+  .text-h3 { font-weight: 400; line-height: 1.05; font-family: var(--font-family); }
+  .text-h4 { font-weight: 400; line-height: 1.175; font-family: var(--font-family); }
+  .text-h5 { font-weight: 400; line-height: 1.333; font-family: var(--font-family); }
+  .text-h6 { font-weight: 500; line-height: 1.6; font-family: var(--font-family); }
+  .text-subtitle-1 { font-weight: normal; line-height: 1.75; font-family: var(--font-family); }
+  .text-subtitle-2 { font-weight: 500; line-height: 1.6; font-family: var(--font-family); }
+  .text-body-1 { font-weight: 400; line-height: 1.5; font-family: var(--font-family); }
+  .text-body-2 { font-weight: 400; line-height: 1.425; font-family: var(--font-family); }
+  .text-button { font-weight: 500; line-height: 2.6; font-family: var(--font-family); }
+  .text-caption { font-weight: 400; line-height: 1.667; font-family: var(--font-family); }
+  .text-overline { font-weight: 500; line-height: 2.667; font-family: var(--font-family); }
 }
 @layer vuetify-utilities.typography {
   .text-h1 { font-size: 6rem !important; letter-spacing: -0.015625em !important; text-transform: none !important; }

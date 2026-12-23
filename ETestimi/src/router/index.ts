@@ -141,7 +141,7 @@ const router = createRouter({
       name: '404 Error',
       component: () => import('../views/Errors/FourZeroFour.vue'),
       meta: {
-        title: '404 Error',
+        title: 'Faqja nuk u gjet',
       },
     },
 
@@ -150,7 +150,7 @@ const router = createRouter({
       name: 'Signin',
       component: () => import('../views/Auth/Signin.vue'),
       meta: {
-        title: 'Signin',
+        title: 'Kyçja',
         public: true,
       },
     },
@@ -159,7 +159,7 @@ const router = createRouter({
       name: 'Not Found',
       component: () => import('../views/Errors/FourZeroFour.vue'),
       meta: {
-        title: '404 Error',
+        title: 'Faqja nuk u gjet',
       },
     },
   ],

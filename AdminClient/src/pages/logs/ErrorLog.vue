@@ -3,7 +3,7 @@
         <div class="mb-6">
             <div class="text-h5 font-weight-bold text-grey-darken-3">Regjistri i Gabimeve</div>
         </div>
-        <v-data-table
+        <v-data-table-server
             :headers="headersLog"
             :items="itemsLog"
             :loading="loading"
@@ -11,6 +11,7 @@
             :items-per-page="pageSize"
             :items-length="totalItems"
             :items-per-page-options="pageSizeOptions"
+            disable-sort
             class="elevation-1"
             @update:page="onPageChange"
             @update:items-per-page="onPageSizeChange"
@@ -21,11 +22,11 @@
                         <div class="error-export-group">
                             <v-btn class="error-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
                                 <download-excel :data="itemsLog" :fields="headersExcel" type="xlsx"
-                                    worksheet="all-data" name="errors_excel.xlsx">Excel</download-excel>
+                                    worksheet="Të dhënat" name="regjistri-i-gabimeve.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="error-action-btn text-none" variant="outlined" color="info" prepend-icon="mdi-file-delimited">
                                 <download-excel :data="itemsLog" :fields="headersExcel" type="csv"
-                                    name="errors_csv.xls">CSV</download-excel>
+                                    name="regjistri-i-gabimeve-csv.xls">CSV</download-excel>
                             </v-btn>
                             <v-btn class="error-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -33,7 +34,7 @@
                     </div>
                 </v-toolbar>
             </template>
-        </v-data-table>
+        </v-data-table-server>
     </v-container>
 </template>
 
@@ -77,7 +78,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: itemsLog.value.map((row) => [row.dateAdded, row.status, row.statusText, row.url, row.message])
     })
-    doc.save('errors.pdf')
+    doc.save('regjistri-i-gabimeve.pdf')
 }
 
 const loadErrorLog = () => {

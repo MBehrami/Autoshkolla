@@ -3,7 +3,7 @@
         <div class="mb-6">
             <div class="text-h5 font-weight-bold text-grey-darken-3">Regjistri i Shfletimit</div>
         </div>
-        <v-data-table
+        <v-data-table-server
             :headers="headersBrowse"
             :items="itemsBrowse"
             :loading="loading"
@@ -11,6 +11,7 @@
             :items-per-page="pageSize"
             :items-length="totalItems"
             :items-per-page-options="pageSizeOptions"
+            disable-sort
             class="elevation-1"
             @update:page="onPageChange"
             @update:items-per-page="onPageSizeChange"
@@ -21,11 +22,11 @@
                         <div class="browse-export-group">
                             <v-btn class="browse-action-btn text-none" variant="outlined" color="success" prepend-icon="mdi-file-excel">
                                 <download-excel :data="itemsBrowse" :fields="headersExcel" type="xlsx"
-                                    worksheet="all-data" name="browse_excel.xlsx">Excel</download-excel>
+                                    worksheet="Të dhënat" name="regjistri-i-shfletimit.xlsx">Excel</download-excel>
                             </v-btn>
                             <v-btn class="browse-action-btn text-none" variant="outlined" color="info" prepend-icon="mdi-file-delimited">
                                 <download-excel :data="itemsBrowse" :fields="headersExcel" type="csv"
-                                    name="browse_csv.xls">CSV</download-excel>
+                                    name="regjistri-i-shfletimit-csv.xls">CSV</download-excel>
                             </v-btn>
                             <v-btn class="browse-action-btn text-none" variant="outlined" color="error" prepend-icon="mdi-file-pdf-box"
                                 @click.stop="exportPdf">PDF</v-btn>
@@ -33,7 +34,7 @@
                     </div>
                 </v-toolbar>
             </template>
-        </v-data-table>
+        </v-data-table-server>
     </v-container>
 </template>
 
@@ -83,7 +84,7 @@ const exportPdf = () => {
         head: [headersPdf],
         body: itemsBrowse.value.map((row) => [row.fullName, row.email, row.logInTime, row.logOutTime, row.ip, row.browser, row.browserVersion, row.platform])
     })
-    doc.save('browse.pdf')
+    doc.save('regjistri-i-shfletimit.pdf')
 }
 
 const loadBrowseList = () => {

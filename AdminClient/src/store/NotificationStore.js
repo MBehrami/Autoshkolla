@@ -7,6 +7,7 @@ const inbox = "/api/Notifications";
 // API dates are UTC without a "Z" suffix; parse them as UTC so they display in local time.
 export const fromUtc = (value) => (value ? new Date(value.endsWith("Z") ? value : value + "Z") : null);
 
+export const channelLabels = { Email: "Email", InApp: "Në aplikacion" };
 export const statusLabels = ["Në pritje", "Në proces", "Dërguar", "Dështuar", "Anuluar"];
 export const statusColors = ["warning", "info", "success", "error", "grey"];
 

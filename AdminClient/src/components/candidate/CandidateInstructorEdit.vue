@@ -1,7 +1,7 @@
 <template>
     <v-card>
         <v-card-title class="d-flex justify-space-between align-center sticky-header">
-            <span>Edit candidate – Practical lessons (Instructor)</span>
+            <span>Ndrysho kandidatin – Orët praktike</span>
             <v-btn icon="mdi-close" variant="text" @click="closeDialog"></v-btn>
         </v-card-title>
         <v-divider></v-divider>
@@ -11,34 +11,34 @@
             </template>
             <template v-else-if="candidate">
                 <!-- Read-only candidate info -->
-                <h3 class="text-subtitle-1 font-weight-medium mb-3">Informatat e kandidatit (read-only)</h3>
+                <h3 class="text-subtitle-1 font-weight-medium mb-3">Informatat e kandidatit (vetëm për lexim)</h3>
                 <v-row density="compact">
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.serialNumber" label="Serial Number (Nr. Rendor)" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.serialNumber" label="Nr. Rendor" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.firstName" label="First Name" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.firstName" label="Emri" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col v-if="!isAdditionalLessonMode" cols="12" md="4">
-                        <v-text-field :model-value="candidate.parentName" label="Parent Name" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.parentName" label="Emri i prindit" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.lastName" label="Last Name" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.lastName" label="Mbiemri" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col v-if="!isAdditionalLessonMode" cols="12" md="4">
-                        <v-text-field :model-value="formatDateForDisplay(candidate.dateOfBirth)" label="Date of Birth" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="formatDateForDisplay(candidate.dateOfBirth)" label="Data e lindjes" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.phoneNumber" label="Phone Number" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.phoneNumber" label="Numri i telefonit" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col v-if="!isAdditionalLessonMode" cols="12" md="4">
                         <v-text-field :model-value="candidate.address" label="Komuna" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.categoryName" label="Category" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="candidate.categoryName" label="Kategoria" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                     <v-col cols="12" md="4">
-                        <v-text-field :model-value="candidate.vehicleType" label="Vehicle Type" variant="outlined" density="compact" readonly hide-details></v-text-field>
+                        <v-text-field :model-value="vehicleTypeLabel(candidate.vehicleType)" label="Lloji i vetures" variant="outlined" density="compact" readonly hide-details></v-text-field>
                     </v-col>
                 </v-row>
                 <v-chip v-if="isAdditionalLessonMode" color="info" variant="tonal" size="small" class="mt-2 mb-2">Orë Shtesë</v-chip>
@@ -46,18 +46,18 @@
                 <!-- Practical Lessons table with Nr. Rendor -->
                 <v-divider class="my-4"></v-divider>
                 <h3 class="text-subtitle-1 font-weight-medium mb-3">
-                    Practical lessons
-                    <span class="text-caption text-medium-emphasis ml-2">({{ sortedLessons.length }} recorded)</span>
+                    Orët praktike
+                    <span class="text-caption text-medium-emphasis ml-2">({{ sortedLessons.length }} të regjistruara)</span>
                 </h3>
                 <v-table density="comfortable" class="elevation-1 rounded">
                     <thead>
                         <tr>
                             <th class="text-left">Nr. Rendor</th>
-                            <th class="text-left">Date</th>
-                            <th class="text-left">Start</th>
-                            <th class="text-left">End</th>
-                            <th class="text-left">Vehicle</th>
-                            <th class="text-left">Instructor</th>
+                            <th class="text-left">Data</th>
+                            <th class="text-left">Fillimi</th>
+                            <th class="text-left">Mbarimi</th>
+                            <th class="text-left">Vetura</th>
+                            <th class="text-left">Instruktori</th>
                             <th class="text-left">Statusi</th>
                             <th class="text-left">Veprimet</th>
                         </tr>
@@ -89,7 +89,7 @@
                             </td>
                         </tr>
                         <tr v-if="!sortedLessons.length">
-                            <td colspan="8" class="text-center text-medium-emphasis py-4">No practical lessons yet.</td>
+                            <td colspan="8" class="text-center text-medium-emphasis py-4">Nuk ka orë praktike</td>
                         </tr>
                     </tbody>
                 </v-table>
@@ -120,16 +120,16 @@
 
                 <!-- Add Practical Lesson form -->
                 <div class="mt-4">
-                    <h4 class="text-body-2 font-weight-medium mb-2">Add practical lesson (Shto ore praktike)</h4>
+                    <h4 class="text-body-2 font-weight-medium mb-2">Shto orë praktike</h4>
                     <v-row class="align-center" density="compact">
                         <v-col cols="12" md="3">
-                            <DateInput v-model="newLessonDate" label="Date" hide-details density="compact" />
+                            <DateInput v-model="newLessonDate" label="Data" hide-details density="compact" />
                         </v-col>
                         <v-col cols="12" md="2">
                             <v-select
                                 v-model="newLessonTime"
                                 :items="timeSlots"
-                                label="Start time"
+                                label="Ora e fillimit"
                                 variant="outlined"
                                 density="compact"
                                 hide-details
@@ -139,7 +139,7 @@
                         <v-col cols="12" md="2">
                             <v-text-field
                                 :model-value="computedEndTime"
-                                label="End time"
+                                label="Ora e mbarimit"
                                 variant="outlined"
                                 density="compact"
                                 hide-details
@@ -153,7 +153,7 @@
                                 :items="lessonVehicles"
                                 item-title="label"
                                 item-value="plateNumber"
-                                label="Vehicle"
+                                label="Vetura"
                                 variant="outlined"
                                 density="compact"
                                 hide-details
@@ -162,7 +162,7 @@
                         </v-col>
                         <v-col cols="12" md="2">
                             <v-btn color="primary" variant="elevated" :loading="addingLesson" :disabled="!canSubmit" @click="addLesson">
-                                Shto ore praktike
+                                Shto orë praktike
                             </v-btn>
                         </v-col>
                     </v-row>
@@ -174,7 +174,7 @@
         <v-divider></v-divider>
         <v-card-actions class="pa-4">
             <v-spacer></v-spacer>
-            <v-btn variant="outlined" text="Close" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
+            <v-btn variant="outlined" text="Mbyll" color="primary" class="text-capitalize" @click="closeDialog"></v-btn>
         </v-card-actions>
     </v-card>
 </template>
@@ -185,6 +185,7 @@ import { useSettingStore } from '@/store/SettingStore';
 import { ref, computed, watch, onMounted } from 'vue';
 import DateInput from '@/components/common/DateInput.vue';
 import { formatDateForDisplay, parseDateInput } from '@/utils/date';
+import { vehicleTypeLabel } from '@/utils/labels';
 
 const props = defineProps({
     candidateId: { type: Number, default: null },
@@ -304,7 +305,7 @@ const loadDetails = () => {
             practicalLessons.value = response.data?.practicalLessons ?? [];
         })
         .catch(() => {
-            loadError.value = 'Could not load candidate. You may only edit candidates assigned to you.';
+            loadError.value = 'Kandidati nuk mund të ngarkohej. Mund të ndryshoni vetëm kandidatët që ju janë caktuar.';
         })
         .finally(() => {
             detailsLoading.value = false;
@@ -330,7 +331,7 @@ const addLesson = async () => {
     addError.value = '';
     const dateStr = newLessonDate.value;
     if (!dateStr || !newLessonTime.value) {
-        addError.value = 'Date and Start time are required';
+        addError.value = 'Data dhe ora e fillimit janë të detyrueshme';
         return;
     }
     addingLesson.value = true;
@@ -353,18 +354,18 @@ const addLesson = async () => {
 
         const body = response?.data;
         if (body && body.status === 'error') {
-            addError.value = body.responseMsg || 'Failed to save lesson';
+            addError.value = body.responseMsg || 'Ruajtja e orës dështoi';
             return;
         }
 
-        settingStore.toggleSnackbar({ status: true, msg: 'Lesson added successfully' });
+        settingStore.toggleSnackbar({ status: true, msg: 'Ora u shtua me sukses' });
         newLessonDate.value = '';
         newLessonTime.value = null;
         newLessonVehicle.value = null;
         loadDetails();
         emit('saved');
     } catch (err) {
-        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || err?.message || 'Error adding lesson';
+        const msg = err?.response?.data?.responseMsg || err?.response?.data?.ResponseMsg || err?.message || 'Gabim gjatë shtimit të orës';
         addError.value = msg;
     } finally {
         addingLesson.value = false;
