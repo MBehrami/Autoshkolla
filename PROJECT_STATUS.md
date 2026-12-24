@@ -106,6 +106,12 @@ Things only the user can do (server, secrets, production data). Remove an item o
 
 ## Change log
 
+### 2026-12-24: Vuetify password and file inputs in the user dialog (not yet deployed)
+
+- `/users`, "Shto Përdorues": the password uses `v-password-input` like `/password-change`; "Foto e Profilit" uses the same `v-file-input` as the instructor form, with the same type and 5MB checks.
+- The photo is uploaded only on "Ruaj" (also in "Ndrysho Përdorues", same dialog); before, it was sent as soon as it was picked.
+- Checked: build; create, edit, cancel and a refused save in the browser with a stand-in API. Not checked with a real upload while logged in.
+
 ### 2026-12-24: Vuetify password and file inputs in the instructor form (not yet deployed)
 
 - "Fjalëkalimi fillestar" uses `v-password-input` like `/password-change`, with `autocomplete="new-password"` so browsers do not fill in the admin's own saved password.

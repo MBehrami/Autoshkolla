@@ -53,21 +53,23 @@
                                                     </v-text-field>
                                                 </v-col>
                                                 <v-col cols="12" md="4" v-if="editedIndex == -1">
-                                                    <v-text-field v-model="userForm.password"
-                                                        :rules="[rules.required, rules.passwordChk]" label="Fjalëkalim"
-                                                        variant="outlined" type="password" required clearable>
-                                                    </v-text-field>
+                                                    <v-password-input v-model="userForm.password"
+                                                        :rules="[rules.required, rules.passwordChk]" label="Fjalëkalimi"
+                                                        autocomplete="new-password" required>
+                                                    </v-password-input>
                                                 </v-col>
                                             </v-row>
                                             <v-row>
                                                 <v-col cols="12" md="4">
-                                                    <v-file-input accept="image/*" label="Foto e Profilit"
-                                                        prepend-icon="" prepend-inner-icon="mdi-camera" variant="outlined"
-                                                        @update:model-value="onImageChange" show-size>
+                                                    <v-file-input v-model="photo" label="Foto e Profilit"
+                                                        :rules="photoRules" :accept="photoTypes.join()"
+                                                        prepend-icon="" prepend-inner-icon="mdi-camera"
+                                                        :hint="userForm.imagePath ? 'Ka foto të ruajtur; zgjidhni një të re për ta ndryshuar' : 'JPG, PNG, GIF ose WEBP, deri në 5MB'"
+                                                        persistent-hint show-size>
                                                     </v-file-input>
                                                 </v-col>
                                                 <v-col cols="12" md="4">
-                                                    <v-img :src="imagePreviewSrc" max-height="100" max-width="150">
+                                                    <v-img :src="photoPreview || imagePreviewSrc" max-height="100" max-width="150">
                                                     </v-img>
                                                 </v-col>
                                             </v-row>
@@ -150,6 +152,8 @@ const dialog = ref(false)
 const dialogDelete = ref(false)
 const valid = ref(false)
 const imagePreviewSrc = ref('')
+const photo = ref(null)
+const photoPreview = ref('')
 const editedIndex = ref(-1)
 const rules = {
     required: (v) => !!v || 'E detyrueshme',
@@ -157,6 +161,12 @@ const rules = {
     emailChk: (v) => /.+@.+\..+/.test(v) || 'Email duhet të jetë i vlefshëm',
     passwordChk: (v) => (v && v.length >= 6) || 'Fjalëkalimi duhet të jetë më i gjatë se 6 karaktere',
 }
+// Same types and size limit as the Users/Upload endpoint
+const photoTypes = ['.jpg', '.jpeg', '.png', '.gif', '.webp']
+const photoRules = [
+    (v) => !v || photoTypes.some((t) => v.name.toLowerCase().endsWith(t)) || 'Lejohen vetëm foto (.jpg, .png, .gif, .webp)',
+    (v) => !v || v.size <= 5 * 1024 * 1024 || 'Fotoja nuk duhet të jetë më e madhe se 5MB',
+]
 const userForm = ref({
     userId: '',
     userRoleId: '',
@@ -228,75 +238,51 @@ const deleteConform = () => {
         })
 }
 
-//image change event
-const onImageChange = (event) => {
-    if (event != null) {
-        const fd = new FormData()
-        fd.append('image', event)
-        userStore.imageUpload(fd)
-            .then((res) => {
-                if (res.status == 200) {
-                    userForm.value.imagePath = '/' + res.data.dbPath
-                    const reader = new FileReader()
-                    reader.readAsDataURL(event)
-                    reader.onload = (event) => {
-                        imagePreviewSrc.value = event.target.result
-                    }
-                }
-            })
-    }
-}
+watch(photo, (file) => {
+    if (photoPreview.value) URL.revokeObjectURL(photoPreview.value)
+    photoPreview.value = file && photoRules.every((rule) => rule(file) === true) ? URL.createObjectURL(file) : ''
+})
 
-//save user
-const saveUser = () => {
-    if (editedIndex.value > -1) {
-        //update
-        const updateObj = {
-            userId: userForm.value.userId,
-            userRoleId: roleSelect.value.userRoleId,
-            fullName: userForm.value.fullName,
-            mobile: userForm.value.mobile,
-            email: userForm.value.email,
-            imagePath: userForm.value.imagePath,
-            password: userForm.value.password,
+//save user, the photo is uploaded only here
+const saveUser = async () => {
+    if (!valid.value) return
+    const isEdit = editedIndex.value > -1
+    const obj = {
+        userRoleId: roleSelect.value.userRoleId,
+        fullName: userForm.value.fullName,
+        mobile: userForm.value.mobile,
+        email: userForm.value.email,
+        imagePath: userForm.value.imagePath,
+        password: userForm.value.password,
+    }
+    if (isEdit) obj.userId = userForm.value.userId
+    try {
+        if (photo.value) {
+            const fd = new FormData()
+            fd.append('image', photo.value)
+            const res = await userStore.imageUpload(fd)
+            if (res.status != 200) {
+                settingStore.toggleSnackbar({ status: true, msg: res.data.responseMsg })
+                return
+            }
+            obj.imagePath = '/' + res.data.dbPath
         }
-        userStore.updateSingleUser(updateObj)
-            .then((response) => {
-                if (response.status == 200) {
-                    if (updateObj.userId == localStorage.getItem('userId')) userStore.setProfileImage(updateObj.imagePath)
-                    settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
-                    closeDialog()
-                    initializeUsers()
-                } else if (response.status == 202) {
-                    settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
-                }
-            })
-    } else {
-        //insert
-        const insertObj = {
-            userRoleId: roleSelect.value.userRoleId,
-            fullName: userForm.value.fullName,
-            mobile: userForm.value.mobile,
-            email: userForm.value.email,
-            imagePath: userForm.value.imagePath,
-            password: userForm.value.password,
+        const response = isEdit ? await userStore.updateSingleUser(obj) : await userStore.createSingleUser(obj)
+        settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
+        if (response.status == 200) {
+            if (isEdit && obj.userId == localStorage.getItem('userId')) userStore.setProfileImage(obj.imagePath)
+            closeDialog()
+            initializeUsers()
         }
-        userStore.createSingleUser(insertObj)
-            .then((response) => {
-                if (response.status == 200) {
-                    settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
-                    closeDialog()
-                    initializeUsers()
-                } else if (response.status == 202) {
-                    settingStore.toggleSnackbar({ status: true, msg: response.data.responseMsg })
-                }
-            })
+    } catch {
+        // shown by the global error handler
     }
 }
 
 //close dialog
 const closeDialog = () => {
     imagePreviewSrc.value = ''
+    photo.value = null
     roleSelect.value = null
     dialogDelete.value = false
     dialog.value = false
